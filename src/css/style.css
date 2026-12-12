@@ -420,3 +420,4 @@ button,input{font:inherit}
   .cir-table tbody th{font-family:"Chakra Petch",sans-serif;font-size:16px}
   .cir-table td::before{content:attr(data-label);display:block;color:var(--muted);font-size:12px;font-weight:600}
 }
+.credit{max-width:1040px;margin:8px auto 0;font-size:13px;color:var(--muted);text-align:right}

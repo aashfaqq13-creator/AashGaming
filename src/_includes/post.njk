@@ -19,6 +19,7 @@ layout: base.njk
 
 <section class="band" style="padding-top:0;background:linear-gradient(var(--ash) 50%,var(--bg) 50%)">
   <div class="art-cover">{{ { title: title, image: image, image_alt: image_alt, art: art, color: color } | cover(page.url) | safe }}</div>
+  {%- if image_credit %}<p class="credit">Image: {{ image_credit }}</p>{% endif %}
 </section>
 
 <section class="band" style="padding-top:8px">

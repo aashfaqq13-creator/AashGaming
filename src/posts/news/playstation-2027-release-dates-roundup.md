@@ -4,6 +4,9 @@ date: 2026-12-11T03:00:00
 topic: news
 platforms: [playstation]
 summary: "A roundup of the release dates PlayStation shared after The Game Awards."
+image: "/img/uploads/news/playstation-2027.jpg"
+image_alt: "Collage of games coming to PlayStation"
+image_credit: "PlayStation Blog"
 ---
 
 After The Game Awards, PlayStation shared a list of games coming to its consoles. These dates are confirmed by more than one source:

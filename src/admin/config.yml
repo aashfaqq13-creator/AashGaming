@@ -45,6 +45,8 @@ collections:
           - { label: Mobile, value: mobile }
       - { label: Short summary (shown in lists), name: summary, widget: text }
       - { label: Cover image, name: image, widget: image, required: false }
+      - { label: Image description (for screen readers), name: image_alt, widget: string, required: false }
+      - { label: Image credit (e.g. Team Cherry), name: image_credit, widget: string, required: false }
       - { label: Big story at the top of the news page, name: lead, widget: boolean, required: false, default: false }
       - { label: Show in Trending, name: trending, widget: boolean, required: false, default: false }
       - { label: Draft (hidden from the site), name: draft, widget: boolean, required: false, default: false }
@@ -76,6 +78,8 @@ collections:
       - { label: The good, name: pros, widget: list, field: { label: Point, name: point, widget: string } }
       - { label: The bad, name: cons, widget: list, field: { label: Point, name: point, widget: string } }
       - { label: Cover image, name: image, widget: image, required: false }
+      - { label: Image description (for screen readers), name: image_alt, widget: string, required: false }
+      - { label: Image credit (e.g. Team Cherry), name: image_credit, widget: string, required: false }
       - { label: Featured on the homepage and as Editor's choice, name: featured, widget: boolean, required: false, default: false }
       - { label: Show in Trending, name: trending, widget: boolean, required: false, default: false }
       - { label: Draft (hidden from the site), name: draft, widget: boolean, required: false, default: false }
@@ -107,6 +111,8 @@ collections:
       - { label: Difficulty, name: difficulty, widget: select, options: [easy, medium, hard] }
       - { label: Reading time in minutes, name: read_time, widget: number, required: false }
       - { label: Cover image, name: image, widget: image, required: false }
+      - { label: Image description (for screen readers), name: image_alt, widget: string, required: false }
+      - { label: Image credit (e.g. Team Cherry), name: image_credit, widget: string, required: false }
       - { label: Show in Trending, name: trending, widget: boolean, required: false, default: false }
       - { label: Use as the guide hub at the top of the guides page, name: hub, widget: boolean, required: false, default: false }
       - { label: Hub title, name: hub_title, widget: string, required: false }

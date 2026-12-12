@@ -5,6 +5,9 @@ topic: news
 platforms: [xbox, pc, playstation]
 summary: "A first teaser for the next BioShock aired at The Game Awards, along with news of a rebuilt original game."
 trending: true
+image: "/img/uploads/news/bioshock-memento-mori.jpg"
+image_alt: "BioShock key art: a Big Daddy diving helmet glowing orange"
+image_credit: "2K, via Xbox Wire"
 ---
 
 The next BioShock finally has a name. **BioShock Memento Mori** got its first teaser at The Game Awards on December 10. It's in development at Lightkeeper, the studio led by Rod Fergusson. No release date or platforms were announced yet.

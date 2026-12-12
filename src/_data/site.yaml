@@ -13,12 +13,12 @@ contact_email: ""
 # Shown as buttons under "Popular topics" on the news page.
 # Clicking one searches the news list for the word in "search".
 topics:
-  - { label: Starfall Drift, search: Starfall }
-  - { label: Patch notes, search: patch }
-  - { label: Pocket Rangers, search: Pocket Rangers }
-  - { label: Speedruns, search: speedrun }
-  - { label: Deals, search: deals }
-  - { label: Hardware, search: controller }
+  - { label: GTA VI, search: GTA }
+  - { label: The Game Awards, search: Game Awards }
+  - { label: BioShock, search: BioShock }
+  - { label: The Witcher, search: Witcher }
+  - { label: Silksong, search: Silksong }
+  - { label: 2027 dates, search: "2027" }
 
 # Video series on the gameplay page. A video belongs to a series
 # when its "series" line matches the name here exactly.

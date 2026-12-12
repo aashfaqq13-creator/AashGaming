@@ -58,6 +58,7 @@ description: Upcoming game release dates, expansions and updates on AashGaming.
       {%- set ptext = r.platform_text or (r.platforms | platformList) %}
       <div class="card rrow{% if r.big %} big{% endif %}" data-p="{{ (r.platforms or []) | join(' ') }}" data-c="{{ r.genre | lower }}" data-date="{{ r.date }}" data-id="{{ r.title | slug }}">
         <span class="date"><small>{{ r.date | mon }}</small><b>{{ r.date | day }}</b></span>
+        <span class="rthumb">{{ { title: r.title, image: r.image } | thumb(page.url) | safe }}</span>
         <div class="rinfo"><strong>{{ r.title }}</strong><small>{{ ptext }} · {{ (r.genre | upper) if (r.genre | length) <= 3 else (r.genre | cap) }}{% if r.kind %} · {{ r.kind }}{% endif %}{% if r.when %} · {{ r.when }}{% endif %}</small></div>
         <span class="left" data-left>{% if not r.date %}TBA{% endif %}</span>
         <button class="track" type="button" aria-pressed="false" aria-label="Track {{ r.title }}">Track</button>
@@ -66,7 +67,7 @@ description: Upcoming game release dates, expansions and updates on AashGaming.
       {%- endfor %}
       <p class="empty" id="empty" hidden>No releases match that. Try another platform or genre, or track some games first.</p>
     </div>
-    <p class="note">Tracked games are saved in this browser only.</p>
+    <p class="note">Game art comes from each game's official store page or publisher. Tracked games are saved in this browser only.</p>
   </div>
 </section>
 

@@ -6,12 +6,14 @@
 #   platform_text: optional, how the platforms are written (e.g. "Switch 2 · iOS · Android")
 #   kind:  optional, e.g. Expansion or Update
 #   big:   true for a major release (bigger row, used for the countdown)
+#   image: optional picture, e.g. "/img/uploads/releases/game-name.jpg" (a wide image works best)
 
 
 games:
   # Checked on 12 Dec 2026 against Gaming Route's 2027 list (citing PlayStation Blog, Xbox Wire,
   # Nintendo, Square Enix and Steam), Outsider Gaming and Nintendo Life. Dates can still change.
   - title: Stranger Than Heaven
+    image: "/img/uploads/releases/stranger-than-heaven.jpg"
     date: "2027-01-15"
     platforms: [playstation, xbox, pc]
     platform_text: PS5 · Xbox Series X|S · PC
@@ -19,6 +21,7 @@ games:
     big: true
 
   - title: Titan Quest II
+    image: "/img/uploads/releases/titan-quest-ii.jpg"
     date: "2027-01-19"
     platforms: [pc]
     genre: rpg
@@ -39,12 +42,14 @@ games:
     big: true
 
   - title: Witchbrook
+    image: "/img/uploads/releases/witchbrook.jpg"
     date: "2027-01-28"
     platforms: [pc, playstation, xbox, nintendo]
     platform_text: PC · PS5 · Xbox · Switch · Switch 2
     genre: simulation
 
   - title: Metro 2039
+    image: "/img/uploads/releases/metro-2039.jpg"
     date: "2027-02-04"
     platforms: [playstation, xbox, pc]
     platform_text: PS5 · Xbox Series X|S · PC
@@ -52,6 +57,7 @@ games:
     big: true
 
   - title: "Tomb Raider: Legacy of Atlantis"
+    image: "/img/uploads/releases/tomb-raider-legacy-of-atlantis.jpg"
     date: "2027-02-12"
     platforms: [playstation, nintendo, pc]
     platform_text: PS5 · Switch 2 · PC
@@ -59,6 +65,7 @@ games:
     big: true
 
   - title: Persona 4 Revival
+    image: "/img/uploads/releases/persona-4-revival.jpg"
     date: "2027-02-18"
     platforms: [playstation, xbox, pc]
     platform_text: PS5 · Xbox Series X|S · PC
@@ -66,6 +73,7 @@ games:
     kind: Remake
 
   - title: Fable
+    image: "/img/uploads/releases/fable.jpg"
     date: "2027-02-23"
     platforms: [xbox, pc, playstation]
     platform_text: Xbox Series X|S · PC · PS5
@@ -79,18 +87,21 @@ games:
     genre: action
 
   - title: "Wo Long 2: Wings of Ember"
+    image: "/img/uploads/releases/wo-long-2-wings-of-ember.jpg"
     date: "2027-03-04"
     platforms: [playstation, xbox, pc]
     platform_text: PS5 · Xbox Series X|S · PC
     genre: action
 
   - title: Exodus
+    image: "/img/uploads/releases/exodus.jpg"
     date: "2027-04-07"
     platforms: [playstation, xbox, pc]
     platform_text: PS5 · Xbox Series X|S · PC
     genre: rpg
 
   - title: Final Fantasy VII Revelation
+    image: "/img/uploads/releases/final-fantasy-vii-revelation.jpg"
     date: "2027-04-08"
     platforms: [playstation, nintendo, xbox, pc]
     platform_text: PS5 · Switch 2 · Xbox Series X|S · PC
@@ -98,6 +109,7 @@ games:
     big: true
 
   - title: Injustice 3
+    image: "/img/uploads/releases/injustice-3.jpg"
     date: "2027-04-27"
     platforms: [playstation, nintendo]
     platform_text: PS5 · Switch 2 · more to be confirmed
@@ -120,6 +132,7 @@ games:
     big: true
 
   - title: State of Decay 3
+    image: "/img/uploads/releases/state-of-decay-3.jpg"
     date: ""
     when: "2027"
     platforms: [xbox, pc]
@@ -127,6 +140,7 @@ games:
     genre: action
 
   - title: The Witcher IV
+    image: "/img/uploads/releases/the-witcher-iv.jpg"
     date: ""
     when: "2028"
     platforms: [pc, playstation, xbox]
@@ -135,6 +149,7 @@ games:
     big: true
 
   - title: Dead Rising Wreckoning
+    image: "/img/uploads/releases/dead-rising-wreckoning.jpg"
     date: ""
     when: "2028"
     platforms: [playstation, xbox, nintendo, pc]

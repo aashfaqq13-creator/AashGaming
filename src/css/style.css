@@ -428,3 +428,9 @@ button,input{font:inherit}
 .vid-main .screen > :not(.vthumb),.vid-list .mini > :not(.vthumb),.side-vid .mini > :not(.vthumb){position:relative;z-index:1}
 .vid-main .screen > .tag,.vid-main .screen > .len,.vid-list .mini > .len{position:absolute}
 .vid-list .mini svg,.side-vid .mini svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+
+/* Game art in the release calendar */
+.rthumb{flex:none;width:128px;aspect-ratio:460/215;border-radius:8px;overflow:hidden;background:var(--ash)}
+.rthumb img,.rthumb svg{display:block;width:100%;height:100%;object-fit:cover}
+.rrow.big .rthumb{width:150px}
+@media(max-width:600px){.rthumb,.rrow.big .rthumb{width:96px}}

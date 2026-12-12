@@ -67,7 +67,7 @@ description: The latest gaming news, patch notes, previews and deals from AashGa
       {%- if collections.videos.length %}
       <div class="side-box">
         <h2>Watch next</h2>
-        <a class="side-vid" href="{{ '/gameplay.html' | rel(page.url) }}"><span class="mini"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M9 6 L22 14 L9 22 Z" fill="#fff"/></svg></span><span>{{ collections.videos[0].data.title }}</span></a>
+        <a class="side-vid" href="{{ '/gameplay.html' | rel(page.url) }}"><span class="mini">{% if collections.videos[0].data.image %}<img class="vthumb" src="{{ collections.videos[0].data.image | rel(page.url) }}" alt="" loading="lazy">{% endif %}<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M9 6 L22 14 L9 22 Z" fill="#fff"/></svg></span><span>{{ collections.videos[0].data.title }}</span></a>
         <a class="btn" href="{{ '/gameplay.html' | rel(page.url) }}" style="margin-top:14px;width:100%">All gameplay videos</a>
       </div>
       {%- endif %}

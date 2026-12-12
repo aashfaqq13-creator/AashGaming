@@ -58,14 +58,15 @@ description: "AashGaming: gaming news, honest reviews and Dihan's Gameplay video
       {%- set v = vids[0] %}
       <a class="vid-main" href="{{ '/gameplay.html' | rel(page.url) }}">
         <div class="screen">
+          {%- if v.data.image %}<img class="vthumb" src="{{ v.data.image | rel(page.url) }}" alt="">{% endif %}
           <svg class="play" width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#a3166c"/><path d="M34 26 L60 42 L34 58 Z" fill="#fff"/></svg>
           <span class="tag">{{ videoTypes[v.data.type] }}</span><span class="len">{{ v.data.length }}</span>
         </div>
-        <div class="info"><h3>{{ v.data.title }}</h3><small>{% if v.data.part %}{{ v.data.part }} · {% endif %}{{ v.data.platform_text }}</small></div>
+        <div class="info"><h3>{{ v.data.title }}</h3><small>{{ v.date | niceDate }}{% if v.data.series %} · {{ v.data.series }}{% endif %}</small></div>
       </a>
       <ul class="vid-list">
         {%- for v in vids | skip(1) | limit(4) %}
-        <li><a href="{{ '/gameplay.html' | rel(page.url) }}#videos"><span class="mini"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M9 6 L22 14 L9 22 Z" fill="#fff"/></svg><span class="len">{{ v.data.length }}</span></span><span class="t"><strong>{{ v.data.title }}</strong><small>{{ v.data.platform_text }}</small></span></a></li>
+        <li><a href="{{ '/gameplay.html' | rel(page.url) }}#videos"><span class="mini">{% if v.data.image %}<img class="vthumb" src="{{ v.data.image | rel(page.url) }}" alt="" loading="lazy">{% endif %}<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M9 6 L22 14 L9 22 Z" fill="#fff"/></svg><span class="len">{{ v.data.length }}</span></span><span class="t"><strong>{{ v.data.title }}</strong><small>{{ v.date | niceDate }}</small></span></a></li>
         {%- endfor %}
       </ul>
     </div>

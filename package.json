@@ -1,0 +1,16 @@
+{
+  "name": "aashgaming",
+  "private": true,
+  "description": "AashGaming website: gaming news, reviews, guides and Dihan's Gameplay videos",
+  "scripts": {
+    "start": "eleventy --serve --port=8080",
+    "build": "eleventy",
+    "cms": "node scripts/cms.js"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8",
+    "decap-server": "^3.12.0",
+    "js-yaml": "^5.6.0"
+  },
+  "type": "module"
+}

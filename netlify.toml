@@ -1,0 +1,4 @@
+# Netlify reads this when the site is connected from GitHub.
+[build]
+  command = "npm run build"
+  publish = "_site"

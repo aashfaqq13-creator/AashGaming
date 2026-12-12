@@ -1,0 +1,47 @@
+---
+layout: base.njk
+---
+{%- set secs = { news: ["news.html", "News"], reviews: ["reviews.html", "Reviews"], guides: ["guides.html", "Guides"] } %}
+{%- set sec = secs[section] %}
+<section class="band dark">
+  <div class="art-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ '/' | rel(page.url) }}">Home</a> / <a href="{{ ('/' + sec[0]) | rel(page.url) }}">{{ sec[1] }}</a> / {{ game or title }}</nav>
+    <span><span class="tag red">
+      {%- if section == "reviews" %}Review · {{ platform_text or (platforms | platformList(", ")) }}
+      {%- elif section == "guides" %}Guide · {{ game }}
+      {%- else %}{{ topic | cap }}{% if platforms %} · {{ platforms | platformList(", ") }}{% endif %}{% endif -%}
+    </span></span>
+    <h1>{{ title }}</h1>
+    {%- if summary %}<p class="lede">{{ summary }}</p>{% endif %}
+    <div class="byline">{% if score %}<span class="score">{{ score | score }}</span>{% endif %}{% if difficulty %}<span class="diff {{ difficulty | diffClass }}">{{ difficulty | cap }}</span>&nbsp;{% endif %}By {{ author or site.author }} · {{ content | readTime(read_time) }} min read · {{ page.date | niceDate }}</div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0;background:linear-gradient(var(--ash) 50%,var(--bg) 50%)">
+  <div class="art-cover">{{ { title: title, image: image, image_alt: image_alt, art: art, color: color } | cover(page.url) | safe }}</div>
+</section>
+
+<section class="band" style="padding-top:8px">
+  <article class="prose">
+{{ content | safe }}
+  </article>
+  {%- if section == "reviews" and (pros or cons) %}
+  <aside class="verdict" aria-label="Verdict">
+    <span class="big">{{ score | score }}</span>
+    <div><h3>Great</h3><ul>{% for p in pros %}<li>{{ p }}</li>{% endfor %}</ul></div>
+    <div><h3>Not so great</h3><ul>{% for c in cons %}<li>{{ c }}</li>{% endfor %}</ul></div>
+  </aside>
+  {%- endif %}
+</section>
+
+{%- set more = collections[section] | others(page.url, 3) %}
+{%- if more.length %}
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><h2>More {{ sec[1] | lower }}</h2><a class="btn" href="{{ ('/' + sec[0]) | rel(page.url) }}">See all</a></div>
+    <div class="grid">
+      {%- for post in more %}{% include "card.njk" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{%- endif %}

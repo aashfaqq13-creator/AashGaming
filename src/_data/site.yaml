@@ -1,0 +1,30 @@
+# Site settings. Edit these, save, and every page updates.
+name: AashGaming
+tagline: Gaming news, honest reviews and Dihan's Gameplay videos.
+author: Dihan
+
+# Your links. Leave one empty ("") to hide it.
+youtube: ""
+twitch: ""
+discord: ""
+x: ""
+contact_email: ""
+
+# Shown as buttons under "Popular topics" on the news page.
+# Clicking one searches the news list for the word in "search".
+topics:
+  - { label: Starfall Drift, search: Starfall }
+  - { label: Patch notes, search: patch }
+  - { label: Pocket Rangers, search: Pocket Rangers }
+  - { label: Speedruns, search: speedrun }
+  - { label: Deals, search: deals }
+  - { label: Hardware, search: controller }
+
+# Video series on the gameplay page. A video belongs to a series
+# when its "series" line matches the name here exactly.
+series:
+  - { name: Embervault Saga, about: Full playthrough · PC, color: "#3b2580" }
+  - { name: Ironroot Tactics, about: Hard mode campaign · PC, color: "#1252ad" }
+  - { name: Boss fights, about: First try, no guides, color: "#a3166c" }
+  - { name: First hour, about: New releases, unedited, color: "#0e7fa3" }
+  - { name: Stream replays, about: Co-op with viewers, color: "#4f2b96" }

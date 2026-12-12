@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if title %}{{ title }} · {% endif %}{{ site.name }}</title>
+<meta name="description" content="{{ description or summary or site.tagline }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="{{ '/img/logo.svg' | rel(page.url) }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ '/css/style.css' | rel(page.url) }}">
+</head>
+<body>
+{%- set sections = [["news.html","News","news"],["reviews.html","Reviews","reviews"],["guides.html","Guides","guides"],["gameplay.html","Gameplay","gameplay"],["releases.html","Releases","releases"]] %}
+<header class="site-head" id="top">
+  <div class="wrap bar">
+    <a class="logo" href="{{ '/' | rel(page.url) }}" aria-label="{{ site.name }} home">
+      <img src="{{ '/img/logo.svg' | rel(page.url) }}" width="40" height="39" alt="">
+      <span>Aash<b>Gaming</b></span>
+    </a>
+    <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <nav class="menu" id="menu" aria-label="Main">
+      {%- for s in sections %}
+      <a href="{{ ('/' + s[0]) | rel(page.url) }}"{% if nav == s[2] %} aria-current="page"{% endif %}>{{ s[1] }}</a>
+      {%- endfor %}
+    </nav>
+    <div class="tools">
+      {%- if searchLabel %}
+      <label for="q" class="sr">Search {{ searchLabel }}</label>
+      <input id="q" type="search" placeholder="Search {{ searchLabel }}…" autocomplete="off">
+      {%- endif %}
+      <a class="btn" href="{% if page.url == '/' %}#newsletter{% else %}{{ '/' | rel(page.url) }}#newsletter{% endif %}">Subscribe</a>
+    </div>
+  </div>
+</header>
+
+<main>
+{{ content | safe }}
+</main>
+
+<footer class="foot">
+  <div class="wrap cols">
+    <div class="about"><span class="logo"><img src="{{ '/img/logo.svg' | rel(page.url) }}" width="36" height="35" alt="">Aash<b>Gaming</b></span><p>{{ site.tagline }}</p></div>
+    <nav aria-label="Sections"><strong>Sections</strong>{% for s in sections %}<a href="{{ ('/' + s[0]) | rel(page.url) }}">{{ s[1] }}</a>{% endfor %}</nav>
+    {%- if site.youtube or site.twitch or site.discord or site.x %}
+    <nav aria-label="Follow"><strong>Follow</strong>{% if site.youtube %}<a href="{{ site.youtube }}">YouTube</a>{% endif %}{% if site.twitch %}<a href="{{ site.twitch }}">Twitch</a>{% endif %}{% if site.discord %}<a href="{{ site.discord }}">Discord</a>{% endif %}{% if site.x %}<a href="{{ site.x }}">X</a>{% endif %}</nav>
+    {%- endif %}
+    <nav aria-label="Site"><strong>Site</strong><a href="{{ '/about.html' | rel(page.url) }}">About</a><a href="{{ '/about.html' | rel(page.url) }}#contact">Contact</a></nav>
+  </div>
+  <p class="wrap copy">© <span id="yr">2026</span> {{ site.name }}</p>
+</footer>
+
+<script src="{{ '/js/main.js' | rel(page.url) }}"></script>
+</body>
+</html>

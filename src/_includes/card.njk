@@ -1,0 +1,4 @@
+<a class="card" href="{{ post.url | rel(page.url) }}" data-p="{{ (post.data.platforms or []) | join(' ') }}">
+  <div class="thumb">{{ post.data | thumb(page.url) | safe }}<span class="tag">{% if post.data.section == "guides" %}{{ post.data.game }}{% else %}{{ (post.data.platforms or ["pc"])[0] | platformName }}{% endif %}</span>{% if post.data.score %}<span class="rscore {{ post.data.score | scoreClass }}">{{ post.data.score | score }}</span>{% endif %}</div>
+  <div class="body"><h3>{{ post.data.title }}</h3><small>{{ post.date | niceDate }} · {{ post.data.topic | cap if post.data.topic else (post.data.section | cap) }}</small></div>
+</a>

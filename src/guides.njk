@@ -1,0 +1,79 @@
+---
+layout: base.njk
+permalink: guides.html
+title: Game guides
+nav: guides
+searchLabel: guides
+description: Game guides, walkthroughs, builds and tier lists from AashGaming.
+---
+{%- set hub = collections.guides | first("data.hub") %}
+<section class="band dark">
+  <div class="wrap">
+    <div class="gp-intro">
+      <div>
+        <h1>Guides</h1>
+        <p>Walkthroughs, builds, tier lists and tips, tested by actually playing the game. Stuck on a boss? Start here.</p>
+      </div>
+    </div>
+    {%- if hub %}
+    <div class="lead">
+      <div class="lead-main hub">
+        <div class="art">{{ hub.data | cover(page.url) | safe }}</div>
+        <span><span class="tag red">Guide hub</span></span>
+        <h2>{{ hub.data.hub_title or hub.data.title }}</h2>
+        <p>{{ hub.data.hub_summary or hub.data.summary }}</p>
+        <a class="btn" href="{{ hub.url | rel(page.url) }}" style="align-self:flex-start">Start the walkthrough</a>
+      </div>
+      {%- if hub.data.chapters %}
+      <div class="lead-side guide">
+        <h2>Chapters</h2>
+        <ol class="chapters">
+          {%- for c in hub.data.chapters %}<li><a href="{{ hub.url | rel(page.url) }}#{{ c.title | slug }}"><strong>{{ c.title }}</strong><small>{{ c.note }}</small></a></li>{% endfor %}
+        </ol>
+      </div>
+      {%- endif %}
+    </div>
+    {%- endif %}
+  </div>
+</section>
+
+{%- set games = collections.guides | uniq("data.game") %}
+<section class="band" id="games">
+  <div class="wrap">
+    <div class="head"><h2>Browse by game</h2></div>
+    <div class="gtiles">
+      {%- for g in games %}
+      {%- set n = (collections.guides | pick("data.game", g)).length %}
+      <button class="gtile" type="button" data-g="{{ g | slug }}" style="--c:{{ g | tileColor }}"><strong>{{ g }}</strong><small>{{ n }} guide{% if n != 1 %}s{% endif %}</small></button>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="band" id="news" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <h2>All guides</h2>
+      <label class="sort">Game <select id="cat">
+        <option value="all">All games</option>
+        {%- for g in games %}<option value="{{ g | slug }}">{{ g }}</option>{% endfor %}
+      </select></label>
+    </div>
+    <div class="chips" role="group" aria-label="Filter by guide type" style="margin-bottom:20px">
+      <button class="chip" aria-pressed="true" data-f="all">All</button>
+      {%- for key, label in guideTypes %}<button class="chip" aria-pressed="false" data-f="{{ key }}">{{ label }}</button>{% endfor %}
+    </div>
+    <p class="fnote" id="fnote" hidden><span>Showing guides matching <span id="fterm"></span></span><button type="button" id="fclear">Clear</button></p>
+    <div class="grid" id="cards">
+      {%- for post in collections.guides %}{% include "card-guide.njk" %}{% endfor %}
+      <p class="empty" id="empty" hidden>No guides match that yet. Try another game, type or search.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band red">
+  <div class="wrap news-l">
+    <div><h2>Can't find your game?</h2><p>Tell us what you're stuck on and we'll cover it in a future guide or video.</p></div>
+    <a class="btn" href="{{ '/about.html' | rel(page.url) }}#contact">Ask for a guide</a>
+  </div>
+</section>

@@ -1,0 +1,78 @@
+---
+layout: base.njk
+permalink: news.html
+title: Gaming news
+nav: news
+searchLabel: news
+description: The latest gaming news, patch notes, previews and deals from AashGaming.
+---
+{%- set lead = collections.news | first("data.lead") %}
+{%- set rest = collections.news | without(lead) %}
+<section class="band dark">
+  <div class="wrap">
+    <h1 class="page-title">Gaming news</h1>
+    {%- if lead %}
+    <div class="lead">
+      <a class="lead-main" href="{{ lead.url | rel(page.url) }}">
+        <div class="art">{{ lead.data | cover(page.url) | safe }}</div>
+        <span><span class="tag red">Big story</span></span>
+        <h2>{{ lead.data.title }}</h2>
+        <p>{{ lead.data.summary }}</p>
+        <small>{{ lead.date | niceDate }} · By {{ lead.data.author or site.author }} · {{ lead.content | readTime(lead.data.read_time) }} min read</small>
+      </a>
+      <div class="lead-side">
+        {%- for post in rest | limit(3) %}
+        <a href="{{ post.url | rel(page.url) }}"><span class="tag">{{ (post.data.platforms or ["pc"])[0] | platformName }}</span><strong>{{ post.data.title }}</strong><small>{{ post.date | niceDate }}</small></a>
+        {%- endfor %}
+      </div>
+    </div>
+    {%- endif %}
+  </div>
+</section>
+
+<section class="band" id="news">
+  <div class="wrap news-layout">
+    <div class="news-main">
+      <div class="head">
+        <h2>All news</h2>
+        <label class="sort">Topic <select id="cat">
+          <option value="all">All topics</option>
+          {%- for t in collections.news | uniq("data.topic") | sort %}<option value="{{ t | lower }}">{{ t | cap }}</option>{% endfor %}
+        </select></label>
+      </div>
+      {% set chipStyle = "margin-bottom:20px" %}{% include "platform-chips.njk" %}
+      <p class="fnote" id="fnote" hidden><span>Showing news matching <span id="fterm"></span></span><button type="button" id="fclear">Clear</button></p>
+      <div class="nlist" id="cards">
+        {%- for post in collections.news %}{% include "card-nrow.njk" %}{% endfor %}
+        <p class="empty" id="empty" hidden>No stories match that. Try another platform, topic or search.</p>
+      </div>
+      <button class="btn more" id="more" type="button">Load more stories</button>
+    </div>
+
+    <aside class="news-side">
+      <div class="side-box dark-box">
+        <h2>Trending</h2>
+        <ol class="tlist">
+          {%- for post in collections.trending | limit(4) %}<li><a href="{{ post.url | rel(page.url) }}">{{ post.data.title }}</a></li>{% endfor %}
+        </ol>
+      </div>
+      {%- if site.topics %}
+      <div class="side-box">
+        <h2>Popular topics</h2>
+        <div class="tags">
+          {%- for t in site.topics %}<button type="button" data-q="{{ t.search }}">{{ t.label }}</button>{% endfor %}
+        </div>
+      </div>
+      {%- endif %}
+      {%- if collections.videos.length %}
+      <div class="side-box">
+        <h2>Watch next</h2>
+        <a class="side-vid" href="{{ '/gameplay.html' | rel(page.url) }}"><span class="mini"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M9 6 L22 14 L9 22 Z" fill="#fff"/></svg></span><span>{{ collections.videos[0].data.title }}</span></a>
+        <a class="btn" href="{{ '/gameplay.html' | rel(page.url) }}" style="margin-top:14px;width:100%">All gameplay videos</a>
+      </div>
+      {%- endif %}
+    </aside>
+  </div>
+</section>
+
+{% include "newsletter.njk" %}

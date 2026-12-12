@@ -1,0 +1,96 @@
+---
+layout: base.njk
+permalink: index.html
+searchLabel: news
+description: "AashGaming: gaming news, honest reviews and Dihan's Gameplay videos."
+---
+{%- set sectionNames = { news: "News", reviews: "Review", guides: "Guide" } %}
+{%- set feature = collections.reviews | first("data.featured") %}
+<section class="band dark">
+  <div class="wrap hero">
+    {%- if feature %}
+    <article class="feature">
+      <a class="art" href="{{ feature.url | rel(page.url) }}" aria-label="Read the {{ feature.data.game }} review">{{ feature.data | cover(page.url) | safe }}</a>
+      <span><span class="tag red">Featured review</span></span>
+      <h1><a href="{{ feature.url | rel(page.url) }}">{{ feature.data.title }}</a></h1>
+      <p>{{ feature.data.summary }}</p>
+      <div class="byline"><span class="score">{{ feature.data.score | score }}</span>By {{ feature.data.author or site.author }} · {{ feature.content | readTime(feature.data.read_time) }} min read</div>
+    </article>
+    {%- endif %}
+
+    <aside class="trend">
+      <h2>Trending now</h2>
+      <ol>
+        {%- for post in collections.trending | limit(5) %}
+        <li><a href="{{ post.url | rel(page.url) }}"><span class="t"><strong>{{ post.data.title }}</strong><small>{{ sectionNames[post.data.section] }} · {{ post.date | niceDate }}</small></span></a></li>
+        {%- endfor %}
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<section class="band" id="news">
+  <div class="wrap">
+    <div class="head">
+      <h2>Latest news</h2>
+      {% include "platform-chips.njk" %}
+    </div>
+    <div class="grid" id="cards">
+      {%- for post in collections.news | limit(6) %}{% include "card.njk" %}{% endfor %}
+      <p class="empty" id="empty" hidden>No stories match that. Try another platform or search.</p>
+    </div>
+    <a class="btn more" href="{{ '/news.html' | rel(page.url) }}">All news</a>
+  </div>
+</section>
+
+{%- set vids = collections.videos %}
+{%- if vids.length %}
+<section class="band red" id="gameplay">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>Dihan's Gameplay</h2><p>Full playthroughs, boss fights and first-hour impressions, uncut.</p></div>
+      <a class="btn black" href="{{ '/gameplay.html' | rel(page.url) }}">All videos</a>
+    </div>
+    <div class="vids">
+      {%- set v = vids[0] %}
+      <a class="vid-main" href="{{ '/gameplay.html' | rel(page.url) }}">
+        <div class="screen">
+          <svg class="play" width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#a3166c"/><path d="M34 26 L60 42 L34 58 Z" fill="#fff"/></svg>
+          <span class="tag">{{ videoTypes[v.data.type] }}</span><span class="len">{{ v.data.length }}</span>
+        </div>
+        <div class="info"><h3>{{ v.data.title }}</h3><small>{% if v.data.part %}{{ v.data.part }} · {% endif %}{{ v.data.platform_text }}</small></div>
+      </a>
+      <ul class="vid-list">
+        {%- for v in vids | skip(1) | limit(4) %}
+        <li><a href="{{ '/gameplay.html' | rel(page.url) }}#videos"><span class="mini"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M9 6 L22 14 L9 22 Z" fill="#fff"/></svg><span class="len">{{ v.data.length }}</span></span><span class="t"><strong>{{ v.data.title }}</strong><small>{{ v.data.platform_text }}</small></span></a></li>
+        {%- endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{%- endif %}
+
+<section class="band" id="reviews">
+  <div class="wrap split">
+    <div>
+      <h2>Review scores</h2>
+      <div class="rows">
+        {%- for post in collections.reviews | limit(5) | byScore %}
+        <a class="row" href="{{ post.url | rel(page.url) }}"><span class="g">{{ post.data.game }}</span><span class="track"><span class="fill{% if post.data.score >= 8.5 %} top{% endif %}" style="width:{{ post.data.score * 10 }}%"></span></span><span class="n">{{ post.data.score | score }}</span></a>
+        {%- endfor %}
+      </div>
+      <a class="btn more" href="{{ '/reviews.html' | rel(page.url) }}" style="margin-left:0">All reviews</a>
+    </div>
+    <div id="releases">
+      <h2>Coming soon</h2>
+      <ul class="cal">
+        {%- for r in releases.games | upcoming(4) %}
+        <li><span class="date"><small>{{ r.date | mon }}</small><b>{{ r.date | day }}</b></span><span class="t"><strong>{{ r.title }}</strong><small class="p">{{ r.platform_text or (r.platforms | platformList) }}</small></span></li>
+        {%- endfor %}
+      </ul>
+      <a class="btn more" href="{{ '/releases.html' | rel(page.url) }}" style="margin-left:0">Full release calendar</a>
+    </div>
+  </div>
+</section>
+
+{% include "newsletter.njk" %}

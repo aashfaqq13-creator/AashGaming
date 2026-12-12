@@ -1,0 +1,202 @@
+# Web editor settings (Decap CMS). It edits the same Markdown files you can edit by hand.
+#
+# On your computer: run `npm run cms` and open http://localhost:8080/admin/
+# Online: put the site on GitHub + Netlify, then change "repo" below to your
+# GitHub name and repository if you ever rename it (see HOW-TO-POST.md, "Edit online").
+backend:
+  name: github
+  repo: aashfaqq13-creator/AashGaming
+  branch: main
+local_backend: true
+
+media_folder: src/img/uploads
+public_folder: /img/uploads
+
+site_url: /
+logo_url: ../img/logo.svg
+
+collections:
+  - name: news
+    label: News
+    label_singular: News story
+    folder: src/posts/news
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    sortable_fields: [date, title]
+    summary: "{{title}} · {{date | date('D MMM YYYY')}}"
+    fields:
+      - { label: Headline, name: title, widget: string }
+      - { label: Date and time, name: date, widget: datetime }
+      - label: Topic
+        name: topic
+        widget: select
+        options: [news, patch notes, preview, feature, hardware, esports, deals, guide]
+      - label: Platforms
+        name: platforms
+        widget: select
+        multiple: true
+        options: &platforms
+          - { label: PC, value: pc }
+          - { label: PlayStation, value: playstation }
+          - { label: Xbox, value: xbox }
+          - { label: Nintendo, value: nintendo }
+          - { label: Mobile, value: mobile }
+      - { label: Short summary (shown in lists), name: summary, widget: text }
+      - { label: Cover image, name: image, widget: image, required: false }
+      - { label: Big story at the top of the news page, name: lead, widget: boolean, required: false, default: false }
+      - { label: Show in Trending, name: trending, widget: boolean, required: false, default: false }
+      - { label: Draft (hidden from the site), name: draft, widget: boolean, required: false, default: false }
+      - { label: Story, name: body, widget: markdown }
+
+  - name: reviews
+    label: Reviews
+    label_singular: Review
+    folder: src/posts/reviews
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{fields.game}}"
+    sortable_fields: [date, score, game]
+    summary: "{{game}} · {{score}}"
+    fields:
+      - { label: Game, name: game, widget: string }
+      - { label: Headline, name: title, widget: string }
+      - { label: Date, name: date, widget: datetime, time_format: false, date_format: "D MMM YYYY", format: "YYYY-MM-DD" }
+      - { label: Score (1 to 10), name: score, widget: number, value_type: float, min: 1, max: 10, step: 0.1 }
+      - label: Genre
+        name: genre
+        widget: select
+        options: [action, adventure, rpg, roguelike, strategy, racing, shooter, sports, puzzle, horror, simulation, platformer]
+      - { label: Genre as shown on the card (e.g. Action RPG), name: genre_label, widget: string, required: false }
+      - { label: Platforms, name: platforms, widget: select, multiple: true, options: *platforms }
+      - { label: Platforms as written (e.g. PC · PS5 · Xbox), name: platform_text, widget: string, required: false }
+      - { label: Short summary (shown in lists), name: summary, widget: text }
+      - { label: The good, name: pros, widget: list, field: { label: Point, name: point, widget: string } }
+      - { label: The bad, name: cons, widget: list, field: { label: Point, name: point, widget: string } }
+      - { label: Cover image, name: image, widget: image, required: false }
+      - { label: Featured on the homepage and as Editor's choice, name: featured, widget: boolean, required: false, default: false }
+      - { label: Show in Trending, name: trending, widget: boolean, required: false, default: false }
+      - { label: Draft (hidden from the site), name: draft, widget: boolean, required: false, default: false }
+      - { label: Review, name: body, widget: markdown }
+
+  - name: guides
+    label: Guides
+    label_singular: Guide
+    folder: src/posts/guides
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    sortable_fields: [date, game, title]
+    summary: "{{game}}: {{title}}"
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Game, name: game, widget: string, hint: "Write the name the same way every time, so guides group together." }
+      - { label: Date, name: date, widget: datetime, time_format: false, date_format: "D MMM YYYY", format: "YYYY-MM-DD" }
+      - label: Type
+        name: type
+        widget: select
+        options:
+          - { label: Walkthrough, value: walkthrough }
+          - { label: Tips & secrets, value: tips }
+          - { label: Builds, value: builds }
+          - { label: Tier list, value: tier }
+          - { label: Beginner, value: beginner }
+      - { label: Difficulty, name: difficulty, widget: select, options: [easy, medium, hard] }
+      - { label: Reading time in minutes, name: read_time, widget: number, required: false }
+      - { label: Cover image, name: image, widget: image, required: false }
+      - { label: Show in Trending, name: trending, widget: boolean, required: false, default: false }
+      - { label: Use as the guide hub at the top of the guides page, name: hub, widget: boolean, required: false, default: false }
+      - { label: Hub title, name: hub_title, widget: string, required: false }
+      - { label: Hub summary, name: hub_summary, widget: text, required: false }
+      - label: Chapters (for the hub)
+        name: chapters
+        widget: list
+        required: false
+        hint: "Each chapter title should match a heading (##) in the guide, so the link jumps to it."
+        fields:
+          - { label: Chapter title, name: title, widget: string }
+          - { label: What it covers, name: note, widget: string }
+      - { label: Draft (hidden from the site), name: draft, widget: boolean, required: false, default: false }
+      - { label: Guide, name: body, widget: markdown }
+
+  - name: videos
+    label: Videos
+    label_singular: Video
+    folder: src/posts/videos
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    sortable_fields: [date, title]
+    summary: "{{title}} · {{length}}"
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: YouTube video ID, name: youtube, widget: string, required: false, hint: "The letters after watch?v= in the YouTube link. For youtube.com/watch?v=dQw4w9WgXcQ it is dQw4w9WgXcQ." }
+      - { label: Date, name: date, widget: datetime, time_format: false, date_format: "D MMM YYYY", format: "YYYY-MM-DD" }
+      - label: Type
+        name: type
+        widget: select
+        options:
+          - { label: Playthrough, value: play }
+          - { label: Boss fight, value: boss }
+          - { label: First look, value: first }
+          - { label: Stream, value: stream }
+      - { label: Length (e.g. 58:12 or 1:42:05), name: length, widget: string }
+      - { label: Game, name: game, widget: string, required: false }
+      - { label: Platform, name: platform_text, widget: string, required: false }
+      - { label: Series (must match a series name in Site settings), name: series, widget: string, required: false }
+      - { label: Part (e.g. Part 1 of 12), name: part, widget: string, required: false }
+      - { label: Link to a review (e.g. /reviews/embervault-saga.html), name: review, widget: string, required: false }
+      - { label: Thumbnail image, name: image, widget: image, required: false }
+      - { label: Show in the big player (otherwise the newest video is used), name: featured, widget: boolean, required: false, default: false }
+      - { label: Draft (hidden from the site), name: draft, widget: boolean, required: false, default: false }
+      - { label: Description, name: body, widget: markdown, required: false }
+
+  - name: lists
+    label: Releases & settings
+    files:
+      - name: releases
+        label: Release calendar
+        file: src/_data/releases.yaml
+        fields:
+          - label: Games
+            name: games
+            widget: list
+            summary: "{{fields.date}} · {{fields.title}}"
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Release date (leave empty if not announced), name: date, widget: datetime, time_format: false, date_format: "D MMM YYYY", format: "YYYY-MM-DD", required: false }
+              - { label: "When, if no date yet (e.g. Spring 2027)", name: when, widget: string, required: false }
+              - { label: Platforms, name: platforms, widget: select, multiple: true, options: *platforms }
+              - { label: Platforms as written, name: platform_text, widget: string, required: false }
+              - { label: Genre, name: genre, widget: string }
+              - { label: Kind (e.g. Expansion or Update), name: kind, widget: string, required: false }
+              - { label: Big release (used for the countdown), name: big, widget: boolean, required: false, default: false }
+      - name: site
+        label: Site settings
+        file: src/_data/site.yaml
+        fields:
+          - { label: Site name, name: name, widget: string }
+          - { label: Tagline, name: tagline, widget: string }
+          - { label: Author name, name: author, widget: string }
+          - { label: YouTube channel link, name: youtube, widget: string, required: false }
+          - { label: Twitch link, name: twitch, widget: string, required: false }
+          - { label: Discord invite link, name: discord, widget: string, required: false }
+          - { label: X profile link, name: x, widget: string, required: false }
+          - { label: Contact email, name: contact_email, widget: string, required: false }
+          - label: Popular topics (news page)
+            name: topics
+            widget: list
+            fields:
+              - { label: Button text, name: label, widget: string }
+              - { label: Word to search for, name: search, widget: string }
+          - label: Video series
+            name: series
+            widget: list
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: Short description, name: about, widget: string }
+              - { label: Colour, name: color, widget: color }

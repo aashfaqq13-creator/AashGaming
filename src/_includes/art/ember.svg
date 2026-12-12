@@ -1,0 +1,16 @@
+<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration: a lone warrior on a cliff facing a volcanic sky">
+      <rect width="800" height="400" fill="#2a1a5e"/>
+      <rect width="800" height="210" fill="#3b2580"/>
+      <circle cx="560" cy="140" r="78" fill="#19b3e0"/>
+      <circle cx="560" cy="140" r="54" fill="#9be6ff"/>
+      <path d="M0 250 L120 160 L210 220 L330 120 L450 230 L560 170 L690 240 L800 180 V400 H0 Z" fill="#4a3a9a"/>
+      <path d="M0 290 L150 220 L260 280 L400 200 L520 290 L650 240 L800 290 V400 H0 Z" fill="#2a1f5c"/>
+      <path d="M0 400 V330 C140 310 220 320 300 290 L360 286 C420 290 520 340 800 350 V400 Z" fill="#120f2a"/>
+      <g transform="translate(318 200)">
+        <path d="M14 90 L20 40 L34 40 L40 90 Z" fill="#0d0e22"/>
+        <path d="M8 44 C10 20 44 20 46 44 L50 74 L4 74 Z" fill="#1b1840"/>
+        <circle cx="27" cy="14" r="12" fill="#0d0e22"/>
+        <path d="M44 40 L96 -40 L100 -36 L50 46 Z" fill="#e8e1dc"/>
+        <path d="M4 50 C-20 70 -30 90 -36 96 L10 74 Z" fill="#a3166c"/>
+      </g>
+    </svg>

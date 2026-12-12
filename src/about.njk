@@ -1,0 +1,95 @@
+---
+layout: base.njk
+permalink: about.html
+title: About
+description: "About AashGaming: who we are, what we cover and how to get in touch."
+---
+<section class="band dark">
+  <div class="wrap about-hero">
+    <div>
+      <h1>About AashGaming</h1>
+      <p class="lede">AashGaming is a home for gaming news, honest reviews, helpful guides and uncut gameplay. We play the games properly, then tell you what we really think.</p>
+      <div class="hero-links"><a class="btn" href="{{ '/news.html' | rel(page.url) }}">Read the latest news</a><a class="btn ghost" href="{{ '/gameplay.html' | rel(page.url) }}">Watch gameplay</a></div>
+    </div>
+    <div class="logo-panel"><img src="{{ '/img/logo.svg' | rel(page.url) }}" alt="AashGaming logo" width="260" height="251"></div>
+  </div>
+</section>
+
+<section class="band" id="story">
+  <div class="wrap who">
+    <div class="avatar" aria-hidden="true">D</div>
+    <div>
+      <h2>Who's behind it</h2>
+      <p>Hi, I'm Dihan. AashGaming started as Dihan's Gameplay, a place to share full playthroughs and boss fights. It grew into a full site for news, reviews and guides, written the way I'd explain a game to a friend.</p>
+      <p>I play across PC and consoles, and I care most about games that respect your time: tight combat, worlds worth exploring and stories that land.</p>
+      <p class="note">Sample bio. Rewrite it in your own words, and swap the letter circle for your photo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="head"><h2>What you'll find here</h2></div>
+    <div class="cover">
+      <a href="{{ '/news.html' | rel(page.url) }}" style="--c:#1252ad"><strong>News</strong><small>Announcements, patches, delays and deals, every day.</small></a>
+      <a href="{{ '/reviews.html' | rel(page.url) }}" style="--c:#a3166c"><strong>Reviews</strong><small>Scored verdicts after finishing the game.</small></a>
+      <a href="{{ '/guides.html' | rel(page.url) }}" style="--c:#3b2580"><strong>Guides</strong><small>Walkthroughs, builds, tier lists and tips.</small></a>
+      <a href="{{ '/gameplay.html' | rel(page.url) }}" style="--c:#4f2b96"><strong>Gameplay</strong><small>Uncut playthroughs and stream replays.</small></a>
+      <a href="{{ '/releases.html' | rel(page.url) }}" style="--c:#0e7fa3"><strong>Releases</strong><small>A calendar of what's coming and when.</small></a>
+    </div>
+  </div>
+</section>
+
+<section class="band dark">
+  <div class="wrap">
+    <div class="head"><h2>Our promises</h2></div>
+    <ul class="promises">
+      <li><strong>We finish the game before we score it</strong><span>Reviews come after the credits roll, not after the first hour.</span></li>
+      <li><strong>No paid scores</strong><span>Publishers can't buy a review, a score or a spot on our lists.</span></li>
+      <li><strong>Sponsored posts are labelled</strong><span>If anything is paid for, it says so at the top, clearly.</span></li>
+      <li><strong>We fix our mistakes</strong><span>Corrections are made quickly and noted at the end of the article.</span></li>
+    </ul>
+    <p class="cd-note">Sample editorial policy. Keep only the promises you will stick to.</p>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap faq-wrap">
+    <h2>Questions</h2>
+    <div class="faq">
+      <details><summary>How do your review scores work?</summary><p>Scores run from 1 to 10. A 9 or 10 is a masterpiece, 8 is great, 7 is good, 5 to 6 is mixed, and anything lower is one to skip. The full guide is on the <a href="{{ '/reviews.html' | rel(page.url) }}">reviews page</a>.</p></details>
+      <details><summary>Can I suggest a game for a guide or video?</summary><p>Yes, please. Use the contact form below and tell us which game and where you're stuck.</p></details>
+      <details><summary>Do you accept review copies?</summary><p>We do, but a free copy never changes the score. Reviews say when a game was provided by the publisher.</p></details>
+      <details><summary>Where can I watch the gameplay videos?</summary><p>On the <a href="{{ '/gameplay.html' | rel(page.url) }}">gameplay page</a>, and on the YouTube channel linked in the footer.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="contact" style="padding-top:0">
+  <div class="wrap contact">
+    <div>
+      <h2>Get in touch</h2>
+      <p>Tips, corrections, guide requests or business enquiries: send a message and we'll get back to you.</p>
+      <ul class="socials">
+        {%- if site.youtube %}<li><a href="{{ site.youtube }}">YouTube</a></li>{% endif %}
+        {%- if site.twitch %}<li><a href="{{ site.twitch }}">Twitch</a></li>{% endif %}
+        {%- if site.discord %}<li><a href="{{ site.discord }}">Discord</a></li>{% endif %}
+        {%- if site.x %}<li><a href="{{ site.x }}">X</a></li>{% endif %}
+        {%- if site.contact_email %}<li><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></li>{% endif %}
+      </ul>
+      {%- if not (site.youtube or site.twitch or site.discord or site.x or site.contact_email) %}<p class="note">Add your channel links and contact email in src/_data/site.yaml and they appear here.</p>{% endif %}
+    </div>
+    <form class="cform" id="cform" novalidate>
+      <label for="cn">Your name</label>
+      <input id="cn" type="text" autocomplete="name" required>
+      <label for="ce">Email</label>
+      <input id="ce" type="email" autocomplete="email" required>
+      <label for="ct">Topic</label>
+      <select id="ct"><option>Guide or video request</option><option>News tip</option><option>Correction</option><option>Business enquiry</option><option>Something else</option></select>
+      <label for="cm">Message</label>
+      <textarea id="cm" rows="5" required></textarea>
+      <button class="btn" type="submit">Send message</button>
+      <p class="msg" id="cmsg" role="status"></p>
+    </form>
+  </div>
+</section>

@@ -1,0 +1,4 @@
+<a class="card rcard" href="{{ post.url | rel(page.url) }}" data-p="{{ (post.data.platforms or []) | join(' ') }}" data-c="{{ post.data.genre | lower }}" data-s="{{ post.data.score }}" data-i="{{ loop.index }}">
+  <div class="thumb">{{ post.data | thumb(page.url) | safe }}<span class="tag">{{ post.data.genre_label or (post.data.genre | cap) }}</span><span class="rscore {{ post.data.score | scoreClass }}" aria-label="Score {{ post.data.score | score }} out of 10">{{ post.data.score | score }}</span></div>
+  <div class="body"><h3>{{ post.data.game or post.data.title }}</h3><p>{{ post.data.summary }}</p><small>{{ post.data.platform_text or (post.data.platforms | platformList) }} · {{ post.date | niceDate }}</small></div>
+</a>

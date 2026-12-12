@@ -1,0 +1,68 @@
+---
+layout: base.njk
+permalink: reviews.html
+title: Game reviews
+nav: reviews
+searchLabel: reviews
+description: Honest game reviews with scores, verdicts and gameplay from AashGaming.
+---
+{%- set pick = collections.reviews | first("data.featured") %}
+<section class="band dark">
+  <div class="wrap">
+    <div class="gp-intro">
+      <div>
+        <h1>Reviews</h1>
+        <p>Honest verdicts after we finish the game, not after the first hour. Every score comes with what works and what doesn't.</p>
+      </div>
+    </div>
+    <div class="lead">
+      {%- if pick %}
+      <a class="lead-main" href="{{ pick.url | rel(page.url) }}">
+        <div class="art">{{ pick.data | cover(page.url) | safe }}</div>
+        <span><span class="tag red">Editor's choice</span></span>
+        <h2>{{ pick.data.game }}</h2>
+        <p>{{ pick.data.summary }}</p>
+        <div class="byline"><span class="score">{{ pick.data.score | score }}</span>{{ pick.data.platform_text or (pick.data.platforms | platformList) }} · By {{ pick.data.author or site.author }}</div>
+      </a>
+      {%- endif %}
+      <div class="lead-side guide">
+        <h2>How we score</h2>
+        <ol class="scale">
+          <li><span class="rscore t9">9–10</span><span><strong>Masterpiece</strong><small>An instant classic. Play it.</small></span></li>
+          <li><span class="rscore t8">8</span><span><strong>Great</strong><small>Easy to recommend, small flaws.</small></span></li>
+          <li><span class="rscore t7">7</span><span><strong>Good</strong><small>Worth it if you like the genre.</small></span></li>
+          <li><span class="rscore t5">5–6</span><span><strong>Mixed</strong><small>Real problems. Wait for a sale.</small></span></li>
+          <li><span class="rscore t1">1–4</span><span><strong>Skip it</strong><small>Your time is better spent elsewhere.</small></span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="news">
+  <div class="wrap">
+    <div class="head">
+      <h2>All reviews</h2>
+      <div class="vtools">
+        <label class="sort">Genre <select id="cat">
+          <option value="all">All genres</option>
+          {%- for g in collections.reviews | uniq("data.genre") | sort %}<option value="{{ g | lower }}">{{ (g | upper) if (g | length) <= 3 else (g | cap) }}</option>{% endfor %}
+        </select></label>
+        <label class="sort">Sort <select id="sort"><option value="new">Newest</option><option value="long">Highest score</option><option value="short">Lowest score</option></select></label>
+      </div>
+    </div>
+    {% set chipStyle = "margin-bottom:20px" %}{% include "platform-chips.njk" %}
+    <p class="fnote" id="fnote" hidden><span>Showing reviews matching <span id="fterm"></span></span><button type="button" id="fclear">Clear</button></p>
+    <div class="grid" id="cards">
+      {%- for post in collections.reviews %}{% include "card-review.njk" %}{% endfor %}
+      <p class="empty" id="empty" hidden>No reviews match that. Try another platform, genre or search.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band red">
+  <div class="wrap news-l">
+    <div><h2>See it in action</h2><p>Every review comes with uncut gameplay on Dihan's Gameplay, so you can judge for yourself.</p></div>
+    <a class="btn" href="{{ '/gameplay.html' | rel(page.url) }}">Watch gameplay</a>
+  </div>
+</section>

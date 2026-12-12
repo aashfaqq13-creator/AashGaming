@@ -1,0 +1,78 @@
+---
+layout: base.njk
+permalink: releases.html
+title: Release calendar
+nav: releases
+searchLabel: releases
+description: Upcoming game release dates, expansions and updates on AashGaming.
+---
+<section class="band dark">
+  <div class="wrap">
+    <div class="gp-intro">
+      <div>
+        <h1>Release calendar</h1>
+        <p>Every big game, expansion and update coming soon. Track the ones you care about so they're easy to find later.</p>
+      </div>
+    </div>
+    <div class="lead">
+      <div class="lead-main">
+        <div class="art">{% include "art/neon-city.svg" %}</div>
+        <span><span class="tag red">Next big release</span></span>
+        <h2 id="cd-title">Coming soon</h2>
+        <p id="cd-sub"></p>
+      </div>
+      <div class="lead-side guide">
+        <h2>Countdown</h2>
+        <div class="countdown" id="countdown" aria-live="polite">
+          <span><b id="cd-d">–</b><small>days</small></span>
+          <span><b id="cd-h">–</b><small>hours</small></span>
+          <span><b id="cd-m">–</b><small>minutes</small></span>
+          <span><b id="cd-s">–</b><small>seconds</small></span>
+        </div>
+        <p class="cd-note">Counting down to midnight, your local time, on release day.</p>
+        <h2 style="margin-top:22px">This month</h2>
+        <ul class="cal" id="month-list"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="news">
+  <div class="wrap">
+    <div class="head">
+      <h2>Coming soon</h2>
+      <div class="vtools">
+        <label class="sort">Genre <select id="cat">
+          <option value="all">All genres</option>
+          {%- for g in releases.games | uniq("genre") | sort %}<option value="{{ g | lower }}">{{ (g | upper) if (g | length) <= 3 else (g | cap) }}</option>{% endfor %}
+        </select></label>
+        <button class="chip" id="tracked" type="button" aria-pressed="false">Tracked only (<span id="tcount">0</span>)</button>
+      </div>
+    </div>
+    {% set chipStyle = "margin-bottom:20px" %}{% include "platform-chips.njk" %}
+    <p class="fnote" id="fnote" hidden><span>Showing releases matching <span id="fterm"></span></span><button type="button" id="fclear">Clear</button></p>
+    <div class="rlist" id="cards">
+      {%- for m in releases.games | releaseMonths %}
+      <h3 class="month">{{ m.name }}</h3>
+      {%- for r in m.rows %}
+      {%- set ptext = r.platform_text or (r.platforms | platformList) %}
+      <div class="card rrow{% if r.big %} big{% endif %}" data-p="{{ (r.platforms or []) | join(' ') }}" data-c="{{ r.genre | lower }}" data-date="{{ r.date }}" data-id="{{ r.title | slug }}">
+        <span class="date"><small>{{ r.date | mon }}</small><b>{{ r.date | day }}</b></span>
+        <div class="rinfo"><strong>{{ r.title }}</strong><small>{{ ptext }} · {{ (r.genre | upper) if (r.genre | length) <= 3 else (r.genre | cap) }}{% if r.kind %} · {{ r.kind }}{% endif %}{% if r.when %} · {{ r.when }}{% endif %}</small></div>
+        <span class="left" data-left>{% if not r.date %}TBA{% endif %}</span>
+        <button class="track" type="button" aria-pressed="false" aria-label="Track {{ r.title }}">Track</button>
+      </div>
+      {%- endfor %}
+      {%- endfor %}
+      <p class="empty" id="empty" hidden>No releases match that. Try another platform or genre, or track some games first.</p>
+    </div>
+    <p class="note">Tracked games are saved in this browser only.</p>
+  </div>
+</section>
+
+<section class="band red">
+  <div class="wrap news-l">
+    <div><h2>Get release reminders</h2><p>The weekly loot drop lists every game coming out in the next seven days.</p></div>
+    <a class="btn" href="{{ '/' | rel(page.url) }}#newsletter">Join the newsletter</a>
+  </div>
+</section>

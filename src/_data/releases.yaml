@@ -1,0 +1,92 @@
+# Release calendar. Add a game by copying a block. Past dates drop off by themselves
+# the next time the site is built.
+#   date:  "YYYY-MM-DD" in quotes, or "" if not announced yet
+#   when:  only for undated games, e.g. "Spring 2027"
+#   platforms: any of pc, playstation, xbox, nintendo, mobile
+#   platform_text: optional, how the platforms are written (e.g. "Switch 2 · iOS · Android")
+#   kind:  optional, e.g. Expansion or Update
+#   big:   true for a major release (bigger row, used for the countdown)
+
+
+games:
+  - title: "Ironroot Tactics: Siege of Thorns"
+    date: "2026-12-15"
+    platforms: [pc]
+    genre: strategy
+    kind: Expansion
+
+  - title: "Neon Harbor: Prologue"
+    date: "2026-12-18"
+    platforms: [pc, playstation, xbox]
+    platform_text: PC · PS5 · Xbox
+    genre: action
+    big: true
+
+  - title: Pocket Rangers 3
+    date: "2027-01-09"
+    platforms: [nintendo]
+    platform_text: Switch 2
+    genre: roguelike
+    big: true
+
+  - title: Skyforge Legends
+    date: "2027-01-23"
+    platforms: [pc, playstation]
+    platform_text: PC · PS5
+    genre: rpg
+    big: true
+
+  - title: Turbo Kart Arena
+    date: "2027-01-28"
+    platforms: [nintendo, mobile]
+    platform_text: Switch 2 · iOS · Android
+    genre: racing
+
+  - title: "Hollow Crown: The Ashen Court"
+    date: "2027-02-05"
+    platforms: [playstation, pc]
+    platform_text: PS5 · PC
+    genre: action
+    kind: Expansion
+
+  - title: Tidebound
+    date: "2027-02-14"
+    platforms: [pc, playstation, xbox, nintendo]
+    platform_text: All platforms
+    genre: adventure
+
+  - title: "Starfall Drift: Season 2"
+    date: "2027-02-26"
+    platforms: [playstation, xbox]
+    platform_text: PS5 · Xbox
+    genre: racing
+    kind: Update
+
+  - title: "Embervault Saga: Frostbound"
+    date: "2027-03-12"
+    platforms: [pc, playstation, xbox]
+    platform_text: PC · PS5 · Xbox
+    genre: rpg
+    kind: Expansion
+    big: true
+
+  - title: Pixel Paws
+    date: "2027-03-27"
+    platforms: [nintendo, mobile]
+    platform_text: Switch 2 · iOS · Android
+    genre: adventure
+
+  - title: Neon Harbor
+    date: ""
+    when: Spring 2027
+    platforms: [pc, playstation, xbox]
+    platform_text: PC · PS5 · Xbox
+    genre: action
+    big: true
+
+  - title: Skyline Smash 2
+    date: ""
+    when: "2027"
+    platforms: [mobile]
+    platform_text: iOS · Android
+    genre: action

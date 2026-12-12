@@ -1,0 +1,86 @@
+---
+layout: base.njk
+permalink: gameplay.html
+title: Dihan's Gameplay
+nav: gameplay
+searchLabel: videos
+description: "Dihan's Gameplay: full playthroughs, boss fights, first looks and stream replays on AashGaming."
+---
+{%- set v = collections.videos | first("data.featured") %}
+<section class="band dark">
+  <div class="wrap">
+    <div class="gp-intro">
+      <div>
+        <h1>Dihan's Gameplay</h1>
+        <p>Full playthroughs, boss fights and first-hour impressions, uncut. New videos every week.</p>
+      </div>
+      {%- if site.youtube %}<a class="btn" href="{{ site.youtube }}">Watch on YouTube</a>{% endif %}
+    </div>
+    {%- if v %}
+    <div class="player-row">
+      <div class="player" id="player" data-yt="{{ v.data.youtube }}">
+        <button class="screen" id="play" aria-label="Play: {{ v.data.title }}">
+          {{ v.data | cover(page.url) | safe }}
+          <svg class="big-play" width="96" height="96" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#a3166c"/><path d="M34 26 L60 42 L34 58 Z" fill="#fff"/></svg>
+          <span class="len">{{ v.data.length }}</span>
+        </button>
+        <p class="player-msg" id="player-msg" role="status" hidden>This video has no YouTube ID yet. Add it to the video's <code>youtube:</code> line.</p>
+      </div>
+      <div class="now">
+        <span class="tag red">Latest upload</span>
+        <h2 id="now-title">{{ v.data.title }}</h2>
+        {%- if v.content | trim %}<div id="now-text">{{ v.content | safe }}</div>{% endif %}
+        <ul class="facts">
+          {%- if v.data.game %}<li><b>Game</b>{{ v.data.game }}</li>{% endif %}
+          {%- if v.data.platform_text %}<li><b>Platform</b>{{ v.data.platform_text }}</li>{% endif %}
+          <li><b>Length</b>{{ v.data.length }}</li>
+          {%- if v.data.part %}<li><b>Series</b>{{ v.data.part }}</li>{% endif %}
+        </ul>
+        {%- if v.data.review %}<a class="btn" href="{{ v.data.review | rel(page.url) }}">Read our review</a>{% endif %}
+      </div>
+    </div>
+    {%- endif %}
+  </div>
+</section>
+
+{%- if site.series %}
+<section class="band" id="series">
+  <div class="wrap">
+    <div class="head"><h2>Series</h2>
+      <div class="arrows"><button class="arrow" data-dir="-1" aria-label="Previous series">‹</button><button class="arrow" data-dir="1" aria-label="Next series">›</button></div>
+    </div>
+    <div class="series scroll" id="series-list">
+      {%- for s in site.series %}
+      <a class="ser" href="#videos" data-q="{{ s.name }}" style="--c:{{ s.color }}"><b>{{ (collections.videos | pick("data.series", s.name)).length }}</b><span><strong>{{ s.name }}</strong><small>{{ s.about }}</small></span></a>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+{%- endif %}
+
+<section class="band" id="videos" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <h2>All videos</h2>
+      <div class="vtools">
+        <div class="chips" role="group" aria-label="Filter by type">
+          <button class="chip" aria-pressed="true" data-f="all">All</button>
+          {%- for key, label in videoTypes %}<button class="chip" aria-pressed="false" data-f="{{ key }}">{{ label }}s</button>{% endfor %}
+        </div>
+        <label class="sort">Sort <select id="sort"><option value="new">Newest</option><option value="long">Longest</option><option value="short">Shortest</option></select></label>
+      </div>
+    </div>
+    <p class="fnote" id="fnote" hidden><span>Showing videos matching <span id="fterm"></span></span><button type="button" id="fclear">Clear</button></p>
+    <div class="grid" id="cards">
+      {%- for post in collections.videos %}{% include "card-video.njk" %}{% endfor %}
+      <p class="empty" id="empty" hidden>No videos match that. Try another filter or search.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band red">
+  <div class="wrap news-l">
+    <div><h2>Never miss an upload</h2><p>Subscribe on YouTube and turn on notifications to catch every new video and live stream.</p></div>
+    {%- if site.youtube %}<a class="btn" href="{{ site.youtube }}">Subscribe on YouTube</a>{% endif %}
+  </div>
+</section>

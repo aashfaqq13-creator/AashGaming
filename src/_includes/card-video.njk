@@ -1,0 +1,4 @@
+<a class="card" href="{% if post.data.youtube %}https://www.youtube.com/watch?v={{ post.data.youtube }}{% else %}#top{% endif %}" data-p="{{ post.data.type }}" data-len="{{ post.data.length | seconds }}" data-i="{{ loop.index }}"{% if post.data.youtube %} data-yt="{{ post.data.youtube }}"{% endif %} data-title="{{ post.data.title }}">
+  <div class="thumb">{{ post.data | thumb(page.url) | safe }}<span class="pl"></span><span class="tag">{{ videoTypes[post.data.type] or (post.data.type | cap) }}</span><span class="len">{{ post.data.length }}</span></div>
+  <div class="body"><h3>{{ post.data.title }}</h3><small>{{ post.date | niceDate }}{% if post.data.series %} · {{ post.data.series }}{% endif %}{% if post.data.platform_text %} · {{ post.data.platform_text }}{% endif %}</small></div>
+</a>

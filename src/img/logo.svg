@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="435 454 1060 1023" role="img" aria-label="AashGaming logo">
+  <defs>
+    <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="560" y1="1300" x2="1250" y2="500">
+      <stop offset="0" stop-color="#1252ad"/>
+      <stop offset="0.5" stop-color="#5b2d80"/>
+      <stop offset="1" stop-color="#900b5c"/>
+    </linearGradient>
+    <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="0" y1="700" x2="0" y2="1250">
+      <stop offset="0" stop-color="#0e9dc7"/>
+      <stop offset="0.5" stop-color="#0e9dc7" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#0e9dc7" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="c"><path d="M1305 640 L1510 965 L1192 1480 L1192 1150 L1110 1000 L1110 965 Z"/></clipPath>
+    <path id="m" d="M455 965 L738 474 L965 866 L1192 474 L1249 573 L1022 965 L1192 1259 L1361 965 L1305 868 L1192 1063 L1136 965 L1305 670 L1475 965 L1192 1457 L738 671 L682 769 L908 1161 L852 1260 L625 868 L568 965 Z"/>
+  </defs>
+  <use href="#m" fill="url(#g1)"/>
+  <use href="#m" fill="url(#g2)" clip-path="url(#c)"/>
+</svg>

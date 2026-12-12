@@ -1,0 +1,4 @@
+<a class="card nrow" href="{{ post.url | rel(page.url) }}" data-p="{{ (post.data.platforms or []) | join(' ') }}" data-c="{{ post.data.topic | lower }}"{% if loop.index > 7 %} data-extra="1"{% endif %}>
+  <div class="thumb">{{ post.data | thumb(page.url) | safe }}<span class="tag">{{ (post.data.platforms or ["pc"])[0] | platformName }}</span></div>
+  <div class="body"><small class="kicker">{{ post.data.topic | cap }}</small><h3>{{ post.data.title }}</h3><p>{{ post.data.summary }}</p><small>{{ post.date | niceDate }} · By {{ post.data.author or site.author }}</small></div>
+</a>

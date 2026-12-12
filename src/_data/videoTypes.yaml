@@ -1,0 +1,5 @@
+# Video types: the word used in a video's "type" line, and how it is shown.
+play: Playthrough
+boss: Boss fight
+first: First look
+stream: Stream

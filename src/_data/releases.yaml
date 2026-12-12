@@ -9,84 +9,134 @@
 
 
 games:
-  - title: "Ironroot Tactics: Siege of Thorns"
-    date: "2026-12-15"
-    platforms: [pc]
-    genre: strategy
-    kind: Expansion
-
-  - title: "Neon Harbor: Prologue"
-    date: "2026-12-18"
-    platforms: [pc, playstation, xbox]
-    platform_text: PC · PS5 · Xbox
+  # Checked on 12 Dec 2026 against Gaming Route's 2027 list (citing PlayStation Blog, Xbox Wire,
+  # Nintendo, Square Enix and Steam), Outsider Gaming and Nintendo Life. Dates can still change.
+  - title: Stranger Than Heaven
+    date: "2027-01-15"
+    platforms: [playstation, xbox, pc]
+    platform_text: PS5 · Xbox Series X|S · PC
     genre: action
     big: true
 
-  - title: Pocket Rangers 3
-    date: "2027-01-09"
+  - title: Titan Quest II
+    date: "2027-01-19"
+    platforms: [pc]
+    genre: rpg
+    kind: 1.0 release
+
+  - title: Metroid Ravenous
+    date: "2027-01-28"
     platforms: [nintendo]
     platform_text: Switch 2
-    genre: roguelike
+    genre: action
     big: true
 
-  - title: Skyforge Legends
-    date: "2027-01-23"
-    platforms: [pc, playstation]
-    platform_text: PC · PS5
-    genre: rpg
-    big: true
-
-  - title: Turbo Kart Arena
+  - title: Until Dawn 2
     date: "2027-01-28"
-    platforms: [nintendo, mobile]
-    platform_text: Switch 2 · iOS · Android
-    genre: racing
+    platforms: [playstation]
+    platform_text: PS5
+    genre: horror
+    big: true
 
-  - title: "Hollow Crown: The Ashen Court"
-    date: "2027-02-05"
-    platforms: [playstation, pc]
-    platform_text: PS5 · PC
-    genre: action
-    kind: Expansion
-
-  - title: Tidebound
-    date: "2027-02-14"
+  - title: Witchbrook
+    date: "2027-01-28"
     platforms: [pc, playstation, xbox, nintendo]
-    platform_text: All platforms
-    genre: adventure
+    platform_text: PC · PS5 · Xbox · Switch · Switch 2
+    genre: simulation
 
-  - title: "Starfall Drift: Season 2"
-    date: "2027-02-26"
-    platforms: [playstation, xbox]
-    platform_text: PS5 · Xbox
-    genre: racing
-    kind: Update
-
-  - title: "Embervault Saga: Frostbound"
-    date: "2027-03-12"
-    platforms: [pc, playstation, xbox]
-    platform_text: PC · PS5 · Xbox
-    genre: rpg
-    kind: Expansion
+  - title: Metro 2039
+    date: "2027-02-04"
+    platforms: [playstation, xbox, pc]
+    platform_text: PS5 · Xbox Series X|S · PC
+    genre: shooter
     big: true
 
-  - title: Pixel Paws
-    date: "2027-03-27"
-    platforms: [nintendo, mobile]
-    platform_text: Switch 2 · iOS · Android
-    genre: adventure
-
-  - title: Neon Harbor
-    date: ""
-    when: Spring 2027
-    platforms: [pc, playstation, xbox]
-    platform_text: PC · PS5 · Xbox
+  - title: "Tomb Raider: Legacy of Atlantis"
+    date: "2027-02-12"
+    platforms: [playstation, nintendo, pc]
+    platform_text: PS5 · Switch 2 · PC
     genre: action
     big: true
 
-  - title: Skyline Smash 2
+  - title: Persona 4 Revival
+    date: "2027-02-18"
+    platforms: [playstation, xbox, pc]
+    platform_text: PS5 · Xbox Series X|S · PC
+    genre: rpg
+    kind: Remake
+
+  - title: Fable
+    date: "2027-02-23"
+    platforms: [xbox, pc, playstation]
+    platform_text: Xbox Series X|S · PC · PS5
+    genre: rpg
+    big: true
+
+  - title: "Hyrule Warriors: Age of Calamity Definitive Edition"
+    date: "2027-02-25"
+    platforms: [nintendo]
+    platform_text: Switch 2
+    genre: action
+
+  - title: "Wo Long 2: Wings of Ember"
+    date: "2027-03-04"
+    platforms: [playstation, xbox, pc]
+    platform_text: PS5 · Xbox Series X|S · PC
+    genre: action
+
+  - title: Exodus
+    date: "2027-04-07"
+    platforms: [playstation, xbox, pc]
+    platform_text: PS5 · Xbox Series X|S · PC
+    genre: rpg
+
+  - title: Final Fantasy VII Revelation
+    date: "2027-04-08"
+    platforms: [playstation, nintendo, xbox, pc]
+    platform_text: PS5 · Switch 2 · Xbox Series X|S · PC
+    genre: rpg
+    big: true
+
+  - title: Injustice 3
+    date: "2027-04-27"
+    platforms: [playstation, nintendo]
+    platform_text: PS5 · Switch 2 · more to be confirmed
+    genre: fighting
+    big: true
+
+  - title: God of War Laufey
+    date: "2027-05-20"
+    platforms: [playstation]
+    platform_text: PS5
+    genre: action
+    big: true
+
+  - title: Pokémon Winds and Waves
     date: ""
     when: "2027"
-    platforms: [mobile]
-    platform_text: iOS · Android
+    platforms: [nintendo]
+    platform_text: Switch 2
+    genre: rpg
+    big: true
+
+  - title: State of Decay 3
+    date: ""
+    when: "2027"
+    platforms: [xbox, pc]
+    platform_text: Xbox Series X|S · PC
+    genre: action
+
+  - title: The Witcher IV
+    date: ""
+    when: "2028"
+    platforms: [pc, playstation, xbox]
+    platform_text: PC · PS5 · Xbox Series X|S
+    genre: rpg
+    big: true
+
+  - title: Dead Rising Wreckoning
+    date: ""
+    when: "2028"
+    platforms: [playstation, xbox, nintendo, pc]
+    platform_text: PS5 · Xbox Series X|S · Switch 2 · PC
     genre: action

@@ -6,14 +6,12 @@ platforms: [playstation]
 summary: "A roundup of the release dates PlayStation shared after The Game Awards."
 ---
 
-After The Game Awards, PlayStation shared a list of games coming to its consoles. These are the dated ones:
+After The Game Awards, PlayStation shared a list of games coming to its consoles. These dates are confirmed by more than one source:
 
-- **Forza Horizon 6 expansion:** January 26, 2027 (early access from January 21)
 - **Exodus:** April 7, 2027
 - **Final Fantasy VII Revelation:** April 8, 2027
 - **Injustice 3:** April 27, 2027
 - **God of War Laufey:** May 20, 2027
-- **Back 4 Blood 2:** May 27, 2027
 
 Dates can still move, so we'll keep our release calendar updated.
 

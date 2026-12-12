@@ -5,6 +5,9 @@ topic: news
 platforms: [pc, playstation, xbox]
 summary: "CD Projekt Red's \"World on the Brink\" trailer confirms a 2028 launch on PC, PS5 and Xbox Series X|S."
 trending: true
+image: "/img/uploads/news/witcher-iv.jpg"
+image_alt: "Still from The Witcher IV trailer: a pale-haired noblewoman in a ruffled collar with blood on her face"
+image_credit: "CD Projekt Red"
 ---
 
 The Witcher IV appeared at The Game Awards with a new trailer called **"World on the Brink"**. The game is due in **2028** on PC, PlayStation 5 and Xbox Series X|S.

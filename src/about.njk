@@ -72,12 +72,14 @@ description: "About AashGaming: who we are, what we cover and how to get in touc
       <p>Tips, corrections, guide requests or business enquiries: send a message and we'll get back to you.</p>
       <ul class="socials">
         {%- if site.youtube %}<li><a href="{{ site.youtube }}">YouTube</a></li>{% endif %}
+        {%- if site.facebook %}<li><a href="{{ site.facebook }}">Facebook</a></li>{% endif %}
+        {%- if site.facebook_gameplay %}<li><a href="{{ site.facebook_gameplay }}">Dihan's Gameplay on Facebook</a></li>{% endif %}
         {%- if site.twitch %}<li><a href="{{ site.twitch }}">Twitch</a></li>{% endif %}
         {%- if site.discord %}<li><a href="{{ site.discord }}">Discord</a></li>{% endif %}
         {%- if site.x %}<li><a href="{{ site.x }}">X</a></li>{% endif %}
         {%- if site.contact_email %}<li><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></li>{% endif %}
       </ul>
-      {%- if not (site.youtube or site.twitch or site.discord or site.x or site.contact_email) %}<p class="note">Add your channel links and contact email in src/_data/site.yaml and they appear here.</p>{% endif %}
+      {%- if not (site.youtube or site.facebook or site.twitch or site.discord or site.x or site.contact_email) %}<p class="note">Add your channel links and contact email in src/_data/site.yaml and they appear here.</p>{% endif %}
     </div>
     <form class="cform" id="cform" novalidate>
       <label for="cn">Your name</label>

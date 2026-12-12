@@ -190,6 +190,8 @@ collections:
           - { label: Tagline, name: tagline, widget: string }
           - { label: Author name, name: author, widget: string }
           - { label: YouTube channel link, name: youtube, widget: string, required: false }
+          - { label: Facebook page (AashGaming), name: facebook, widget: string, required: false }
+          - { label: Facebook page (Dihan's Gameplay), name: facebook_gameplay, widget: string, required: false }
           - { label: Twitch link, name: twitch, widget: string, required: false }
           - { label: Discord invite link, name: discord, widget: string, required: false }
           - { label: X profile link, name: x, widget: string, required: false }

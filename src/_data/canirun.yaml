@@ -1,0 +1,185 @@
+# Data for the "Can I run it?" page.
+#
+# games: official PC requirements, copied from each game's Steam store page
+#        (checked 12 Dec 2026). To add a game, copy a block. List the processors and
+#        graphics cards named in the requirements: meeting ANY one of them counts.
+#        The names must match a name in the hardware lists below.
+# cpus / gpus: a rough performance score for each part (higher is faster).
+#        These are approximate, for a quick guide only. Add parts as you like.
+
+games:
+  - name: "Hollow Knight: Silksong"
+    source: https://store.steampowered.com/app/1030300/
+    min: { cpu: [Intel Core i3-3240, AMD FX-4300], gpu: [GeForce GTX 560 Ti, Radeon HD 7750], ram: 4, storage: 8, text_cpu: "Intel Core i3-3240, AMD FX-4300", text_gpu: "GeForce GTX 560 Ti (1GB), Radeon HD 7750 (1GB)" }
+    rec: { cpu: [Intel Core i5-3470], gpu: [GeForce GTX 1050, Radeon R9 380], ram: 8, storage: 8, text_cpu: "Intel Core i5-3470", text_gpu: "GeForce GTX 1050 (2GB), Radeon R9 380 (2GB)" }
+
+  - name: Counter-Strike 2
+    source: https://store.steampowered.com/app/730/
+    min: { cpu: [Intel Core i5-750], gpu_score: 15, ram: 8, storage: 85, text_cpu: "4 CPU threads, Intel Core i5 750 or higher", text_gpu: "1 GB DirectX 11 card with Shader Model 5.0" }
+
+  - name: Grand Theft Auto V Enhanced
+    source: https://store.steampowered.com/app/3240220/
+    min: { cpu: [Intel Core i7-4770, AMD FX-9590], gpu: [GeForce GTX 1630, Radeon RX 6400], ram: 8, storage: 105, text_cpu: "Intel Core i7-4770 | AMD FX-9590", text_gpu: "GeForce GTX 1630 (4GB) | Radeon RX 6400 (4GB)" }
+    rec: { cpu: [Intel Core i5-9600K, AMD Ryzen 5 3600], gpu: [GeForce RTX 3060, Radeon RX 6600 XT], ram: 16, storage: 105, text_cpu: "Intel Core i5-9600K | AMD Ryzen 5 3600", text_gpu: "GeForce RTX 3060 (8GB) | Radeon RX 6600 XT (8GB)" }
+
+  - name: Forza Horizon 5
+    source: https://store.steampowered.com/app/1551360/
+    min: { cpu: [Intel Core i5-4460, AMD Ryzen 3 1200], gpu: [GeForce GTX 970, Radeon RX 470, Intel Arc A380], ram: 8, storage: 110, text_cpu: "Intel i5-4460 or AMD Ryzen 3 1200", text_gpu: "GTX 970, RX 470 or Arc A380" }
+    rec: { cpu: [Intel Core i5-8400, AMD Ryzen 5 1500X], gpu: [GeForce GTX 1070, Radeon RX 590, Intel Arc A750], ram: 16, storage: 110, text_cpu: "Intel i5-8400 or AMD Ryzen 5 1500X", text_gpu: "GTX 1070, RX 590 or Arc A750" }
+
+  - name: Baldur's Gate 3
+    source: https://store.steampowered.com/app/1086940/
+    min: { cpu: [Intel Core i5-4690, AMD FX-8350], gpu: [GeForce GTX 970, Radeon RX 480, Intel Arc A380], ram: 8, storage: 150, text_cpu: "Intel i5 4690 / AMD FX 8350", text_gpu: "GTX 970 / RX 480 / Arc A380 (4GB+ VRAM)" }
+    rec: { cpu: [Intel Core i7-8700K, AMD Ryzen 5 3600], gpu: [GeForce RTX 2060 Super, Radeon RX 5700 XT, Intel Arc A580], ram: 16, storage: 150, text_cpu: "Intel i7 8700K / AMD Ryzen 5 3600", text_gpu: "RTX 2060 Super / RX 5700 XT / Arc A580 (8GB+ VRAM)" }
+
+  - name: Elden Ring
+    source: https://store.steampowered.com/app/1245620/
+    min: { cpu: [Intel Core i5-8400, AMD Ryzen 3 3300X], gpu: [GeForce GTX 1060 3GB, Radeon RX 580], ram: 12, storage: 60, text_cpu: "Intel Core i5-8400 or AMD Ryzen 3 3300X", text_gpu: "GTX 1060 3GB or RX 580 4GB" }
+    rec: { cpu: [Intel Core i7-8700K, AMD Ryzen 5 3600X], gpu: [GeForce GTX 1070, Radeon RX Vega 56], ram: 16, storage: 60, text_cpu: "Intel Core i7-8700K or AMD Ryzen 5 3600X", text_gpu: "GTX 1070 8GB or RX Vega 56 8GB" }
+
+  - name: Marvel Rivals
+    source: https://store.steampowered.com/app/2767030/
+    min: { cpu: [Intel Core i5-6600K, AMD Ryzen 5 1600X], gpu: [GeForce GTX 1060 6GB, Radeon RX 580, Intel Arc A380], ram: 16, storage: 70, text_cpu: "Intel Core i5-6600K or AMD Ryzen 5 1600X", text_gpu: "GTX 1060 / RX 580 / Arc A380" }
+    rec: { cpu: [Intel Core i5-10400, AMD Ryzen 5 5600X], gpu: [GeForce RTX 2060, Radeon RX 5700 XT, Intel Arc A750], ram: 16, storage: 70, text_cpu: "Intel Core i5-10400 or AMD Ryzen 5 5600X", text_gpu: "RTX 2060 (Super) / RX 5700 XT / Arc A750" }
+
+  - name: Cyberpunk 2077
+    source: https://store.steampowered.com/app/1091500/
+    min: { cpu: [Intel Core i7-6700, AMD Ryzen 5 1600], gpu: [GeForce GTX 1060 6GB, Radeon RX 580, Intel Arc A380], ram: 12, storage: 70, text_cpu: "Core i7-6700 or Ryzen 5 1600", text_gpu: "GTX 1060 6GB, RX 580 8GB or Arc A380" }
+    rec: { cpu: [Intel Core i7-12700, AMD Ryzen 7 7800X3D], gpu: [GeForce RTX 2060 Super, Radeon RX 5700 XT, Intel Arc A770], ram: 16, storage: 70, text_cpu: "Core i7-12700 or Ryzen 7 7800X3D", text_gpu: "RTX 2060 Super, RX 5700 XT or Arc A770" }
+
+  - name: "Black Myth: Wukong"
+    source: https://store.steampowered.com/app/2358720/
+    min: { cpu: [Intel Core i5-8400, AMD Ryzen 5 1600], gpu: [GeForce GTX 1060 6GB, Radeon RX 580], ram: 16, storage: 130, text_cpu: "Intel Core i5-8400 / AMD Ryzen 5 1600", text_gpu: "GTX 1060 6GB / RX 580 8GB" }
+    rec: { cpu: [Intel Core i7-9700, AMD Ryzen 5 5500], gpu: [GeForce RTX 2060, Radeon RX 5700 XT, Intel Arc A750], ram: 16, storage: 130, text_cpu: "Intel Core i7-9700 / AMD Ryzen 5 5500", text_gpu: "RTX 2060 / RX 5700 XT / Arc A750" }
+
+cpus:
+  - [Intel Core i3-3240, 35]
+  - [Intel Core i5-750, 30]
+  - [Intel Core i5-3470, 50]
+  - [Intel Core i5-4460, 55]
+  - [Intel Core i5-4690, 62]
+  - [Intel Core i7-4770, 70]
+  - [Intel Core i5-6600K, 75]
+  - [Intel Core i7-6700, 80]
+  - [Intel Core i5-8400, 100]
+  - [Intel Core i7-8700K, 125]
+  - [Intel Core i5-9600K, 115]
+  - [Intel Core i7-9700, 130]
+  - [Intel Core i5-10400, 115]
+  - [Intel Core i5-11400, 130]
+  - [Intel Core i3-12100, 135]
+  - [Intel Core i5-12400, 150]
+  - [Intel Core i7-12700, 185]
+  - [Intel Core i5-13400, 160]
+  - [Intel Core i5-13600K, 200]
+  - [Intel Core i7-13700K, 220]
+  - [Intel Core i9-13900K, 240]
+  - [Intel Core i5-14600K, 210]
+  - [Intel Core i7-14700K, 230]
+  - [Intel Core i9-14900K, 245]
+  - [Intel Core Ultra 5 245K, 205]
+  - [Intel Core Ultra 7 265K, 225]
+  - [AMD FX-4300, 30]
+  - [AMD FX-8350, 50]
+  - [AMD FX-9590, 58]
+  - [AMD Ryzen 3 1200, 50]
+  - [AMD Ryzen 5 1500X, 65]
+  - [AMD Ryzen 5 1600, 72]
+  - [AMD Ryzen 5 1600X, 75]
+  - [AMD Ryzen 5 2600, 82]
+  - [AMD Ryzen 3 3300X, 95]
+  - [AMD Ryzen 5 3600, 105]
+  - [AMD Ryzen 5 3600X, 108]
+  - [AMD Ryzen 5 5500, 120]
+  - [AMD Ryzen 5 5600, 140]
+  - [AMD Ryzen 5 5600X, 145]
+  - [AMD Ryzen 7 5700X3D, 170]
+  - [AMD Ryzen 7 5800X3D, 180]
+  - [AMD Ryzen 5 7600, 180]
+  - [AMD Ryzen 7 7700X, 195]
+  - [AMD Ryzen 7 7800X3D, 230]
+  - [AMD Ryzen 9 7950X, 215]
+  - [AMD Ryzen 7 9700X, 210]
+  - [AMD Ryzen 7 9800X3D, 260]
+
+gpus:
+  - [Intel UHD Graphics 620, 12]
+  - [Intel Iris Xe Graphics, 28]
+  - [AMD Radeon 780M, 70]
+  - [Radeon HD 7750, 18]
+  - [GeForce GTX 560 Ti, 22]
+  - [GeForce GTX 750 Ti, 30]
+  - [GeForce GTX 1050, 38]
+  - [GeForce GTX 1630, 40]
+  - [GeForce GTX 1050 Ti, 48]
+  - [Radeon R9 380, 55]
+  - [GeForce GTX 960, 55]
+  - [Radeon RX 6400, 55]
+  - [Intel Arc A380, 70]
+  - [GeForce GTX 1650, 72]
+  - [Radeon RX 6500 XT, 75]
+  - [Radeon RX 470, 80]
+  - [GeForce GTX 970, 85]
+  - [Radeon RX 570, 85]
+  - [Radeon RX 480, 90]
+  - [GeForce GTX 1060 3GB, 90]
+  - [Radeon RX 580, 95]
+  - [GeForce GTX 1650 Super, 95]
+  - [GeForce GTX 1060 6GB, 100]
+  - [Radeon RX 590, 100]
+  - [Radeon RX 5500 XT, 105]
+  - [GeForce GTX 1660, 110]
+  - [GeForce GTX 1660 Super, 125]
+  - [GeForce GTX 1660 Ti, 127]
+  - [GeForce GTX 1070, 135]
+  - [GeForce RTX 3050, 135]
+  - [Radeon RX Vega 56, 140]
+  - [GeForce GTX 1070 Ti, 150]
+  - [GeForce RTX 2060, 160]
+  - [GeForce GTX 1080, 165]
+  - [Intel Arc A580, 170]
+  - [Radeon RX 5700, 175]
+  - [GeForce RTX 2060 Super, 180]
+  - [Intel Arc A750, 180]
+  - [Radeon RX 6600, 180]
+  - [GeForce RTX 2070, 185]
+  - [GeForce RTX 3060, 190]
+  - [Radeon RX 5700 XT, 195]
+  - [Intel Arc A770, 195]
+  - [GeForce RTX 2070 Super, 205]
+  - [Radeon RX 6600 XT, 205]
+  - [GeForce GTX 1080 Ti, 210]
+  - [Radeon RX 6650 XT, 215]
+  - [Radeon RX 7600, 215]
+  - [GeForce RTX 2080, 220]
+  - [GeForce RTX 4060, 225]
+  - [Intel Arc B580, 230]
+  - [GeForce RTX 2080 Super, 230]
+  - [GeForce RTX 3060 Ti, 240]
+  - [Radeon RX 6700 XT, 260]
+  - [GeForce RTX 4060 Ti, 265]
+  - [GeForce RTX 2080 Ti, 270]
+  - [GeForce RTX 3070, 270]
+  - [GeForce RTX 5060, 270]
+  - [GeForce RTX 3070 Ti, 285]
+  - [Radeon RX 9060 XT, 290]
+  - [Radeon RX 7700 XT, 300]
+  - [Radeon RX 6800, 320]
+  - [GeForce RTX 3080, 330]
+  - [GeForce RTX 4070, 330]
+  - [Radeon RX 6800 XT, 360]
+  - [GeForce RTX 3090, 370]
+  - [Radeon RX 7800 XT, 370]
+  - [GeForce RTX 4070 Super, 380]
+  - [Radeon RX 6900 XT, 385]
+  - [GeForce RTX 4070 Ti, 400]
+  - [GeForce RTX 5070, 400]
+  - [Radeon RX 9070, 430]
+  - [Radeon RX 7900 XT, 440]
+  - [GeForce RTX 4080, 470]
+  - [GeForce RTX 5070 Ti, 480]
+  - [Radeon RX 9070 XT, 480]
+  - [Radeon RX 7900 XTX, 500]
+  - [GeForce RTX 5080, 540]
+  - [GeForce RTX 4090, 600]
+  - [GeForce RTX 5090, 720]

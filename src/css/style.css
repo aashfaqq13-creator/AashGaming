@@ -381,3 +381,42 @@ button,input{font:inherit}
 .art-head .byline .diff{margin-right:4px}
 .prose img{max-width:100%;height:auto;border-radius:10px}
 .prose ul,.prose ol{padding-left:1.3em;line-height:1.7}
+
+/* ---------- Can I run it? ---------- */
+.cir{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.cir-form{flex:1 1 360px}
+.cir-row{display:flex;gap:8px}
+.cir-row input{flex:1 1 auto;min-width:0}
+.cform .btn.cir-detect{margin:0;align-self:stretch;background:var(--ash);color:#fff}
+.cir-hint{color:var(--muted);font-size:13px;min-height:0}
+.cir-hint:empty{display:none}
+.cir-find{margin:18px 0 0;font-size:14px;color:var(--muted);line-height:1.55}
+.cir-find kbd,.cir-find code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.cir-result{flex:1.4 1 420px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-height:200px}
+.cir-empty{color:var(--muted);margin:60px 0;text-align:center}
+.cir-game{display:block;font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:15px;color:var(--hl);text-transform:uppercase;letter-spacing:.04em}
+.cir-verdict{margin:10px 0 18px;padding:16px 18px;border-radius:12px;display:flex;flex-direction:column;gap:4px;border-left:6px solid}
+.cir-verdict strong{font-family:"Chakra Petch",sans-serif;font-size:24px;line-height:1.2}
+.cir-verdict.rec{background:light-dark(#e3f6ef,#10342b);border-color:#1f9d6f}
+.cir-verdict.min{background:light-dark(#e2f2fb,#0f2c40);border-color:var(--cyan)}
+.cir-verdict.low{background:light-dark(#fbe4ee,#3d1028);border-color:var(--accent)}
+.cir-verdict.unk{background:light-dark(#efedf6,#22213d);border-color:var(--muted)}
+.cir-table{width:100%;border-collapse:collapse;font-size:14px}
+.cir-table th,.cir-table td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+.cir-table thead th{border-top:0;color:var(--muted);font-weight:600;font-size:13px}
+.cir-table td span{display:block}
+.cir-badge{display:inline-block!important;margin-top:4px;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.cir-badge.rec{background:#1f9d6f;color:#fff}
+.cir-badge.min{background:var(--cyan);color:#06222e}
+.cir-badge.low{background:var(--accent);color:#fff}
+.cir-badge.unk{background:var(--line);color:var(--ink)}
+.cir-src{display:inline-block;margin-top:14px;font-size:14px;color:var(--hl)}
+@media(max-width:600px){
+  .cir-result{padding:18px}
+  .cir-table thead{display:none}
+  .cir-table,.cir-table tbody,.cir-table tr,.cir-table th,.cir-table td{display:block;width:100%}
+  .cir-table tr{border-top:1px solid var(--line);padding:10px 0}
+  .cir-table th,.cir-table td{border:0;padding:3px 0}
+  .cir-table tbody th{font-family:"Chakra Petch",sans-serif;font-size:16px}
+  .cir-table td::before{content:attr(data-label);display:block;color:var(--muted);font-size:12px;font-weight:600}
+}

@@ -1,0 +1,138 @@
+// AashGaming: "Can I run it?" checker
+{
+  const $ = s => document.querySelector(s);
+  const data = JSON.parse($('#cir-data').textContent);
+  const form = $('#cir-form');
+  const out = $('#cir-result');
+  const KEY = 'ag-mypc';
+
+  // Names are matched loosely: case, brand words and punctuation are ignored
+  const norm = s => String(s || '').toLowerCase()
+    .replace(/\b(nvidia|amd|intel|geforce|radeon|core|graphics|with|max-q|laptop gpu)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+  const table = list => list.map(([name, score]) => ({ name, score, key: norm(name) }));
+  const CPUS = table(data.cpus);
+  const GPUS = table(data.gpus);
+
+  const find = (list, text) => {
+    const k = norm(text);
+    if (!k) return null;
+    return list.find(p => p.key === k) ||
+      // longest name contained in what was typed (e.g. "RTX 3060 12GB" -> RTX 3060)
+      list.filter(p => (' ' + k + ' ').includes(' ' + p.key + ' ')).sort((a, b) => b.key.length - a.key.length)[0] || null;
+  };
+  // A requirement is met by ANY of the parts it lists, so the bar is the lowest of them
+  const need = (names, list) => {
+    const scores = (names || []).map(n => find(list, n)).filter(Boolean).map(p => p.score);
+    return scores.length ? Math.min(...scores) : null;
+  };
+
+  const levels = (have, min, rec) => {
+    if (have == null) return { cls: 'unk', label: 'Not checked' };
+    if (rec != null && have >= rec) return { cls: 'rec', label: 'Recommended' };
+    if (min == null || have >= min) return { cls: 'min', label: 'Minimum' };
+    return { cls: 'low', label: 'Below minimum' };
+  };
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  function check() {
+    const game = data.games[+$('#cir-game').value];
+    const gpu = find(GPUS, $('#cir-gpu').value);
+    const cpu = find(CPUS, $('#cir-cpu').value);
+    const ram = +$('#cir-ram').value;
+    const diskRaw = $('#cir-disk').value.trim();
+    const disk = diskRaw === '' ? null : +diskRaw;
+    const min = game.min || {}, rec = game.rec || null;
+
+    $('#cir-gpu-hint').textContent = $('#cir-gpu').value && !gpu ? "We don't know that card yet, so it can't be checked. Try picking it from the list." : '';
+    $('#cir-cpu-hint').textContent = $('#cir-cpu').value && !cpu ? "We don't know that processor yet, so it can't be checked. Try picking it from the list." : '';
+
+    const rows = [
+      { part: 'Graphics', yours: gpu ? gpu.name : ($('#cir-gpu').value.trim() || 'Not entered'),
+        lv: levels(gpu?.score, min.gpu_score ?? need(min.gpu, GPUS), rec ? (rec.gpu_score ?? need(rec.gpu, GPUS)) : null),
+        min: min.text_gpu, rec: rec?.text_gpu },
+      { part: 'Processor', yours: cpu ? cpu.name : ($('#cir-cpu').value.trim() || 'Not entered'),
+        lv: levels(cpu?.score, need(min.cpu, CPUS), rec ? need(rec.cpu, CPUS) : null),
+        min: min.text_cpu, rec: rec?.text_cpu },
+      { part: 'Memory', yours: ram + ' GB', lv: levels(ram, min.ram, rec?.ram), min: min.ram + ' GB', rec: rec ? rec.ram + ' GB' : null },
+      { part: 'Storage', yours: disk == null ? 'Not entered' : disk + ' GB free', lv: levels(disk, min.storage, rec?.storage), min: min.storage + ' GB', rec: rec ? rec.storage + ' GB' : null },
+    ];
+
+    const lvs = rows.map(r => r.lv.cls);
+    const verdict = lvs.includes('low') ? ['low', "Your PC is below the minimum", 'At least one part falls short, so the game may not start or may run badly.']
+      : lvs.includes('unk') ? ['unk', 'Almost there', 'Fill in every part to get a full answer.']
+      : !rec ? ['min', 'Yes, you can run it', 'Your PC meets the minimum requirements. This game only lists minimum specs.']
+      : lvs.every(c => c === 'rec') ? ['rec', 'Yes, it should run well', 'Your PC meets the recommended requirements.']
+      : ['min', 'Yes, you can run it', 'Your PC meets the minimum requirements. Lower settings may be needed in places.'];
+
+    out.replaceChildren();
+    out.append(el('small', 'cir-game', game.name));
+    const v = el('div', 'cir-verdict ' + verdict[0]);
+    v.append(el('strong', null, verdict[1]), el('span', null, verdict[2]));
+    out.append(v);
+
+    const t = el('table', 'cir-table');
+    const head = t.createTHead().insertRow();
+    ['', 'Yours', 'Minimum', rec ? 'Recommended' : null].filter(x => x !== null).forEach(h => head.append(el('th', null, h)));
+    const body = t.createTBody();
+    rows.forEach(r => {
+      const tr = body.insertRow();
+      tr.append(el('th', null, r.part));
+      const you = el('td');
+      you.append(el('span', null, r.yours), el('span', 'cir-badge ' + r.lv.cls, r.lv.label));
+      const mn = el('td', null, r.min || '–'); mn.dataset.label = 'Minimum';
+      you.dataset.label = 'Yours';
+      tr.append(you, mn);
+      if (rec) { const rc = el('td', null, r.rec || '–'); rc.dataset.label = 'Recommended'; tr.append(rc); }
+    });
+    out.append(t);
+    const src = el('a', 'cir-src', 'Official requirements on Steam');
+    src.href = game.source; src.rel = 'noopener';
+    out.append(src);
+
+    try { localStorage.setItem(KEY, JSON.stringify({ gpu: $('#cir-gpu').value, cpu: $('#cir-cpu').value, ram, disk: diskRaw })); } catch (e) {}
+  }
+
+  // Remember the visitor's parts in this browser
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s) { $('#cir-gpu').value = s.gpu || ''; $('#cir-cpu').value = s.cpu || ''; $('#cir-ram').value = String(s.ram || 16); $('#cir-disk').value = s.disk || ''; }
+  } catch (e) {}
+
+  // Pre-select a game from the address, e.g. can-i-run-it.html#elden-ring
+  const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const fromHash = () => {
+    const want = decodeURIComponent(location.hash.slice(1));
+    const gi = data.games.findIndex(g => slug(g.name) === want);
+    if (gi >= 0) { $('#cir-game').value = String(gi); if (out.querySelector('table')) check(); }
+  };
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+
+  form.addEventListener('submit', e => { e.preventDefault(); check(); out.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+  $('#cir-game').addEventListener('change', () => { if (out.querySelector('table')) check(); });
+
+  // Detect: the browser can tell us the graphics card name (not the processor or exact memory)
+  $('#cir-detect').addEventListener('click', () => {
+    const hint = $('#cir-gpu-hint');
+    let name = '';
+    try {
+      const gl = document.createElement('canvas').getContext('webgl');
+      const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
+    } catch (e) {}
+    // e.g. "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 ...)"
+    const inner = (name.match(/ANGLE \([^,]*,\s*([^(,]+)/) || [])[1] || name;
+    const hit = find(GPUS, inner);
+    if (hit) {
+      $('#cir-gpu').value = hit.name;
+      hint.textContent = 'Found: ' + hit.name + '. Check it matches your card.';
+    } else {
+      hint.textContent = inner ? 'Your browser reports "' + inner.trim() + '", which isn\'t in our list. Pick the closest card.' : "Your browser didn't share your graphics card. Please pick it from the list.";
+    }
+    const mem = navigator.deviceMemory;
+    const threads = navigator.hardwareConcurrency;
+    if (threads) $('#cir-cpu-hint').textContent = 'Your processor has ' + threads + ' threads. Browsers can\'t show its name, so please enter it.' + (mem ? ' Your browser reports at least ' + mem + ' GB of memory.' : '');
+  });
+}

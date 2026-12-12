@@ -1,0 +1,60 @@
+---
+layout: base.njk
+permalink: can-i-run-it.html
+title: Can I run it?
+nav: canirun
+description: "Check your PC against the official system requirements of popular games."
+---
+<section class="band dark">
+  <div class="wrap">
+    <div class="gp-intro">
+      <div>
+        <h1>Can I run it?</h1>
+        <p>Pick a game, tell us your graphics card, processor and memory, and see how your PC compares with the game's official requirements.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="checker">
+  <div class="wrap cir">
+    <form class="cform cir-form" id="cir-form" novalidate>
+      <label for="cir-game">Game</label>
+      <select id="cir-game">
+        {%- for g in canirun.games %}<option value="{{ loop.index0 }}">{{ g.name }}</option>{% endfor %}
+      </select>
+
+      <label for="cir-gpu">Graphics card</label>
+      <div class="cir-row">
+        <input id="cir-gpu" list="cir-gpus" placeholder="e.g. GeForce RTX 3060" autocomplete="off">
+        <button class="btn cir-detect" type="button" id="cir-detect">Detect</button>
+      </div>
+      <datalist id="cir-gpus">{% for p in canirun.gpus %}<option value="{{ p[0] }}">{% endfor %}</datalist>
+      <small class="cir-hint" id="cir-gpu-hint" role="status"></small>
+
+      <label for="cir-cpu">Processor</label>
+      <input id="cir-cpu" list="cir-cpus" placeholder="e.g. AMD Ryzen 5 3600" autocomplete="off">
+      <datalist id="cir-cpus">{% for p in canirun.cpus %}<option value="{{ p[0] }}">{% endfor %}</datalist>
+      <small class="cir-hint" id="cir-cpu-hint"></small>
+
+      <label for="cir-ram">Memory (RAM)</label>
+      <select id="cir-ram">
+        {%- for n in [4, 6, 8, 12, 16, 24, 32, 48, 64] %}<option value="{{ n }}"{% if n == 16 %} selected{% endif %}>{{ n }} GB</option>{% endfor %}
+      </select>
+
+      <label for="cir-disk">Free storage space (GB)</label>
+      <input id="cir-disk" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 200">
+
+      <button class="btn" type="submit">Check my PC</button>
+      <p class="cir-find"><b>Not sure what's inside your PC?</b> On Windows, press <kbd>Win</kbd> + <kbd>R</kbd>, type <code>dxdiag</code> and press Enter. The System tab shows your processor and memory, and the Display tab shows your graphics card.</p>
+    </form>
+
+    <div class="cir-result" id="cir-result" aria-live="polite">
+      <p class="cir-empty">Fill in your parts and press <b>Check my PC</b>.</p>
+    </div>
+  </div>
+  <p class="wrap note">Requirements come from each game's official Steam page, checked 12 Dec 2026. The comparison uses rough performance scores, so treat it as a guide: drivers, settings and resolution all make a difference.</p>
+</section>
+
+<script type="application/json" id="cir-data">{{ canirun | dump | safe }}</script>
+<script src="{{ '/js/canirun.js' | rel(page.url) }}"></script>

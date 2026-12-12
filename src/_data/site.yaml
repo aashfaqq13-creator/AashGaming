@@ -4,7 +4,7 @@ tagline: Gaming news, honest reviews and Dihan's Gameplay videos.
 author: Dihan
 
 # Your links. Leave one empty ("") to hide it.
-youtube: ""
+youtube: "https://www.youtube.com/@AashGaming13"
 twitch: ""
 discord: ""
 x: ""
@@ -23,8 +23,5 @@ topics:
 # Video series on the gameplay page. A video belongs to a series
 # when its "series" line matches the name here exactly.
 series:
-  - { name: Embervault Saga, about: Full playthrough · PC, color: "#3b2580" }
-  - { name: Ironroot Tactics, about: Hard mode campaign · PC, color: "#1252ad" }
-  - { name: Boss fights, about: First try, no guides, color: "#a3166c" }
-  - { name: First hour, about: New releases, unedited, color: "#0e7fa3" }
-  - { name: Stream replays, about: Co-op with viewers, color: "#4f2b96" }
+  - { name: "Assassin's Creed Black Flag Resynced", about: Edward Kenway's pirate adventure in 4K, color: "#1252ad" }
+  - { name: "Marvel's Spider-Man 2", about: Story and combat in 4K, color: "#a3166c" }

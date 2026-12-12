@@ -5,16 +5,19 @@ searchLabel: news
 description: "AashGaming: gaming news, honest reviews and Dihan's Gameplay videos."
 ---
 {%- set sectionNames = { news: "News", reviews: "Review", guides: "Guide" } %}
-{%- set feature = collections.reviews | first("data.featured") %}
+{#- The big homepage feature: a news story marked "homepage: true", otherwise the featured review #}
+{%- set homeStories = (collections.news | pick("data.homepage", true)) | concat(collections.reviews | pick("data.homepage", true)) %}
+{%- set feature = homeStories[0] if homeStories.length else (collections.reviews | first("data.featured")) %}
+{%- set isReview = feature and feature.data.section == "reviews" %}
 <section class="band dark">
   <div class="wrap hero">
     {%- if feature %}
     <article class="feature">
-      <a class="art" href="{{ feature.url | rel(page.url) }}" aria-label="Read the {{ feature.data.game }} review">{{ feature.data | cover(page.url) | safe }}</a>
-      <span><span class="tag red">Featured review</span></span>
+      <a class="art" href="{{ feature.url | rel(page.url) }}" aria-label="Read: {{ feature.data.title }}">{{ feature.data | cover(page.url) | safe }}</a>
+      <span><span class="tag red">{{ "Featured review" if isReview else "Featured story" }}</span></span>
       <h1><a href="{{ feature.url | rel(page.url) }}">{{ feature.data.title }}</a></h1>
       <p>{{ feature.data.summary }}</p>
-      <div class="byline"><span class="score">{{ feature.data.score | score }}</span>By {{ feature.data.author or site.author }} · {{ feature.content | readTime(feature.data.read_time) }} min read</div>
+      <div class="byline">{% if isReview %}<span class="score">{{ feature.data.score | score }}</span>{% endif %}By {{ feature.data.author or site.author }} · {{ feature.content | readTime(feature.data.read_time) }} min read{% if not isReview %} · {{ feature.date | niceDate }}{% endif %}</div>
     </article>
     {%- endif %}
 

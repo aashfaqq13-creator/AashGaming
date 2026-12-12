@@ -48,6 +48,7 @@ collections:
       - { label: Image description (for screen readers), name: image_alt, widget: string, required: false }
       - { label: Image credit (e.g. Team Cherry), name: image_credit, widget: string, required: false }
       - { label: Big story at the top of the news page, name: lead, widget: boolean, required: false, default: false }
+      - { label: Big feature at the top of the homepage, name: homepage, widget: boolean, required: false, default: false }
       - { label: Show in Trending, name: trending, widget: boolean, required: false, default: false }
       - { label: Draft (hidden from the site), name: draft, widget: boolean, required: false, default: false }
       - { label: Story, name: body, widget: markdown }

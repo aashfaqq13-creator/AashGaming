@@ -104,6 +104,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("first", (items, key) => (items || []).find(i => key.split(".").reduce((o, k) => o?.[k], i)) || (items || [])[0]);
   eleventyConfig.addFilter("without", (items, item) => (items || []).filter(i => i !== item));
   eleventyConfig.addFilter("others", (items, url, n = 3) => (items || []).filter(i => i.url !== url).slice(0, n));
+  eleventyConfig.addFilter("concat", (a, b) => [...(a || []), ...(b || [])]);
   eleventyConfig.addFilter("limit", (items, n) => (items || []).slice(0, n));
   eleventyConfig.addFilter("skip", (items, n) => (items || []).slice(n));
   eleventyConfig.addFilter("byScore", items => [...(items || [])].sort((a, b) => (b.data.score || 0) - (a.data.score || 0)));

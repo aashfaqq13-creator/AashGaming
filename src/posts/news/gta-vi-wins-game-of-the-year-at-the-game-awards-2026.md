@@ -9,6 +9,7 @@ trending: true
 image: "/img/uploads/news/gta-vi.jpg"
 image_alt: "Grand Theft Auto VI artwork of Jason and Lucia on a rooftop above a sunset city"
 image_credit: "Rockstar Games"
+homepage: true
 ---
 
 Grand Theft Auto VI was the big winner at The Game Awards 2026, held on Thursday, December 10. Rockstar's game took home **Game of the Year**, along with Best Action/Adventure, Best Narrative, Best Game Direction, Best Score and Music and Best Audio Design. Manni L. Perez won Best Performance for their role in the game. Video Games Chronicle counted eight wins for GTA VI in total.

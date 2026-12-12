@@ -74,6 +74,7 @@ platforms: [playstation, pc]   # any of: pc, playstation, xbox, nintendo, mobile
 summary: "One or two sentences shown in the lists."
 image: /img/uploads/starfall.jpg   # optional; put the picture in src/img/uploads/
 lead: false            # true = big story at the top of the news page
+homepage: false        # true = the big feature at the top of the homepage (instead of the featured review)
 trending: false        # true = shows in the Trending lists
 draft: false           # true = hidden from the site
 ---

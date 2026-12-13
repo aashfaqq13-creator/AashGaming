@@ -30,6 +30,8 @@ games:
     kind: 1.0 release
 
   - title: Metroid Ravenous
+    image: "/img/uploads/releases/metroid-ravenous.jpg"
+    hero: "/img/uploads/releases/metroid-ravenous-wide.jpg"
     date: "2027-01-28"
     platforms: [nintendo]
     platform_text: Switch 2
@@ -37,6 +39,8 @@ games:
     big: true
 
   - title: Until Dawn 2
+    image: "/img/uploads/releases/until-dawn-2.jpg"
+    hero: "/img/uploads/releases/until-dawn-2-wide.jpg"
     date: "2027-01-28"
     platforms: [playstation]
     platform_text: PS5
@@ -83,6 +87,8 @@ games:
     big: true
 
   - title: "Hyrule Warriors: Age of Calamity Definitive Edition"
+    image: "/img/uploads/releases/hyrule-warriors-age-of-calamity-definitive-edition.jpg"
+    hero: "/img/uploads/releases/hyrule-warriors-age-of-calamity-definitive-edition-wide.jpg"
     date: "2027-02-25"
     platforms: [nintendo]
     platform_text: Switch 2

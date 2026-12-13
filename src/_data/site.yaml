@@ -25,5 +25,7 @@ topics:
 # Video series on the gameplay page. A video belongs to a series
 # when its "series" line matches the name here exactly.
 series:
+  - { name: "GTA VI", about: Gameplay and performance tests, color: "#4f2b96" }
   - { name: "Assassin's Creed Black Flag Resynced", about: Edward Kenway's pirate adventure in 4K, color: "#1252ad" }
   - { name: "Marvel's Spider-Man 2", about: Story and combat in 4K, color: "#a3166c" }
+  - { name: "Live streams", about: Stream replays, color: "#0e7fa3" }

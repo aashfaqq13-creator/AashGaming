@@ -12,23 +12,23 @@ description: Game guides, walkthroughs, builds and tier lists from AashGaming.
     <div class="gp-intro">
       <div>
         <h1>Guides</h1>
-        <p>Walkthroughs, builds, tier lists and tips, tested by actually playing the game. Stuck on a boss? Start here.</p>
+        <p>Step-by-step help from Dihan's own playthroughs: every guide comes with the gameplay video, so you can see exactly what to do.</p>
       </div>
     </div>
     {%- if hub %}
     <div class="lead">
       <div class="lead-main hub">
         <div class="art">{{ hub.data | cover(page.url) | safe }}</div>
-        <span><span class="tag red">Guide hub</span></span>
+        <span><span class="tag red">{{ "Guide hub" if hub.data.hub else "Latest guide" }}</span></span>
         <h2>{{ hub.data.hub_title or hub.data.title }}</h2>
         <p>{{ hub.data.hub_summary or hub.data.summary }}</p>
-        <a class="btn" href="{{ hub.url | rel(page.url) }}" style="align-self:flex-start">Start the walkthrough</a>
+        <a class="btn" href="{{ hub.url | rel(page.url) }}" style="align-self:flex-start">{{ "Watch the video guide" if hub.data.video else "Start the walkthrough" }}</a>
       </div>
       {%- if hub.data.chapters %}
       <div class="lead-side guide">
-        <h2>Chapters</h2>
+        <h2>{{ "In this video" if hub.data.video else "Chapters" }}</h2>
         <ol class="chapters">
-          {%- for c in hub.data.chapters %}<li><a href="{{ hub.url | rel(page.url) }}#{{ c.title | slug }}"><strong>{{ c.title }}</strong><small>{{ c.note }}</small></a></li>{% endfor %}
+          {%- for c in hub.data.chapters %}<li><a href="{{ hub.url | rel(page.url) }}#{{ 'jump-to' if c.time else (c.title | slug) }}"><strong>{{ c.title }}</strong>{% if c.time or c.note %}<small>{{ c.time or c.note }}</small>{% endif %}</a></li>{% endfor %}
         </ol>
       </div>
       {%- endif %}
@@ -66,7 +66,7 @@ description: Game guides, walkthroughs, builds and tier lists from AashGaming.
     <p class="fnote" id="fnote" hidden><span>Showing guides matching <span id="fterm"></span></span><button type="button" id="fclear">Clear</button></p>
     <div class="grid" id="cards">
       {%- for post in collections.guides %}{% include "card-guide.njk" %}{% endfor %}
-      <p class="empty" id="empty" hidden>No guides match that yet. Try another game, type or search.</p>
+      <p class="empty" id="empty" hidden>No guides match that yet. More are on the way: try another game or type.</p>
     </div>
   </div>
 </section>

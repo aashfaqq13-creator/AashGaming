@@ -14,18 +14,37 @@ layout: base.njk
     </span></span>
     <h1>{{ title }}</h1>
     {%- if summary %}<p class="lede">{{ summary }}</p>{% endif %}
-    <div class="byline">{% if score %}<span class="score">{{ score | score }}</span>{% endif %}{% if difficulty %}<span class="diff {{ difficulty | diffClass }}">{{ difficulty | cap }}</span>&nbsp;{% endif %}{% if critics %}Average of {{ critics.length }} critic reviews · Released {{ page.date | niceDate }}{% if updated %} · Checked {{ updated | niceDate }}{% endif %}{% else %}By {{ author or site.author }} · {{ content | readTime(read_time) }} min read · {{ page.date | niceDate }}{% endif %}</div>
+    <div class="byline">{% if score %}<span class="score">{{ score | score }}</span>{% endif %}{% if difficulty %}<span class="diff {{ difficulty | diffClass }}">{{ difficulty | cap }}</span>&nbsp;{% endif %}{% if video %}<span class="diff d1">Video guide</span>&nbsp;{% endif %}{% if critics %}Average of {{ critics.length }} critic reviews · Released {{ page.date | niceDate }}{% if updated %} · Checked {{ updated | niceDate }}{% endif %}{% else %}By {{ author or site.author }} · {{ content | readTime(read_time) }} min read · {{ page.date | niceDate }}{% endif %}</div>
   </div>
 </section>
 
+{%- if not video %}
 <section class="band" style="padding-top:0;background:linear-gradient(var(--ash) 50%,var(--bg) 50%)">
   <div class="art-cover{% if tall %} tall{% endif %}">{{ { title: title, image: image, image_alt: image_alt, art: art, color: color } | cover(page.url) | safe }}</div>
   {%- if image_credit %}<p class="credit">Image: {{ image_credit }}</p>{% endif %}
 </section>
+{%- endif %}
 
 <section class="band" style="padding-top:8px">
   {%- set parts = content | splitSources %}
   <article class="prose">
+    {%- if video %}
+    <div class="video-guide">
+      <div class="player" data-yt="{{ video }}">
+        <button class="screen trailer-play" type="button" aria-label="Play the video guide: {{ title }}">
+          <img src="https://i.ytimg.com/vi/{{ video }}/hqdefault.jpg" alt="" loading="lazy">
+          <svg class="big-play" width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#a3166c"/><path d="M34 26 L60 42 L34 58 Z" fill="#fff"/></svg>
+        </button>
+      </div>
+      <p class="trailer-cap">Video guide by {{ author or site.author }} on <a href="https://www.youtube.com/watch?v={{ video }}">YouTube</a>{% if video_length %} · {{ video_length }}{% endif %}</p>
+      {%- if chapters %}
+      <h2 id="jump-to">Jump to a moment</h2>
+      <ol class="vchapters">
+        {%- for c in chapters %}<li><button type="button" data-start="{{ c.time | seconds }}"><span class="ts">{{ c.time }}</span><span>{{ c.title }}</span></button></li>{% endfor %}
+      </ol>
+      {%- endif %}
+    </div>
+    {%- endif %}
 {{ parts[0] | safe }}
     {%- if trailer %}
     <div class="trailer">

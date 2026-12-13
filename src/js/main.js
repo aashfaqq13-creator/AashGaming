@@ -292,3 +292,23 @@ document.querySelectorAll('.trailer .player').forEach(box => {
     btn.replaceWith(f);
   });
 });
+
+// Video guides: chapter buttons jump the video to that moment
+document.querySelectorAll('.video-guide').forEach(box => {
+  const player = box.querySelector('.player');
+  box.querySelectorAll('.vchapters button').forEach(b => b.addEventListener('click', () => {
+    const id = player.dataset.yt, start = +b.dataset.start || 0;
+    if (!/^[\w-]{6,20}$/.test(id)) return;
+    const src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&start=' + start;
+    let f = player.querySelector('iframe');
+    if (!f) {
+      f = document.createElement('iframe');
+      f.title = 'Video guide';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      (player.querySelector('.trailer-play') || player.firstElementChild).replaceWith(f);
+    }
+    f.src = src;
+    player.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
+});

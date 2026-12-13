@@ -1,4 +1,4 @@
 <a class="card gcard" href="{{ post.url | rel(page.url) }}" data-p="{{ post.data.type }}" data-c="{{ post.data.game | slug }}" data-i="{{ loop.index }}">
   <div class="thumb">{{ post.data | thumb(page.url) | safe }}<span class="tag">{{ guideTypes[post.data.type] or (post.data.type | cap) }}</span></div>
-  <div class="body"><small class="kicker">{{ post.data.game }}</small><h3>{{ post.data.title }}</h3><span class="gmeta"><span class="diff {{ post.data.difficulty | diffClass }}">{{ post.data.difficulty | cap }}</span><small>{{ post.content | readTime(post.data.read_time) }} min read</small></span></div>
+  <div class="body"><small class="kicker">{{ post.data.game }}</small><h3>{{ post.data.title }}</h3><span class="gmeta">{% if post.data.difficulty %}<span class="diff {{ post.data.difficulty | diffClass }}">{{ post.data.difficulty | cap }}</span>{% endif %}{% if post.data.video %}<span class="diff d1">▶ Video{% if post.data.video_length %} · {{ post.data.video_length }}{% endif %}</span>{% else %}<small>{{ post.content | readTime(post.data.read_time) }} min read</small>{% endif %}</span></div>
 </a>

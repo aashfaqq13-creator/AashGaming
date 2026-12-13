@@ -151,7 +151,10 @@ collections:
           - { label: Builds, value: builds }
           - { label: Tier list, value: tier }
           - { label: Beginner, value: beginner }
-      - { label: Difficulty, name: difficulty, widget: select, options: [easy, medium, hard] }
+          - { label: Boss guide, value: boss }
+      - { label: Difficulty, name: difficulty, widget: select, options: [easy, medium, hard], required: false }
+      - { label: Your YouTube video ID (makes it a video guide), name: video, widget: string, required: false, hint: "The part after watch?v= in your video's link." }
+      - { label: Video length (e.g. 18:33), name: video_length, widget: string, required: false }
       - { label: Reading time in minutes, name: read_time, widget: number, required: false }
       - { label: Cover image, name: image, widget: image, required: false }
       - { label: Image description (for screen readers), name: image_alt, widget: string, required: false }
@@ -160,14 +163,15 @@ collections:
       - { label: Use as the guide hub at the top of the guides page, name: hub, widget: boolean, required: false, default: false }
       - { label: Hub title, name: hub_title, widget: string, required: false }
       - { label: Hub summary, name: hub_summary, widget: text, required: false }
-      - label: Chapters (for the hub)
+      - label: Chapters (video timestamps or guide sections)
         name: chapters
         widget: list
         required: false
         hint: "Each chapter title should match a heading (##) in the guide, so the link jumps to it."
         fields:
+          - { label: Timestamp in the video (e.g. 04:43), name: time, widget: string, required: false }
           - { label: Chapter title, name: title, widget: string }
-          - { label: What it covers, name: note, widget: string }
+          - { label: What it covers, name: note, widget: string, required: false }
       - { label: Draft (hidden from the site), name: draft, widget: boolean, required: false, default: false }
       - { label: Guide, name: body, widget: markdown }
 

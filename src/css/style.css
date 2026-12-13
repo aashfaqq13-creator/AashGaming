@@ -452,3 +452,15 @@ button,input{font:inherit}
 .trailer-cap{font-size:14px;color:var(--muted);margin-top:10px}
 .trailer .player a.screen{display:block}
 .trailer .age{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.78);color:#fff;font-size:13px;font-weight:600;padding:4px 10px;border-radius:6px}
+
+/* Critics' average table on review pages */
+.critics{max-width:760px;margin:32px auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.critics-head{display:flex;gap:18px;align-items:center;margin-bottom:16px}
+.critics-head .big{font:700 44px/1 'Chakra Petch',sans-serif;background:var(--accent);color:#fff;border-radius:12px;padding:14px 16px}
+.critics-head h3{font-size:20px}
+.critics-head p{color:var(--muted);font-size:14px;margin:4px 0 0}
+.critics-table{width:100%;border-collapse:collapse;font-size:15px}
+.critics-table th,.critics-table td{text-align:left;padding:10px 8px;border-top:1px solid var(--line)}
+.critics-table thead th{border-top:0;color:var(--muted);font-size:13px;font-weight:600}
+.critics-table a{color:var(--hl)}
+.critics-note{font-size:13px;color:var(--muted);margin:14px 0 0}

@@ -98,7 +98,6 @@ collections:
       - { label: Game, name: game, widget: string }
       - { label: Headline, name: title, widget: string }
       - { label: Date, name: date, widget: datetime, time_format: false, date_format: "D MMM YYYY", format: "YYYY-MM-DD" }
-      - { label: Score (1 to 10), name: score, widget: number, value_type: float, min: 1, max: 10, step: 0.1 }
       - label: Genre
         name: genre
         widget: select
@@ -107,15 +106,25 @@ collections:
       - { label: Platforms, name: platforms, widget: select, multiple: true, options: *platforms }
       - { label: Platforms as written (e.g. PC · PS5 · Xbox), name: platform_text, widget: string, required: false }
       - { label: Short summary (shown in lists), name: summary, widget: text }
-      - { label: The good, name: pros, widget: list, field: { label: Point, name: point, widget: string } }
-      - { label: The bad, name: cons, widget: list, field: { label: Point, name: point, widget: string } }
+      - label: Critic scores (the site averages these automatically)
+        name: critics
+        widget: list
+        summary: "{{fields.outlet}}: {{fields.score}}"
+        fields:
+          - { label: Outlet (e.g. IGN), name: outlet, widget: string }
+          - { label: Score as published (e.g. 4.5/5), name: score, widget: string }
+          - { label: Score out of 10 (e.g. 9), name: value, widget: number, value_type: float, min: 0, max: 10, step: 0.1 }
+          - { label: Link to the review, name: url, widget: string, required: false }
+      - { label: OpenCritic Top Critic Average, name: opencritic, widget: string, required: false }
+      - { label: OpenCritic page link, name: opencritic_url, widget: string, required: false }
+      - { label: Last checked, name: updated, widget: datetime, time_format: false, format: "YYYY-MM-DD", required: false }
       - { label: Cover image, name: image, widget: image, required: false }
       - { label: Image description (for screen readers), name: image_alt, widget: string, required: false }
       - { label: Image credit (e.g. Team Cherry), name: image_credit, widget: string, required: false }
-      - { label: Featured on the homepage and as Editor's choice, name: featured, widget: boolean, required: false, default: false }
+      - { label: Critics' top pick on the Reviews page, name: featured, widget: boolean, required: false, default: false }
       - { label: Show in Trending, name: trending, widget: boolean, required: false, default: false }
       - { label: Draft (hidden from the site), name: draft, widget: boolean, required: false, default: false }
-      - { label: Review, name: body, widget: markdown }
+      - { label: Intro about the game, name: body, widget: markdown }
 
   - name: guides
     label: Guides

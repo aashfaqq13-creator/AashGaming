@@ -7,14 +7,14 @@ layout: base.njk
   <div class="art-head">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ '/' | rel(page.url) }}">Home</a> / {% if section == "buzz" %}<a href="{{ '/news.html' | rel(page.url) }}">News</a> / {% endif %}<a href="{{ ('/' + sec[0]) | rel(page.url) }}">{{ sec[1] }}</a> / {{ game or title }}</nav>
     <span><span class="tag red">
-      {%- if section == "reviews" %}Review · {{ platform_text or (platforms | platformList(", ")) }}
+      {%- if section == "reviews" %}{{ "Critics' average" if critics else "Review" }} · {{ platform_text or (platforms | platformList(", ")) }}
       {%- elif section == "guides" %}Guide · {{ game }}
       {%- elif section == "buzz" %}Buzz{% if game %} · {{ game }}{% endif %}
       {%- else %}{{ topic | cap }}{% if platforms %} · {{ platforms | platformList(", ") }}{% endif %}{% endif -%}
     </span></span>
     <h1>{{ title }}</h1>
     {%- if summary %}<p class="lede">{{ summary }}</p>{% endif %}
-    <div class="byline">{% if score %}<span class="score">{{ score | score }}</span>{% endif %}{% if difficulty %}<span class="diff {{ difficulty | diffClass }}">{{ difficulty | cap }}</span>&nbsp;{% endif %}By {{ author or site.author }} · {{ content | readTime(read_time) }} min read · {{ page.date | niceDate }}</div>
+    <div class="byline">{% if score %}<span class="score">{{ score | score }}</span>{% endif %}{% if difficulty %}<span class="diff {{ difficulty | diffClass }}">{{ difficulty | cap }}</span>&nbsp;{% endif %}{% if critics %}Average of {{ critics.length }} critic reviews · Released {{ page.date | niceDate }}{% if updated %} · Checked {{ updated | niceDate }}{% endif %}{% else %}By {{ author or site.author }} · {{ content | readTime(read_time) }} min read · {{ page.date | niceDate }}{% endif %}</div>
   </div>
 </section>
 
@@ -49,6 +49,23 @@ layout: base.njk
     {%- endif %}
 {{ parts[1] | safe }}
   </article>
+  {%- if section == "reviews" and critics %}
+  <aside class="critics" aria-label="Critic scores">
+    <div class="critics-head">
+      <span class="big">{{ score | score }}</span>
+      <div><h3>AashGaming critics' average</h3><p>{{ score | scoreWord }} · from {{ critics.length }} reviews{% if opencritic %} · OpenCritic Top Critic Average: <a href="{{ opencritic_url }}">{{ opencritic }}</a>{% endif %}</p></div>
+    </div>
+    <table class="critics-table">
+      <thead><tr><th>Outlet</th><th>Their score</th><th>Out of 10</th></tr></thead>
+      <tbody>
+      {%- for c in critics | sort(true, false, "value") %}
+        <tr><td>{% if c.url %}<a href="{{ c.url }}">{{ c.outlet }}</a>{% else %}{{ c.outlet }}{% endif %}</td><td>{{ c.score }}</td><td><span class="rscore {{ c.value | scoreClass }}">{{ c.value | score }}</span></td></tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+    <p class="critics-note">Scores as published by each outlet, gathered from their reviews and OpenCritic. Stars and /100 scores are converted to /10. The average updates when we add reviews.</p>
+  </aside>
+  {%- endif %}
   {%- if section == "reviews" and (pros or cons) %}
   <aside class="verdict" aria-label="Verdict">
     <span class="big">{{ score | score }}</span>

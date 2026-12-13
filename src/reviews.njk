@@ -12,28 +12,28 @@ description: Honest game reviews with scores, verdicts and gameplay from AashGam
     <div class="gp-intro">
       <div>
         <h1>Reviews</h1>
-        <p>Honest verdicts after we finish the game, not after the first hour. Every score comes with what works and what doesn't.</p>
+        <p>One score from the whole industry: we gather reviews from top outlets like IGN, GameSpot, Eurogamer and Game Informer, convert them to /10 and average them. Every score links back to the original review.</p>
       </div>
     </div>
     <div class="lead">
       {%- if pick %}
       <a class="lead-main" href="{{ pick.url | rel(page.url) }}">
         <div class="art">{{ pick.data | cover(page.url) | safe }}</div>
-        <span><span class="tag red">Editor's choice</span></span>
+        <span><span class="tag red">Critics' top pick</span></span>
         <h2>{{ pick.data.game }}</h2>
         <p>{{ pick.data.summary }}</p>
-        <div class="byline"><span class="score">{{ pick.data.score | score }}</span>{{ pick.data.platform_text or (pick.data.platforms | platformList) }} · By {{ pick.data.author or site.author }}</div>
+        <div class="byline"><span class="score">{{ pick.data.score | score }}</span>{{ pick.data.platform_text or (pick.data.platforms | platformList) }} · Average of {{ pick.data.critics.length }} critic reviews</div>
       </a>
       {%- endif %}
       <div class="lead-side guide">
-        <h2>How we score</h2>
+        <h2>How the average works</h2>
         <ol class="scale">
-          <li><span class="rscore t9">9–10</span><span><strong>Masterpiece</strong><small>An instant classic. Play it.</small></span></li>
-          <li><span class="rscore t8">8</span><span><strong>Great</strong><small>Easy to recommend, small flaws.</small></span></li>
-          <li><span class="rscore t7">7</span><span><strong>Good</strong><small>Worth it if you like the genre.</small></span></li>
-          <li><span class="rscore t5">5–6</span><span><strong>Mixed</strong><small>Real problems. Wait for a sale.</small></span></li>
-          <li><span class="rscore t1">1–4</span><span><strong>Skip it</strong><small>Your time is better spent elsewhere.</small></span></li>
+          <li><span class="rscore t9">1</span><span><strong>Gather</strong><small>Scores from major outlets' published reviews.</small></span></li>
+          <li><span class="rscore t8">2</span><span><strong>Convert</strong><small>Stars and /100 become /10 (4.5/5 = 9).</small></span></li>
+          <li><span class="rscore t7">3</span><span><strong>Average</strong><small>A plain average, shown to one decimal.</small></span></li>
+          <li><span class="rscore t5">4</span><span><strong>Link</strong><small>Every score links to the full review.</small></span></li>
         </ol>
+        <p class="cd-note">9+ Masterpiece · 8 Great · 7 Good · 5–6 Mixed · below 5 Skip it</p>
       </div>
     </div>
   </div>
@@ -42,7 +42,7 @@ description: Honest game reviews with scores, verdicts and gameplay from AashGam
 <section class="band" id="news">
   <div class="wrap">
     <div class="head">
-      <h2>All reviews</h2>
+      <h2>All critic averages</h2>
       <div class="vtools">
         <label class="sort">Genre <select id="cat">
           <option value="all">All genres</option>
@@ -62,7 +62,7 @@ description: Honest game reviews with scores, verdicts and gameplay from AashGam
 
 <section class="band red">
   <div class="wrap news-l">
-    <div><h2>See it in action</h2><p>Every review comes with uncut gameplay on Dihan's Gameplay, so you can judge for yourself.</p></div>
+    <div><h2>See it in action</h2><p>Watch uncut gameplay on Dihan's Gameplay and judge for yourself.</p></div>
     <a class="btn" href="{{ '/gameplay.html' | rel(page.url) }}">Watch gameplay</a>
   </div>
 </section>

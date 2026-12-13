@@ -1,5 +1,7 @@
 # Site settings. Edit these, save, and every page updates.
 name: AashGaming
+# The site's public address (change this if you get your own domain)
+url: https://aashgaming.pages.dev
 tagline: Gaming news, honest reviews and Dihan's Gameplay videos.
 author: Dihan
 

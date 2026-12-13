@@ -79,6 +79,9 @@ export default function (eleventyConfig) {
 
   // Links
   eleventyConfig.addFilter("rel", rel);
+  // Public address of a page, as Cloudflare serves it (without ".html")
+  eleventyConfig.addFilter("cleanUrl", (url, base) => (base || "").replace(/\/$/, "") + String(url || "/").replace(/index\.html$/, "").replace(/\.html$/, ""));
+  eleventyConfig.addFilter("absUrl", (url, base) => /^https?:/.test(url || "") ? url : (base || "").replace(/\/$/, "") + "/" + String(url || "").replace(/^\//, ""));
 
   // Dates
   eleventyConfig.addFilter("niceDate", d => {

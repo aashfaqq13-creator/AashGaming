@@ -20,9 +20,9 @@ description: "About AashGaming: who we are, what we cover and how to get in touc
     <div class="avatar" aria-hidden="true">D</div>
     <div>
       <h2>Who's behind it</h2>
-      <p>Hi, I'm Dihan. AashGaming started as Dihan's Gameplay, a place to share full playthroughs and boss fights. It grew into a full site for news, reviews and guides, written the way I'd explain a game to a friend.</p>
-      <p>I play across PC and consoles, and I care most about games that respect your time: tight combat, worlds worth exploring and stories that land.</p>
-      <p class="note">Sample bio. Rewrite it in your own words, and swap the letter circle for your photo.</p>
+      <p>Hi, I'm Dihan. AashGaming started with <strong>Dihan's Gameplay</strong>, my YouTube channel for full playthroughs, boss fights and step-by-step help, recorded in 4K on PC and on Xbox Series S.</p>
+      <p>The website grew out of the channel. It's one place for the latest gaming news, release dates, critic-average reviews and guides based on my own playthroughs. Lately that means a lot of Resident Evil, Assassin's Creed Black Flag, Marvel's Spider-Man 2 and GTA VI.</p>
+      <p>If you're stuck on a section, wondering whether your PC can run something, or just want to see a game before you buy it, you're in the right place.</p>
     </div>
   </div>
 </section>
@@ -32,8 +32,8 @@ description: "About AashGaming: who we are, what we cover and how to get in touc
     <div class="head"><h2>What you'll find here</h2></div>
     <div class="cover">
       <a href="{{ '/news.html' | rel(page.url) }}" style="--c:#1252ad"><strong>News</strong><small>Announcements, patches, delays and deals, every day.</small></a>
-      <a href="{{ '/reviews.html' | rel(page.url) }}" style="--c:#a3166c"><strong>Reviews</strong><small>Scored verdicts after finishing the game.</small></a>
-      <a href="{{ '/guides.html' | rel(page.url) }}" style="--c:#3b2580"><strong>Guides</strong><small>Walkthroughs, builds, tier lists and tips.</small></a>
+      <a href="{{ '/reviews.html' | rel(page.url) }}" style="--c:#a3166c"><strong>Reviews</strong><small>One score from top critics, with links to every review.</small></a>
+      <a href="{{ '/guides.html' | rel(page.url) }}" style="--c:#3b2580"><strong>Guides</strong><small>Step-by-step help from Dihan's own playthroughs.</small></a>
       <a href="{{ '/gameplay.html' | rel(page.url) }}" style="--c:#4f2b96"><strong>Gameplay</strong><small>Uncut playthroughs and stream replays.</small></a>
       <a href="{{ '/releases.html' | rel(page.url) }}" style="--c:#0e7fa3"><strong>Releases</strong><small>A calendar of what's coming and when.</small></a>
     </div>
@@ -44,12 +44,12 @@ description: "About AashGaming: who we are, what we cover and how to get in touc
   <div class="wrap">
     <div class="head"><h2>Our promises</h2></div>
     <ul class="promises">
-      <li><strong>Scores you can check</strong><span>Our review scores are averages of top critics, and every score links to its source.</span></li>
-      <li><strong>No paid scores</strong><span>Publishers can't buy a review, a score or a spot on our lists.</span></li>
-      <li><strong>Sponsored posts are labelled</strong><span>If anything is paid for, it says so at the top, clearly.</span></li>
-      <li><strong>We fix our mistakes</strong><span>Corrections are made quickly and noted at the end of the article.</span></li>
+      <li><strong>Scores you can check</strong><span>Review scores are averages of top critics, and every score links back to the original review.</span></li>
+      <li><strong>Every story has sources</strong><span>News and Buzz posts link to where the information came from, and say clearly when something is only reported.</span></li>
+      <li><strong>Guides from real playthroughs</strong><span>Every guide is based on Dihan's own gameplay, with the video so you can see each step.</span></li>
+      <li><strong>Sponsored posts are labelled</strong><span>If anything is ever paid for, it says so clearly at the top.</span></li>
+      <li><strong>We fix our mistakes</strong><span>Spot an error? Tell us and we'll correct it quickly.</span></li>
     </ul>
-    <p class="cd-note">Sample editorial policy. Keep only the promises you will stick to.</p>
   </div>
 </section>
 
@@ -58,8 +58,8 @@ description: "About AashGaming: who we are, what we cover and how to get in touc
     <h2>Questions</h2>
     <div class="faq">
       <details><summary>How do your review scores work?</summary><p>Our review scores are a critics' average. We gather the scores top outlets published, convert them to a score out of 10 and average them, with links to every original review. The full explanation is on the <a href="{{ '/reviews.html' | rel(page.url) }}">reviews page</a>.</p></details>
-      <details><summary>Can I suggest a game for a guide or video?</summary><p>Yes, please. Use the contact form below and tell us which game and where you're stuck.</p></details>
-      <details><summary>Do you accept review copies?</summary><p>We do, but a free copy never changes the score. Reviews say when a game was provided by the publisher.</p></details>
+      <details><summary>Can I suggest a game for a guide or video?</summary><p>Yes, please. Send us a message on Facebook and tell us which game and where you're stuck.</p></details>
+      <details><summary>Are your reviews paid for?</summary><p>No. Our review scores are averages of what top critics published, with links to every review, so nobody can buy a score.</p></details>
       <details><summary>Where can I watch the gameplay videos?</summary><p>On the <a href="{{ '/gameplay.html' | rel(page.url) }}">gameplay page</a>, and on the YouTube channel linked in the footer.</p></details>
     </div>
   </div>
@@ -69,29 +69,13 @@ description: "About AashGaming: who we are, what we cover and how to get in touc
   <div class="wrap contact">
     <div>
       <h2>Get in touch</h2>
-      <p>Tips, corrections, guide requests or business enquiries: send a message and we'll get back to you.</p>
-      <ul class="socials">
-        {%- if site.youtube %}<li><a href="{{ site.youtube }}">YouTube</a></li>{% endif %}
-        {%- if site.facebook %}<li><a href="{{ site.facebook }}">Facebook</a></li>{% endif %}
-        {%- if site.facebook_gameplay %}<li><a href="{{ site.facebook_gameplay }}">Dihan's Gameplay on Facebook</a></li>{% endif %}
-        {%- if site.twitch %}<li><a href="{{ site.twitch }}">Twitch</a></li>{% endif %}
-        {%- if site.discord %}<li><a href="{{ site.discord }}">Discord</a></li>{% endif %}
-        {%- if site.x %}<li><a href="{{ site.x }}">X</a></li>{% endif %}
-        {%- if site.contact_email %}<li><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></li>{% endif %}
-      </ul>
-      {%- if not (site.youtube or site.facebook or site.twitch or site.discord or site.x or site.contact_email) %}<p class="note">Add your channel links and contact email in src/_data/site.yaml and they appear here.</p>{% endif %}
+      <p>Tips, corrections, guide requests or business enquiries: the quickest way to reach us is a message on Facebook.</p>
+      <div class="hero-links">
+        {%- if site.facebook %}<a class="btn" href="{{ site.facebook }}">Message AashGaming on Facebook</a>{% endif %}
+        {%- if site.facebook_gameplay %}<a class="btn ghost-light" href="{{ site.facebook_gameplay }}">Dihan's Gameplay on Facebook</a>{% endif %}
+        {%- if site.youtube %}<a class="btn ghost-light" href="{{ site.youtube }}">YouTube channel</a>{% endif %}
+        {%- if site.contact_email %}<a class="btn ghost-light" href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>{% endif %}
+      </div>
     </div>
-    <form class="cform" id="cform" novalidate>
-      <label for="cn">Your name</label>
-      <input id="cn" type="text" autocomplete="name" required>
-      <label for="ce">Email</label>
-      <input id="ce" type="email" autocomplete="email" required>
-      <label for="ct">Topic</label>
-      <select id="ct"><option>Guide or video request</option><option>News tip</option><option>Correction</option><option>Business enquiry</option><option>Something else</option></select>
-      <label for="cm">Message</label>
-      <textarea id="cm" rows="5" required></textarea>
-      <button class="btn" type="submit">Send message</button>
-      <p class="msg" id="cmsg" role="status"></p>
-    </form>
   </div>
 </section>

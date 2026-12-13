@@ -8,6 +8,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+{%- set shareImage = image or hero or "/img/share.jpg" %}
+<link rel="canonical" href="{{ page.url | cleanUrl(site.url) }}">
+<meta property="og:site_name" content="{{ site.name }}">
+<meta property="og:type" content="{{ 'article' if section else 'website' }}">
+<meta property="og:title" content="{{ title or site.name }}">
+<meta property="og:description" content="{{ description or summary or site.tagline }}">
+<meta property="og:url" content="{{ page.url | cleanUrl(site.url) }}">
+<meta property="og:image" content="{{ shareImage | absUrl(site.url) }}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{ '/img/logo.svg' | rel(page.url) }}" type="image/svg+xml">
 <link rel="stylesheet" href="{{ '/css/style.css' | rel(page.url) }}">
 </head>
@@ -32,7 +41,7 @@
       <label for="q" class="sr">Search {{ searchLabel }}</label>
       <input id="q" type="search" placeholder="Search {{ searchLabel }}…" autocomplete="off">
       {%- endif %}
-      <a class="btn" href="{% if page.url == '/' %}#newsletter{% else %}{{ '/' | rel(page.url) }}#newsletter{% endif %}">Subscribe</a>
+      <a class="btn" href="{{ (site.youtube + '?sub_confirmation=1') if site.youtube else '#newsletter' }}">Subscribe</a>
     </div>
   </div>
 </header>
@@ -48,7 +57,7 @@
     {%- if site.youtube or site.facebook or site.facebook_gameplay or site.twitch or site.discord or site.x %}
     <nav aria-label="Follow"><strong>Follow</strong>{% if site.youtube %}<a href="{{ site.youtube }}">YouTube</a>{% endif %}{% if site.facebook %}<a href="{{ site.facebook }}">Facebook</a>{% endif %}{% if site.facebook_gameplay %}<a href="{{ site.facebook_gameplay }}">Dihan's Gameplay on Facebook</a>{% endif %}{% if site.twitch %}<a href="{{ site.twitch }}">Twitch</a>{% endif %}{% if site.discord %}<a href="{{ site.discord }}">Discord</a>{% endif %}{% if site.x %}<a href="{{ site.x }}">X</a>{% endif %}</nav>
     {%- endif %}
-    <nav aria-label="Site"><strong>Site</strong><a href="{{ '/about.html' | rel(page.url) }}">About</a><a href="{{ '/about.html' | rel(page.url) }}#contact">Contact</a></nav>
+    <nav aria-label="Site"><strong>Site</strong><a href="{{ '/about.html' | rel(page.url) }}">About</a><a href="{{ '/about.html' | rel(page.url) }}#contact">Contact</a><a href="{{ '/privacy.html' | rel(page.url) }}">Privacy</a></nav>
   </div>
   <p class="wrap copy">© <span id="yr">2026</span> {{ site.name }}</p>
 </footer>

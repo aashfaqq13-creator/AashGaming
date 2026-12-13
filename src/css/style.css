@@ -473,3 +473,5 @@ button,input{font:inherit}
 .vchapters button{width:100%;display:flex;gap:14px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
 .vchapters button:hover{border-color:var(--hl)}
 .vchapters .ts{font:700 14px/1 'Chakra Petch',sans-serif;color:#fff;background:var(--accent);border-radius:6px;padding:5px 8px;min-width:54px;text-align:center}
+.btn.ghost-light{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost-light:hover{border-color:var(--hl);color:var(--hl)}

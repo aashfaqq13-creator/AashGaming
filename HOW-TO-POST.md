@@ -129,26 +129,24 @@ The text under the second `---` is the video description.
 
 ---
 
-## Put it online
+## Where the site lives
 
-The finished site is built into the `_site` folder.
+The site is hosted on **Cloudflare Pages** at **https://aashgaming.pages.dev**.
 
-**Quickest way:** run `npm run build`, then drag the `_site` folder onto **app.netlify.com/drop**. Do this again each time you post.
+- Every change that reaches GitHub (a post published in the online editor, or a push from GitHub Desktop) makes Cloudflare rebuild the site automatically, usually in under a minute.
+- The free plan allows 500 builds a month and unlimited visitors, so there's no need to save up changes.
+- Build settings (in Cloudflare → Workers & Pages → aashgaming → Settings): build command `npm run build`, output folder `_site`.
 
-**Best way (posts go live by themselves):**
-
-1. Put this folder on **GitHub**. GitHub Desktop makes this easy.
-2. On **Netlify**, choose **Add new site → Import from GitHub** and pick the repository. The build settings are already in `netlify.toml`.
-
-Every time you publish a post, Netlify rebuilds the site in about a minute.
+The old Netlify site (aashgaming.netlify.app) has its builds stopped and is no longer updated.
 
 ### Edit online, from any computer
 
-Once the site is on GitHub and Netlify:
+Go to **https://aashgaming.pages.dev/admin/** and click **Login with GitHub**.
 
-1. `src/admin/config.yml` already points at `aashfaqq13-creator/AashGaming`. If you rename the repository on GitHub, change the `repo:` line to match.
-2. In your Netlify site's settings, find **OAuth** and add **GitHub** as a provider, using a GitHub OAuth app. Netlify's docs (search "Netlify OAuth provider tokens") walk through it.
-3. Go to **yoursite.com/admin/** and log in with GitHub.
+How the login works, in case it ever needs fixing:
+- The small sign-in helper is in the `functions/api` folder, and it runs on Cloudflare.
+- It uses the **AashGaming editor** app in your GitHub settings (Settings → Developer settings → OAuth Apps). Its callback address is `https://aashgaming.pages.dev/api/callback`.
+- Cloudflare stores the app's `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` under **aashgaming → Settings → Variables and secrets**. If you make a new client secret on GitHub, paste it there, then redeploy.
 
 ---
 
@@ -162,4 +160,5 @@ src/css, src/js   the design and page behaviour
 src/_includes/    page layouts (only for design changes)
 src/admin/        the web editor's settings
 _site/            the built website (made for you; don't edit)
+functions/api/    the online editor's GitHub sign-in (runs on Cloudflare)
 ```

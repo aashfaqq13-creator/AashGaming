@@ -192,6 +192,14 @@
     if (next && $('#countdown')) {
       const when = parse(next.dataset.date);
       $('#cd-title').textContent = $('strong', next).textContent;
+      // Show the counted-down game's own art in the big box
+      const artBox = $('.lead-main .art');
+      if (artBox && next.dataset.art) {
+        const img = document.createElement('img');
+        img.src = next.dataset.art;
+        img.alt = $('strong', next).textContent + ' artwork';
+        artBox.replaceChildren(img);
+      }
       $('#cd-sub').textContent = $('.rinfo small', next).textContent.split(' · ').slice(0, -1).join(' · ') + ' · ' + when.getDate() + ' ' + MON[when.getMonth()] + ' ' + when.getFullYear();
       const set = (id, v) => { $(id).textContent = String(v).padStart(2, '0'); };
       const tick = () => {

@@ -229,6 +229,7 @@ collections:
               - { label: Kind (e.g. Expansion or Update), name: kind, widget: string, required: false }
               - { label: Big release (used for the countdown), name: big, widget: boolean, required: false, default: false }
               - { label: Game art (a wide image works best), name: image, widget: image, required: false }
+              - { label: Big countdown picture (optional, 1280x720 or larger), name: hero, widget: image, required: false }
       - name: site
         label: Site settings
         file: src/_data/site.yaml

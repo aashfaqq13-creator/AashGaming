@@ -56,7 +56,7 @@ description: Upcoming game release dates, expansions and updates on AashGaming.
       <h3 class="month">{{ m.name }}</h3>
       {%- for r in m.rows %}
       {%- set ptext = r.platform_text or (r.platforms | platformList) %}
-      <div class="card rrow{% if r.big %} big{% endif %}" data-p="{{ (r.platforms or []) | join(' ') }}" data-c="{{ r.genre | lower }}" data-date="{{ r.date }}" data-id="{{ r.title | slug }}">
+      <div class="card rrow{% if r.big %} big{% endif %}" data-p="{{ (r.platforms or []) | join(' ') }}" data-c="{{ r.genre | lower }}" data-date="{{ r.date }}" data-id="{{ r.title | slug }}"{% if r.hero or r.image %} data-art="{{ (r.hero or r.image) | rel(page.url) }}"{% endif %}>
         <span class="date"><small>{{ r.date | mon }}</small><b>{{ r.date | day }}</b></span>
         <span class="rthumb">{{ { title: r.title, image: r.image } | thumb(page.url) | safe }}</span>
         <div class="rinfo"><strong>{{ r.title }}</strong><small>{{ ptext }} · {{ (r.genre | upper) if (r.genre | length) <= 3 else (r.genre | cap) }}{% if r.kind %} · {{ r.kind }}{% endif %}{% if r.when %} · {{ r.when }}{% endif %}</small></div>

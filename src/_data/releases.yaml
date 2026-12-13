@@ -7,6 +7,7 @@
 #   kind:  optional, e.g. Expansion or Update
 #   big:   true for a major release (bigger row, used for the countdown)
 #   image: optional picture, e.g. "/img/uploads/releases/game-name.jpg" (a wide image works best)
+#   hero:  optional big picture for the countdown box (1280x720 or larger looks sharpest)
 
 
 games:
@@ -14,6 +15,7 @@ games:
   # Nintendo, Square Enix and Steam), Outsider Gaming and Nintendo Life. Dates can still change.
   - title: Stranger Than Heaven
     image: "/img/uploads/releases/stranger-than-heaven.jpg"
+    hero: "/img/uploads/releases/stranger-than-heaven-wide.jpg"
     date: "2027-01-15"
     platforms: [playstation, xbox, pc]
     platform_text: PS5 · Xbox Series X|S · PC

@@ -1,12 +1,14 @@
 # Web editor settings (Decap CMS). It edits the same Markdown files you can edit by hand.
 #
 # On your computer: run `npm run cms` and open http://localhost:8080/admin/
-# Online: put the site on GitHub + Netlify, then change "repo" below to your
-# GitHub name and repository if you ever rename it (see HOW-TO-POST.md, "Edit online").
+# Online: open https://aashgaming.pages.dev/admin/ and log in with GitHub.
 backend:
   name: github
   repo: aashfaqq13-creator/AashGaming
   branch: main
+  # GitHub sign-in runs on Cloudflare Pages (see functions/api in the project folder)
+  base_url: https://aashgaming.pages.dev
+  auth_endpoint: api/auth
 local_backend: true
 
 media_folder: src/img/uploads

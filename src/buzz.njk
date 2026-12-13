@@ -1,0 +1,32 @@
+---
+layout: base.njk
+permalink: buzz.html
+title: Buzz
+nav: news
+searchLabel: buzz
+description: "Quick gaming buzz from AashGaming: casting, trailers, reveals and the stories everyone is talking about."
+---
+<section class="band dark">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ '/' | rel(page.url) }}">Home</a> / <a href="{{ '/news.html' | rel(page.url) }}">News</a> / Buzz</nav>
+    <div class="gp-intro">
+      <div>
+        <h1>Buzz</h1>
+        <p>The quick hits: casting news, trailer moments and reveals everyone is talking about. Short reads, with sources.</p>
+      </div>
+      {%- if site.facebook %}<a class="btn" href="{{ site.facebook }}">Follow on Facebook</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="band" id="news">
+  <div class="wrap">
+    <p class="fnote" id="fnote" hidden><span>Showing buzz matching <span id="fterm"></span></span><button type="button" id="fclear">Clear</button></p>
+    <div class="grid buzz-grid" id="cards">
+      {%- for post in collections.buzz %}{% include "card-buzz.njk" %}{% endfor %}
+      <p class="empty" id="empty" hidden>Nothing matches that. Try another search.</p>
+    </div>
+  </div>
+</section>
+
+{% include "newsletter.njk" %}

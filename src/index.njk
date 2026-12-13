@@ -4,7 +4,7 @@ permalink: index.html
 searchLabel: news
 description: "AashGaming: gaming news, honest reviews and Dihan's Gameplay videos."
 ---
-{%- set sectionNames = { news: "News", reviews: "Review", guides: "Guide" } %}
+{%- set sectionNames = { news: "News", buzz: "Buzz", reviews: "Review", guides: "Guide" } %}
 {#- The big homepage feature: a news story marked "homepage: true", otherwise the featured review #}
 {%- set homeStories = (collections.news | pick("data.homepage", true)) | concat(collections.reviews | pick("data.homepage", true)) %}
 {%- set feature = homeStories[0] if homeStories.length else (collections.reviews | first("data.featured")) %}
@@ -45,6 +45,17 @@ description: "AashGaming: gaming news, honest reviews and Dihan's Gameplay video
     <a class="btn more" href="{{ '/news.html' | rel(page.url) }}">All news</a>
   </div>
 </section>
+
+{%- if collections.buzz.length %}
+<section class="band buzz-band" id="buzz">
+  <div class="wrap">
+    <div class="head"><div><h2>Buzz</h2><p>Quick hits everyone is talking about.</p></div><a class="btn" href="{{ '/buzz.html' | rel(page.url) }}">All buzz</a></div>
+    <div class="grid buzz-grid">
+      {%- for post in collections.buzz | limit(4) %}{% include "card-buzz.njk" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{%- endif %}
 
 {%- set vids = collections.videos %}
 {%- if vids.length %}

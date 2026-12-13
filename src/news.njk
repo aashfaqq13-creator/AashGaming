@@ -30,6 +30,17 @@ description: The latest gaming news, patch notes, previews and deals from AashGa
   </div>
 </section>
 
+{%- if collections.buzz.length %}
+<section class="band buzz-band" id="buzz">
+  <div class="wrap">
+    <div class="head"><div><h2>Buzz</h2><p>Quick hits everyone is talking about.</p></div><a class="btn" href="{{ '/buzz.html' | rel(page.url) }}">All buzz</a></div>
+    <div class="grid buzz-grid">
+      {%- for post in collections.buzz | limit(4) %}{% include "card-buzz.njk" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{%- endif %}
+
 <section class="band" id="news">
   <div class="wrap news-layout">
     <div class="news-main">

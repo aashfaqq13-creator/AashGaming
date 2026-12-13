@@ -53,6 +53,29 @@ collections:
       - { label: Draft (hidden from the site), name: draft, widget: boolean, required: false, default: false }
       - { label: Story, name: body, widget: markdown }
 
+  - name: buzz
+    label: Buzz
+    label_singular: Buzz post
+    folder: src/posts/buzz
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    sortable_fields: [date, title]
+    summary: "{{title}} · {{date | date('D MMM YYYY')}}"
+    fields:
+      - { label: Headline, name: title, widget: string }
+      - { label: Date and time, name: date, widget: datetime }
+      - { label: Game, name: game, widget: string, required: false }
+      - { label: Short summary (shown in lists), name: summary, widget: text }
+      - { label: Image, name: image, widget: image, required: false, hint: "Tall (4:5) or square images work best, like your social posts." }
+      - { label: Image description (for screen readers), name: image_alt, widget: string, required: false }
+      - { label: Image credit (e.g. CD Projekt Red (trailer stills)), name: image_credit, widget: string, required: false }
+      - { label: Show the image tall instead of wide, name: tall, widget: boolean, required: false, default: true }
+      - { label: Show in Trending, name: trending, widget: boolean, required: false, default: false }
+      - { label: Draft (hidden from the site), name: draft, widget: boolean, required: false, default: false }
+      - { label: Post, name: body, widget: markdown }
+
   - name: reviews
     label: Reviews
     label_singular: Review

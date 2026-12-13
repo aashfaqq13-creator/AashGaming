@@ -8,6 +8,9 @@ trending: true
 image: "/img/uploads/news/bioshock-memento-mori.jpg"
 image_alt: "BioShock key art: a Big Daddy diving helmet glowing orange"
 image_credit: "2K, via Xbox Wire"
+trailer: "MY6Kkd5XR3Q"
+trailer_title: "BioShock Memento Mori – Official Reveal Teaser"
+trailer_channel: "BioShock and 2K"
 ---
 
 The next BioShock finally has a name. **BioShock Memento Mori** got its first teaser at The Game Awards on December 10. It's in development at Lightkeeper, the studio led by Rod Fergusson. No release date or platforms were announced yet.

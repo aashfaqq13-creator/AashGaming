@@ -277,3 +277,18 @@
     });
   }
 }
+
+// Trailer players in articles: load the YouTube video only when clicked
+document.querySelectorAll('.trailer .player').forEach(box => {
+  const btn = box.querySelector('.trailer-play');
+  btn?.addEventListener('click', () => {
+    const id = box.dataset.yt;
+    if (!/^[\w-]{6,20}$/.test(id)) return;
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1';
+    f.title = btn.getAttribute('aria-label');
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    btn.replaceWith(f);
+  });
+});

@@ -106,6 +106,11 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("without", (items, item) => (items || []).filter(i => i !== item));
   eleventyConfig.addFilter("others", (items, url, n = 3) => (items || []).filter(i => i.url !== url).slice(0, n));
   eleventyConfig.addFilter("concat", (a, b) => [...(a || []), ...(b || [])]);
+  // Split an article's HTML just before its "Sources" heading: [before, sources]
+  eleventyConfig.addFilter("splitSources", html => {
+    const s = String(html || ""); const i = s.indexOf('<h2 id="sources">');
+    return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i)];
+  });
   eleventyConfig.addFilter("limit", (items, n) => (items || []).slice(0, n));
   eleventyConfig.addFilter("skip", (items, n) => (items || []).slice(n));
   eleventyConfig.addFilter("byScore", items => [...(items || [])].sort((a, b) => (b.data.score || 0) - (a.data.score || 0)));

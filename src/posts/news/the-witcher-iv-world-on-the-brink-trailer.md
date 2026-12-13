@@ -8,6 +8,10 @@ trending: true
 image: "/img/uploads/news/witcher-iv.jpg"
 image_alt: "Still from The Witcher IV trailer: a pale-haired noblewoman in a ruffled collar with blood on her face"
 image_credit: "CD Projekt Red"
+trailer: "9m71sMCwWFU"
+trailer_age_restricted: true
+trailer_title: "The Witcher 4 — World on the Brink (Cinematic Trailer)"
+trailer_channel: "The Witcher / CD PROJEKT RED"
 ---
 
 The Witcher IV appeared at The Game Awards with a new trailer called **"World on the Brink"**. The game is due in **2028** on PC, PlayStation 5 and Xbox Series X|S.

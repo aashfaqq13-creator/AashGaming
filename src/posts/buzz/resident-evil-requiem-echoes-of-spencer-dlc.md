@@ -4,6 +4,10 @@ date: 2026-12-12T14:00:00
 game: "Resident Evil Requiem"
 summary: "Echoes of Spencer sends Chris Redfield's squad into the ruins of Raccoon City on March 19, 2027."
 color: 10
+trailer: "vaRgPK7ZuRs"
+trailer_age_restricted: true
+trailer_title: "Resident Evil Requiem – Echoes of Spencer – Reveal Trailer"
+trailer_channel: "Resident Evil"
 ---
 
 Capcom announced **Echoes of Spencer**, the first story DLC for Resident Evil Requiem, at The Game Awards. It goes back to **Raccoon City**, and **Chris Redfield** is involved.

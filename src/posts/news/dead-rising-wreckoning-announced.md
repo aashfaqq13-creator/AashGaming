@@ -7,6 +7,9 @@ summary: "Capcom's zombie series is back, with Frank West in the lead, on PS5, X
 image: "/img/uploads/news/dead-rising-wreckoning.jpg"
 image_alt: "Dead Rising Wreckoning key art: Frank West filming on a movie set overrun by zombies"
 image_credit: "Capcom"
+trailer: "ugOJOyZLhMc"
+trailer_title: "Dead Rising Wreckoning – Announcement Trailer"
+trailer_channel: "Official Capcom Europe"
 ---
 
 Capcom revealed **Dead Rising Wreckoning** at The Game Awards. Photojournalist **Frank West** is back as the lead character.

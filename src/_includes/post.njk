@@ -24,8 +24,30 @@ layout: base.njk
 </section>
 
 <section class="band" style="padding-top:8px">
+  {%- set parts = content | splitSources %}
   <article class="prose">
-{{ content | safe }}
+{{ parts[0] | safe }}
+    {%- if trailer %}
+    <div class="trailer">
+      <h2 id="trailer">Watch the trailer</h2>
+      <div class="player" data-yt="{{ trailer }}">
+        {%- if trailer_age_restricted %}
+        <a class="screen" href="https://www.youtube.com/watch?v={{ trailer }}" target="_blank" rel="noopener" aria-label="Watch on YouTube (age-restricted): {{ trailer_title }}">
+          <img src="https://i.ytimg.com/vi/{{ trailer }}/hqdefault.jpg" alt="" loading="lazy">
+          <svg class="big-play" width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#a3166c"/><path d="M34 26 L60 42 L34 58 Z" fill="#fff"/></svg>
+          <span class="age">18+ · Opens on YouTube</span>
+        </a>
+        {%- else %}
+        <button class="screen trailer-play" type="button" aria-label="Play: {{ trailer_title }}">
+          <img src="https://i.ytimg.com/vi/{{ trailer }}/hqdefault.jpg" alt="" loading="lazy">
+          <svg class="big-play" width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#a3166c"/><path d="M34 26 L60 42 L34 58 Z" fill="#fff"/></svg>
+        </button>
+        {%- endif %}
+      </div>
+      <p class="trailer-cap">{{ trailer_title }} · Official upload from {{ trailer_channel }}{% if trailer_age_restricted %} · Age-restricted, so YouTube only plays it on YouTube{% endif %} · <a href="https://www.youtube.com/watch?v={{ trailer }}">Watch on YouTube</a></p>
+    </div>
+    {%- endif %}
+{{ parts[1] | safe }}
   </article>
   {%- if section == "reviews" and (pros or cons) %}
   <aside class="verdict" aria-label="Verdict">

@@ -7,6 +7,9 @@ summary: "NetherRealm's DC fighting game has a date, and Nintendo fans won't be 
 image: "/img/uploads/news/injustice-3.jpg"
 image_alt: "Injustice 3 key art showing Superman and Batman"
 image_credit: "Warner Bros. Games"
+trailer: "gkBKupFHmWc"
+trailer_title: "Injustice 3 – Official Reveal Trailer"
+trailer_channel: "Injustice"
 ---
 
 **Injustice 3** has a release date: **April 27, 2027**. The DC superhero fighting game is coming to Nintendo Switch 2 as well as other platforms. PlayStation's own roundup of 2027 games lists the same date for PS5.

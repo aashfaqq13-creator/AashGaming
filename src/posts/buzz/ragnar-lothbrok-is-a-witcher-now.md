@@ -7,6 +7,10 @@ image: "/img/uploads/buzz/travis-fimmel-witcher-4.jpg"
 image_alt: "Two stills from The Witcher 4 trailer of Travis Fimmel's character, a bearded witcher in armour"
 image_credit: "CD Projekt Red (trailer stills)"
 tall: true
+trailer: "9m71sMCwWFU"
+trailer_age_restricted: true
+trailer_title: "The Witcher 4 — World on the Brink (Cinematic Trailer)"
+trailer_channel: "The Witcher / CD PROJEKT RED"
 ---
 
 **Travis Fimmel**, who played Ragnar in *Vikings*, has joined The Witcher 4.

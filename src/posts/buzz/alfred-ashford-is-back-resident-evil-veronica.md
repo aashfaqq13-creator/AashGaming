@@ -8,6 +8,10 @@ image_alt: "Two stills from the Resident Evil Veronica trailer of Alfred Ashford
 image_credit: "Capcom (trailer stills)"
 tall: true
 trending: true
+trailer: "6sOCTAhI3aM"
+trailer_age_restricted: true
+trailer_title: "Resident Evil Veronica – 2nd Trailer"
+trailer_channel: "Resident Evil"
 ---
 
 Capcom showed a new trailer for **Resident Evil Veronica**, the remake of *Code: Veronica*, at The Game Awards.

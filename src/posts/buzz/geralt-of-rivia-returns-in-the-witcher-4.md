@@ -7,6 +7,10 @@ image: "/img/uploads/releases/the-witcher-iv.jpg"
 image_alt: "The Witcher IV key art showing Ciri"
 image_credit: "CD Projekt Red (Steam store art)"
 trending: true
+trailer: "9m71sMCwWFU"
+trailer_age_restricted: true
+trailer_title: "The Witcher 4 — World on the Brink (Cinematic Trailer)"
+trailer_channel: "The Witcher / CD PROJEKT RED"
 ---
 
 CD Projekt Red showed a new cinematic trailer for The Witcher 4 at The Game Awards, and **the White Wolf is back.**

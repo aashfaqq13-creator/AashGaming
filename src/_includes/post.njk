@@ -69,8 +69,8 @@ layout: base.njk
   {%- if section == "reviews" and (pros or cons) %}
   <aside class="verdict" aria-label="Verdict">
     <span class="big">{{ score | score }}</span>
-    <div><h3>Great</h3><ul>{% for p in pros %}<li>{{ p }}</li>{% endfor %}</ul></div>
-    <div><h3>Not so great</h3><ul>{% for c in cons %}<li>{{ c }}</li>{% endfor %}</ul></div>
+    <div><h3>{{ "What critics loved" if critics else "Great" }}</h3><ul>{% for p in pros %}<li>{{ p }}</li>{% endfor %}</ul></div>
+    <div><h3>{{ "Critics' complaints" if critics else "Not so great" }}</h3><ul>{% for c in cons %}<li>{{ c }}</li>{% endfor %}</ul></div>
   </aside>
   {%- endif %}
 </section>

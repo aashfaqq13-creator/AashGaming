@@ -65,7 +65,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addCollection("guides", api => posts(api, "guides"));
   eleventyConfig.addCollection("videos", api => posts(api, "videos"));
   eleventyConfig.addCollection("buzz", api => posts(api, "buzz"));
-  eleventyConfig.addCollection("trending", api => ["news", "buzz", "reviews", "guides"]
+  eleventyConfig.addCollection("marvel", api => posts(api, "marvel"));
+  eleventyConfig.addCollection("trending", api => ["news", "buzz", "marvel", "reviews", "guides"]
     .flatMap(f => posts(api, f)).filter(p => p.data.trending).sort((a, b) => b.date - a.date));
 
   // Give every heading in a post an id, so chapters can link to it

@@ -1,0 +1,32 @@
+---
+layout: base.njk
+permalink: marvel.html
+title: Marvel
+nav: marvel
+searchLabel: marvel posts
+description: "Marvel from AashGaming: Avengers: Doomsday, comic history, fan theories and the Marvel games we play."
+---
+<section class="band dark">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ '/' | rel(page.url) }}">Home</a> / Marvel</nav>
+    <div class="gp-intro">
+      <div>
+        <h1>Marvel</h1>
+        <p>Avengers: Doomsday, comic history and fan theories. Spoilers are always marked at the top of the post.</p>
+      </div>
+      {%- if site.facebook %}<a class="btn" href="{{ site.facebook }}">Follow on Facebook</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="band" id="news">
+  <div class="wrap">
+    <p class="fnote" id="fnote" hidden><span>Showing Marvel posts matching <span id="fterm"></span></span><button type="button" id="fclear">Clear</button></p>
+    <div class="grid buzz-grid" id="cards">
+      {%- for post in collections.marvel %}{% include "card-buzz.njk" %}{% endfor %}
+      <p class="empty" id="empty" hidden>Nothing matches that. Try another search.</p>
+    </div>
+  </div>
+</section>
+
+{% include "newsletter.njk" %}

@@ -1,4 +1,4 @@
 <a class="card bcard{% if not post.data.tall %} wide{% endif %}" href="{{ post.url | rel(page.url) }}">
-  <div class="thumb">{{ post.data | thumb(page.url) | safe }}<span class="tag">Buzz</span></div>
+  <div class="thumb">{{ post.data | thumb(page.url) | safe }}<span class="tag{% if post.data.section == "marvel" %} red{% endif %}">{{ "Marvel" if post.data.section == "marvel" else "Buzz" }}</span></div>
   <div class="body"><small class="kicker">{{ post.data.game }}</small><h3>{{ post.data.title }}</h3><small>{{ post.date | niceDate }}</small></div>
 </a>

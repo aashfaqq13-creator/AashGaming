@@ -1,7 +1,7 @@
 ---
 layout: base.njk
 ---
-{%- set secs = { news: ["news.html", "News"], reviews: ["reviews.html", "Reviews"], guides: ["guides.html", "Guides"], buzz: ["buzz.html", "Buzz"] } %}
+{%- set secs = { news: ["news.html", "News"], reviews: ["reviews.html", "Reviews"], guides: ["guides.html", "Guides"], buzz: ["buzz.html", "Buzz"], marvel: ["marvel.html", "Marvel"] } %}
 {%- set sec = secs[section] %}
 <section class="band dark">
   <div class="art-head">
@@ -10,6 +10,7 @@ layout: base.njk
       {%- if section == "reviews" %}{{ "Critics' average" if critics else "Review" }} · {{ platform_text or (platforms | platformList(", ")) }}
       {%- elif section == "guides" %}Guide · {{ game }}
       {%- elif section == "buzz" %}Buzz{% if game %} · {{ game }}{% endif %}
+      {%- elif section == "marvel" %}Marvel{% if game %} · {{ game }}{% endif %}
       {%- else %}{{ topic | cap }}{% if platforms %} · {{ platforms | platformList(", ") }}{% endif %}{% endif -%}
     </span></span>
     <h1>{{ title }}</h1>

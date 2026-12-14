@@ -4,7 +4,7 @@ permalink: index.html
 searchLabel: news
 description: "AashGaming: gaming news, honest reviews and Dihan's Gameplay videos."
 ---
-{%- set sectionNames = { news: "News", buzz: "Buzz", reviews: "Review", guides: "Guide" } %}
+{%- set sectionNames = { news: "News", buzz: "Buzz", marvel: "Marvel", reviews: "Review", guides: "Guide" } %}
 {#- The big homepage feature: a news story marked "homepage: true", otherwise the featured review #}
 {%- set homeStories = (collections.news | pick("data.homepage", true)) | concat(collections.reviews | pick("data.homepage", true)) %}
 {%- set feature = homeStories[0] if homeStories.length else (collections.reviews | first("data.featured")) %}
@@ -52,6 +52,17 @@ description: "AashGaming: gaming news, honest reviews and Dihan's Gameplay video
     <div class="head"><div><h2>Buzz</h2><p>Quick hits everyone is talking about.</p></div><a class="btn" href="{{ '/buzz.html' | rel(page.url) }}">All buzz</a></div>
     <div class="grid buzz-grid">
       {%- for post in collections.buzz | limit(4) %}{% include "card-buzz.njk" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{%- endif %}
+
+{%- if collections.marvel.length %}
+<section class="band buzz-band" id="marvel">
+  <div class="wrap">
+    <div class="head"><div><h2>Marvel</h2><p>Avengers: Doomsday, comic history and fan theories.</p></div><a class="btn" href="{{ '/marvel.html' | rel(page.url) }}">All Marvel</a></div>
+    <div class="grid buzz-grid">
+      {%- for post in collections.marvel | limit(4) %}{% include "card-buzz.njk" %}{% endfor %}
     </div>
   </div>
 </section>

@@ -52,7 +52,9 @@ button,input{font:inherit}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding:12px 0}
 .logo{display:flex;align-items:center;gap:10px;color:#fff;font:700 24px 'Chakra Petch',sans-serif}
 .logo:hover{color:#fff}
-.logo b{color:var(--cyan)}
+.logo{text-shadow:1px 1px 0 #3a1030,2px 2px 0 #3a1030,3px 3px 4px rgba(0,0,0,.5)}
+.logo b{color:#ff7a1f;text-shadow:1px 1px 0 #8a1a0a,2px 2px 0 #8a1a0a,3px 3px 4px rgba(0,0,0,.5)}
+.logo img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 .menu{display:flex;flex-wrap:wrap;gap:4px 22px;flex:1 1 auto;font-weight:500;font-size:15px}
 .menu a{padding:8px 0}
 .menu a[aria-current]{color:var(--cyan)}

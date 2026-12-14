@@ -1,25 +1,50 @@
-// AashGaming: "Can I run it?" checker
+// AashGaming: "Can I run it?" checker. Game and parts data load from canirun.json.
 {
   const $ = s => document.querySelector(s);
-  const data = JSON.parse($('#cir-data').textContent);
+  const SRC = document.currentScript.dataset.src;
+  fetch(SRC).then(r => r.json()).then(start).catch(() => {
+    $('#cir-result').textContent = "Sorry, the game list didn't load. Please refresh the page.";
+  });
+}
+
+function start(data) {
+  const $ = s => document.querySelector(s);
   const form = $('#cir-form');
   const out = $('#cir-result');
   const KEY = 'ag-mypc';
 
   // Names are matched loosely: case, brand words and punctuation are ignored
-  const norm = s => String(s || '').toLowerCase()
-    .replace(/\b(nvidia|amd|intel|geforce|radeon|core|graphics|with|max-q|laptop gpu)\b/g, ' ')
-    .replace(/[^a-z0-9]+/g, ' ').trim();
-  const table = list => list.map(([name, score]) => ({ name, score, key: norm(name) }));
+  // (same rules as the script that matched Steam's requirements, so names always line up)
+  const norm = s => String(s || '').toLowerCase().replace(/[™®]/g, ' ')
+    .replace(/core(?=i\d)/g, 'core ')
+    .replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\b(nvidia|amd|ati|intel|geforce|radeon|core|graphics|with|max q|laptop gpu|r|tm|cpu|processor)\b/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  const table = list => list.map(([name, score]) => ({ name, score, key: norm(name), any: /\(any\)/.test(name) }));
   const CPUS = table(data.cpus);
   const GPUS = table(data.gpus);
+
+  // Fill the search lists
+  const fill = (id, names) => { const dl = $(id); names.forEach(n => { const o = document.createElement('option'); o.value = n; dl.append(o); }); };
+  fill('#cir-games', data.games.map(g => g.name).sort((a, b) => a.localeCompare(b)));
+  const real = p => !/\(any\)/.test(p[0]);   // general "(any)" entries are only for matching requirements
+  fill('#cir-gpus', data.gpus.filter(real).map(p => p[0]));
+  fill('#cir-cpus', data.cpus.filter(real).map(p => p[0]));
+  $('#cir-game-hint').textContent = data.games.length + ' games to choose from.';
+
+  const gameKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const currentGame = () => {
+    const k = gameKey($('#cir-game').value);
+    return k ? (data.games.find(g => gameKey(g.name) === k) || null) : null;
+  };
 
   const find = (list, text) => {
     const k = norm(text);
     if (!k) return null;
     return list.find(p => p.key === k) ||
       // longest name contained in what was typed (e.g. "RTX 3060 12GB" -> RTX 3060)
-      list.filter(p => (' ' + k + ' ').includes(' ' + p.key + ' ')).sort((a, b) => b.key.length - a.key.length)[0] || null;
+      list.filter(p => !p.any && (' ' + k + ' ').includes(' ' + p.key + ' ')).sort((a, b) => b.key.length - a.key.length)[0] || null;
   };
   // A requirement is met by ANY of the parts it lists, so the bar is the lowest of them
   const need = (names, list) => {
@@ -37,7 +62,13 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   function check() {
-    const game = data.games[+$('#cir-game').value];
+    const game = currentGame();
+    if (!game) {
+      $('#cir-game-hint').textContent = 'Pick a game from the list first: start typing its name.';
+      $('#cir-game').focus();
+      return;
+    }
+    $('#cir-game-hint').textContent = '';
     const gpu = find(GPUS, $('#cir-gpu').value);
     const cpu = find(CPUS, $('#cir-cpu').value);
     const ram = +$('#cir-ram').value;
@@ -104,14 +135,14 @@
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const fromHash = () => {
     const want = decodeURIComponent(location.hash.slice(1));
-    const gi = data.games.findIndex(g => slug(g.name) === want);
-    if (gi >= 0) { $('#cir-game').value = String(gi); if (out.querySelector('table')) check(); }
+    const g = data.games.find(x => slug(x.name) === want);
+    if (g) { $('#cir-game').value = g.name; if (out.querySelector('table')) check(); }
   };
   fromHash();
   window.addEventListener('hashchange', fromHash);
 
   form.addEventListener('submit', e => { e.preventDefault(); check(); out.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
-  $('#cir-game').addEventListener('change', () => { if (out.querySelector('table')) check(); });
+  $('#cir-game').addEventListener('change', () => { if (currentGame() && out.querySelector('table')) check(); });
 
   // Detect: the browser can tell us the graphics card name (not the processor or exact memory)
   $('#cir-detect').addEventListener('click', () => {

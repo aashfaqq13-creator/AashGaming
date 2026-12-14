@@ -10,7 +10,7 @@ description: "Check your PC against the official system requirements of popular 
     <div class="gp-intro">
       <div>
         <h1>Can I run it?</h1>
-        <p>Pick a game, tell us your graphics card, processor and memory, and see how your PC compares with the game's official requirements.</p>
+        <p>Search hundreds of PC games, tell us your graphics card, processor and memory, and see how your PC compares with each game's official requirements.</p>
       </div>
     </div>
   </div>
@@ -20,21 +20,21 @@ description: "Check your PC against the official system requirements of popular 
   <div class="wrap cir">
     <form class="cform cir-form" id="cir-form" novalidate>
       <label for="cir-game">Game</label>
-      <select id="cir-game">
-        {%- for g in canirun.games %}<option value="{{ loop.index0 }}">{{ g.name }}</option>{% endfor %}
-      </select>
+      <input id="cir-game" list="cir-games" placeholder="Start typing a game, e.g. Elden Ring" autocomplete="off">
+      <datalist id="cir-games"></datalist>
+      <small class="cir-hint" id="cir-game-hint" role="status"></small>
 
       <label for="cir-gpu">Graphics card</label>
       <div class="cir-row">
         <input id="cir-gpu" list="cir-gpus" placeholder="e.g. GeForce RTX 3060" autocomplete="off">
         <button class="btn cir-detect" type="button" id="cir-detect">Detect</button>
       </div>
-      <datalist id="cir-gpus">{% for p in canirun.gpus %}<option value="{{ p[0] }}">{% endfor %}</datalist>
+      <datalist id="cir-gpus"></datalist>
       <small class="cir-hint" id="cir-gpu-hint" role="status"></small>
 
       <label for="cir-cpu">Processor</label>
       <input id="cir-cpu" list="cir-cpus" placeholder="e.g. AMD Ryzen 5 3600" autocomplete="off">
-      <datalist id="cir-cpus">{% for p in canirun.cpus %}<option value="{{ p[0] }}">{% endfor %}</datalist>
+      <datalist id="cir-cpus"></datalist>
       <small class="cir-hint" id="cir-cpu-hint"></small>
 
       <label for="cir-ram">Memory (RAM)</label>
@@ -53,8 +53,7 @@ description: "Check your PC against the official system requirements of popular 
       <p class="cir-empty">Fill in your parts and press <b>Check my PC</b>.</p>
     </div>
   </div>
-  <p class="wrap note">Requirements come from each game's official Steam page, checked 12 Dec 2026. The comparison uses rough performance scores, so treat it as a guide: drivers, settings and resolution all make a difference.</p>
+  <p class="wrap note">Requirements come from each game's official Steam page (a few vague ones, like "any Core i5", are matched to the oldest chip of that family), last checked 14 Dec 2026. The comparison uses rough performance scores, so treat it as a guide: drivers, settings and resolution all make a difference.</p>
 </section>
 
-<script type="application/json" id="cir-data">{{ canirun | dump | safe }}</script>
-<script src="{{ '/js/canirun.js' | rel(page.url) }}"></script>
+<script src="{{ '/js/canirun.js' | rel(page.url) }}" data-src="{{ '/canirun.json' | rel(page.url) }}"></script>

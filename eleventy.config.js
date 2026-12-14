@@ -114,6 +114,11 @@ export default function (eleventyConfig) {
     const s = String(html || ""); const i = s.indexOf('<h2 id="sources">');
     return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i)];
   });
+  // "Can I run it?": hand-checked games first, then Steam games not already listed
+  eleventyConfig.addFilter("mergeGames", (hand, steam) => {
+    const seen = new Set((hand || []).map(g => g.name.toLowerCase()));
+    return [...(hand || []), ...(steam || []).filter(g => !seen.has(g.name.toLowerCase()))];
+  });
   eleventyConfig.addFilter("limit", (items, n) => (items || []).slice(0, n));
   eleventyConfig.addFilter("skip", (items, n) => (items || []).slice(n));
   eleventyConfig.addFilter("byScore", items => [...(items || [])].sort((a, b) => (b.data.score || 0) - (a.data.score || 0)));

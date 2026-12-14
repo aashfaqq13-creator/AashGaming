@@ -1,0 +1,6 @@
+---
+permalink: canirun.json
+eleventyExcludeFromCollections: true
+---
+{#- All "Can I run it?" data in one file: hand-checked games first, then games pulled from Steam. -#}
+{{ { games: canirun.games | mergeGames(canirunSteam.games), cpus: canirunParts.cpus, gpus: canirunParts.gpus } | dump | safe }}

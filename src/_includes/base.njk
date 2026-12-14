@@ -17,7 +17,7 @@
 <meta property="og:url" content="{{ page.url | cleanUrl(site.url) }}">
 <meta property="og:image" content="{{ shareImage | absUrl(site.url) }}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{{ '/img/logo.svg' | rel(page.url) }}?v=3d" type="image/svg+xml">
+<link rel="icon" href="{{ '/img/logo.svg' | rel(page.url) }}?v=neon" type="image/svg+xml">
 <link rel="stylesheet" href="{{ '/css/style.css' | rel(page.url) }}">
 </head>
 <body>
@@ -25,7 +25,7 @@
 <header class="site-head" id="top">
   <div class="wrap bar">
     <a class="logo" href="{{ '/' | rel(page.url) }}" aria-label="{{ site.name }} home">
-      <img src="{{ '/img/logo.svg' | rel(page.url) }}?v=3d" width="42" height="42" alt="">
+      <img src="{{ '/img/logo.svg' | rel(page.url) }}?v=neon" width="42" height="42" alt="">
       <span>Aash<b>Gaming</b></span>
     </a>
     <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
@@ -52,7 +52,7 @@
 
 <footer class="foot">
   <div class="wrap cols">
-    <div class="about"><span class="logo"><img src="{{ '/img/logo.svg' | rel(page.url) }}?v=3d" width="38" height="38" alt="">Aash<b>Gaming</b></span><p>{{ site.tagline }}</p></div>
+    <div class="about"><span class="logo"><img src="{{ '/img/logo.svg' | rel(page.url) }}?v=neon" width="38" height="38" alt="">Aash<b>Gaming</b></span><p>{{ site.tagline }}</p></div>
     <nav aria-label="Sections"><strong>Sections</strong>{% for s in sections %}<a href="{{ ('/' + s[0]) | rel(page.url) }}">{{ s[1] }}</a>{% endfor %}</nav>
     {%- if site.youtube or site.facebook or site.facebook_gameplay or site.twitch or site.discord or site.x %}
     <nav aria-label="Follow"><strong>Follow</strong>{% if site.youtube %}<a href="{{ site.youtube }}">YouTube</a>{% endif %}{% if site.facebook %}<a href="{{ site.facebook }}">Facebook</a>{% endif %}{% if site.facebook_gameplay %}<a href="{{ site.facebook_gameplay }}">Dihan's Gameplay on Facebook</a>{% endif %}{% if site.twitch %}<a href="{{ site.twitch }}">Twitch</a>{% endif %}{% if site.discord %}<a href="{{ site.discord }}">Discord</a>{% endif %}{% if site.x %}<a href="{{ site.x }}">X</a>{% endif %}</nav>

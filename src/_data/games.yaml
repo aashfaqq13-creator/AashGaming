@@ -13,6 +13,12 @@ arcade:
   - { id: mole-mayhem, title: Mole Mayhem, icon: "🔨", subject: Grammar, time: 60 sec, color: "#7a4a2a", blurb: "Moles pop up holding words. Whack the nouns, verbs or adjectives before they hide." }
   - { id: healthy-hero, title: Healthy Hero, icon: "🥦", subject: Healthy eating, time: Endless, color: "#1a7a4a", blurb: "Help the chef catch healthy food falling from the sky and dodge the junk." }
   - { id: recycle-rush, title: Recycle Rush, icon: "♻️", subject: Environment, time: Endless, color: "#1252ad", blurb: "Drive the recycling robot and drop every item in the right bin before time runs out." }
+  - { id: planet-lander, title: Planet Lander, icon: "🌕", subject: Space science, time: Endless, color: "#24164f", blurb: "Land your spaceship gently on the Moon, Mars, Venus and Earth, where gravity pulls differently." }
+  - { id: fraction-racer, title: Fraction Racer, icon: "🏎️", subject: Fractions, time: Endless, color: "#a3166c", blurb: "Race down the road and steer through the biggest fraction, or the one that's equal to ½." }
+  - { id: germ-defender, title: Germ Defender, icon: "🦠", subject: The human body, time: Endless, color: "#8a1a2e", blurb: "Be a white blood cell! Gobble up viruses and bacteria but leave the red blood cells alone." }
+  - { id: number-fishing, title: Number Fishing, icon: "🎣", subject: Adding up, time: Endless, color: "#0e7fa3", blurb: "Drop your hook and catch fish whose numbers add up to the target exactly. Don't go over!" }
+  - { id: hoop-shot, title: Hoop Shot, icon: "🏀", subject: Angles, time: 10 shots, color: "#c75b2a", blurb: "The coach calls out an angle. Guess it by eye, power up your shot and sink the basket." }
+  - { id: shape-slicer, title: Shape Slicer, icon: "🔷", subject: Shapes, time: 60 sec, color: "#3b2580", blurb: "Play as a ninja and swipe to slice the triangles, hexagons or shapes with no corners." }
 
 # Short quiz games, shown underneath
 quiz:

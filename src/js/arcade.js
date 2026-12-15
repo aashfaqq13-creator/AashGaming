@@ -100,6 +100,9 @@
       g.fillStyle = "#d9b26f"; g.beginPath(); g.ellipse(0, r * 0.15, r * 1.05, r * 0.2, 0, 0, TAU); g.fill();
       g.beginPath(); g.ellipse(0, r * 0.1, r * 0.62, r * 0.5, 0, Math.PI, 0); g.fill();
       g.fillStyle = "#7a5a2a"; g.fillRect(-r * 0.62, r * 0.02, r * 1.24, r * 0.1);
+    } else if (kind === "ninja") {
+      g.fillStyle = color || "#e2493a"; g.fillRect(-r * 0.97, r * 0.22, r * 1.94, r * 0.22);
+      g.beginPath(); g.moveTo(r * 0.9, r * 0.25); g.lineTo(r * 1.55, r * 0.05); g.lineTo(r * 1.45, r * 0.32); g.lineTo(r * 1.6, r * 0.6); g.lineTo(r * 0.9, r * 0.42); g.closePath(); g.fill();
     } else if (kind === "cap") {
       g.fillStyle = color || "#1252ad"; g.beginPath(); g.arc(0, r * 0.32, r * 0.78, Math.PI, 0); g.fill();
       g.fillRect(0, r * 0.2, r * 1.15, r * 0.14);
@@ -1200,6 +1203,617 @@
           if (!(p.inv > 0 && Math.floor(p.inv * 10) % 2)) buddy(g, p.x, p.y - 8, 26, "#f7c26b", { hat: "safari", look: 1, step: air ? 0 : p.step, squash: air ? 1.08 : 1 });
           banner(g, `Collect the ${ANIMALS[rule()].label}`, 30, bannerT > 0 && Math.floor(bannerT * 4) % 2 ? 26 : 22, "rgba(36,22,79,.88)");
           txt(g, hearts(lives), 16, H - 22, 16, "#fff", { align: "left", font: EMO });
+        },
+      });
+      stat();
+    },
+  };
+
+  // =====================================================================
+  // 11. Number Fishing: catch fish that add up to the target
+  // =====================================================================
+  GAMES["number-fishing"] = {
+    best: "high", unit: "targets",
+    run(ctx) {
+      const SEA = 132;
+      const boat = { x: W / 2, look: 1 };
+      const hook = { state: "up", x: W / 2, y: SEA - 6, fish: null };
+      let fish = [], target = 0, total = 0, caught = [], score = 0, lives = 3;
+      const COLORS = ["#ff9f43", "#19b3e0", "#ff7ab8", "#ffd36b", "#7dde6a", "#b28dff"];
+      const stat = () => ctx.status(`${hearts(lives)} · ${score} targets`);
+      const maxN = () => (score < 5 ? 9 : 12);
+      function newTarget() { target = score < 3 ? rand(8, 15) : score < 7 ? rand(15, 25) : rand(20, 40); total = 0; caught = []; }
+      function spawn(anywhere) {
+        const dir = pick([-1, 1]), left = target - total;
+        const n = Math.random() < 0.4 && left > 0 ? rand(1, Math.min(maxN(), left)) : rand(1, maxN());
+        fish.push({ x: anywhere ? rnd(60, W - 60) : dir > 0 ? -40 : W + 40, y: rnd(SEA + 60, H - 45), dir, sp: rnd(45, 100) + score * 3, n, color: pick(COLORS), wig: rnd(0, TAU) });
+      }
+      function land(f) {
+        total += f.n; caught.push(f.n);
+        const sum = caught.join(" + ");
+        if (total === target) {
+          score++; stat(); A.burst(boat.x, SEA - 20, "#ffd36b", 30, 260);
+          A.say(`${sum} = ${target}! 🎯`, boat.x, SEA - 70, "#7dffb0", 24);
+          newTarget();
+        } else if (total > target) {
+          lives--; stat(); A.say(`${sum} = ${total}. Too much!`, boat.x, SEA - 70, "#ff8fa3", 22);
+          if (lives <= 0) A.end(score, `You hit ${score} ${score === 1 ? "target" : "targets"} exactly. Great adding!`);
+          total = 0; caught = [];
+        } else A.say(`+${f.n}`, boat.x, SEA - 60, "#fff");
+      }
+      newTarget();
+      for (let i = 0; i < 7; i++) spawn(true);
+      const A = arcade(ctx, {
+        title: "Number Fishing",
+        help: ["Move the boat with ◀ ▶ (or drag) and drop your hook with Space (or let go).", "Catch fish whose numbers add up to the target exactly.", "Go over the target and you lose a life."],
+        buttons: [["left", "◀"], ["action", "Drop hook"], ["right", "▶"]],
+        update(dt) {
+          if (hook.state === "up") {
+            const dir = (A.held.has("right") ? 1 : 0) - (A.held.has("left") ? 1 : 0);
+            boat.x += dir * 300 * dt;
+            if (A.ptr.down) boat.x += clamp(A.ptr.x - boat.x, -360 * dt, 360 * dt);
+            boat.x = clamp(boat.x, 60, W - 60);
+            if (dir) boat.look = dir;
+            hook.x = boat.x + 34;
+            if (A.hit.has("action") || A.hit.has("down") || A.ptr.release) hook.state = "down";
+          } else if (hook.state === "down") {
+            hook.y += 300 * dt;
+            const f = fish.find(o => !o.caught && Math.abs(o.x - hook.x) < 30 && Math.abs(o.y - hook.y) < 18);
+            if (f) { f.caught = true; hook.fish = f; hook.state = "reel"; }
+            else if (hook.y > H - 22) hook.state = "reel";
+          } else {
+            hook.y -= 360 * dt;
+            if (hook.fish) { hook.fish.x = hook.x; hook.fish.y = hook.y + 16; }
+            if (hook.y <= SEA - 6) {
+              hook.y = SEA - 6; hook.state = "up";
+              if (hook.fish) { const f = hook.fish; hook.fish = null; fish = fish.filter(o => o !== f); land(f); }
+            }
+          }
+          for (const f of fish) if (!f.caught) { f.x += f.dir * f.sp * dt; f.wig += dt * 8; }
+          fish = fish.filter(f => f.caught || (f.x > -60 && f.x < W + 60));
+          while (fish.length < 8) spawn(false);
+        },
+        draw(g) {
+          grad(g, "#8fd8ff", "#0b4f7a");
+          g.fillStyle = "#bfeaff"; g.fillRect(0, 0, W, SEA);
+          g.fillStyle = "#ffe48a"; g.beginPath(); g.arc(700, 50, 28, 0, TAU); g.fill();
+          const sg = g.createLinearGradient(0, SEA, 0, H); sg.addColorStop(0, "#2aa6d9"); sg.addColorStop(1, "#0b3a63");
+          g.fillStyle = sg; g.fillRect(0, SEA, W, H - SEA);
+          g.fillStyle = "#e8cf8f"; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 40) g.lineTo(x, H - 18 - Math.sin(x * 0.03) * 8); g.lineTo(W, H); g.fill();
+          g.strokeStyle = "#2f9a5a"; g.lineWidth = 5; g.lineCap = "round";
+          for (const sx of [70, 230, 520, 690]) { g.beginPath(); g.moveTo(sx, H - 16); g.quadraticCurveTo(sx + Math.sin(A.t * 2 + sx) * 14, H - 60, sx, H - 95); g.stroke(); }
+          for (const f of fish) {
+            g.save(); g.translate(f.x, f.y + (f.caught ? 0 : Math.sin(f.wig) * 3));
+            if (f.caught) g.rotate(-Math.PI / 2 * f.dir);
+            g.scale(f.dir, 1);
+            g.fillStyle = f.color;
+            g.beginPath(); g.moveTo(-24, 0); g.lineTo(-40, -13 + Math.sin(f.wig) * 3); g.lineTo(-40, 13 + Math.sin(f.wig) * 3); g.closePath(); g.fill();
+            g.beginPath(); g.ellipse(0, 0, 28, 18, 0, 0, TAU); g.fill();
+            g.fillStyle = "#fff"; g.beginPath(); g.arc(15, -5, 5, 0, TAU); g.fill();
+            g.fillStyle = "#1b1030"; g.beginPath(); g.arc(16, -5, 2.5, 0, TAU); g.fill();
+            g.restore();
+            txt(g, String(f.n), f.x - f.dir * 4, f.y + 2 + (f.caught ? 0 : Math.sin(f.wig) * 3), 18, "#fff", { stroke: "#1b1030", lw: 4 });
+          }
+          // waves
+          g.fillStyle = "#2aa6d9"; g.beginPath(); g.moveTo(0, SEA);
+          for (let x = 0; x <= W; x += 20) g.lineTo(x, SEA + Math.sin(x * 0.05 + A.t * 2) * 4);
+          g.lineTo(W, SEA + 12); g.lineTo(0, SEA + 12); g.fill();
+          // boat and fisher
+          const by = SEA + Math.sin(A.t * 2) * 3;
+          buddy(g, boat.x - 6, by - 34, 20, "#ffcf9e", { hat: "cap", hatColor: "#e2493a", look: boat.look });
+          g.fillStyle = "#a0522d"; g.beginPath(); g.moveTo(boat.x - 58, by - 18); g.lineTo(boat.x + 58, by - 18); g.lineTo(boat.x + 40, by + 8); g.lineTo(boat.x - 40, by + 8); g.closePath(); g.fill();
+          g.fillStyle = "#c97a46"; g.fillRect(boat.x - 54, by - 18, 108, 6);
+          const tipX = boat.x + 34, tipY = by - 70;
+          g.strokeStyle = "#5a3d22"; g.lineWidth = 4; g.beginPath(); g.moveTo(boat.x + 8, by - 26); g.lineTo(tipX, tipY); g.stroke();
+          g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(tipX, tipY); g.lineTo(hook.x, hook.y); g.stroke();
+          g.strokeStyle = "#cfd3e6"; g.lineWidth = 3; g.beginPath(); g.arc(hook.x - 5, hook.y + 4, 6, 0, Math.PI); g.lineTo(hook.x + 1, hook.y - 6); g.stroke();
+          banner(g, `Make ${target}`, 28, 26, "rgba(13,14,34,.82)");
+          if (caught.length) txt(g, `So far: ${caught.join(" + ")} = ${total}`, W / 2, 64, 17, "#0b3a63", { font: BODY });
+          txt(g, hearts(lives), 16, 26, 16, "#fff", { align: "left", font: EMO });
+        },
+      });
+      stat();
+    },
+  };
+
+  // =====================================================================
+  // 12. Hoop Shot: judge the angle the coach asks for and sink the ball
+  // =====================================================================
+  GAMES["hoop-shot"] = {
+    best: "high", unit: "points",
+    run(ctx) {
+      const P = { x: 130, y: 352 }, R = 13, G = 900, SHOTS = 10, FLOOR = H - 28;
+      const LX = P.x + 26, LY = P.y - 40;
+      let armed = false, shot = 0, score = 0, angle = 45, power = 0, charging = false, chargeT = 0, ball = null, hoop, ask, msg = "", used = 0;
+      const stat = () => ctx.status(`Ball ${Math.min(shot + 1, SHOTS)} of ${SHOTS} · ${score} points`);
+      function newHoop() { hoop = { x: rand(500, 690), y: rand(170, 290) }; ask = pick([30, 35, 40, 45, 50, 55, 60, 65, 70]); }
+      function fire() {
+        const a = angle * Math.PI / 180, v = 380 + power * 600;
+        used = Math.round(angle);
+        ball = { x: LX, y: LY, vx: Math.cos(a) * v, vy: -Math.sin(a) * v, t: 0, scored: false, doneT: 0 };
+      }
+      function finish() {
+        let pts = 0;
+        const close = Math.abs(used - ask) <= 5;
+        if (ball.scored) pts += 2;
+        if (close) pts += 1;
+        score += pts; shot++; stat();
+        msg = `You shot at ${used}° (coach said ${ask}°)` + (pts ? `  +${pts}` : "");
+        A.say(close ? "Great angle! +1" : `${Math.abs(used - ask)}° off`, LX + 120, LY - 60, close ? "#7dffb0" : "#ffd36b");
+        ball = null;
+        if (shot >= SHOTS) A.end(score, `You scored ${score} points from ${SHOTS} shots.`);
+        else newHoop();
+      }
+      newHoop();
+      const A = arcade(ctx, {
+        title: "Hoop Shot",
+        help: ["The coach asks for an angle, like 60°. Aim with ▲ ▼. The number is hidden: guess it!", "Hold Space (or hold down on the court) to power up, let go to shoot.", "Basket = 2 points. Within 5° of the coach's angle = +1 point."],
+        buttons: [["down", "▼"], ["action", "Hold to shoot"], ["up", "▲"]],
+        update(dt) {
+          if (!ball) {
+            if (!armed) { if (!A.ptr.down && !A.held.has("action")) armed = true; return; }
+            if (A.held.has("up")) angle += 35 * dt;
+            if (A.held.has("down")) angle -= 35 * dt;
+            angle = clamp(angle, 10, 85);
+            if (A.held.has("action") || A.ptr.down) { charging = true; chargeT += dt; power = 0.5 - 0.5 * Math.cos(chargeT * 3.2); }
+            else if (charging) { charging = false; chargeT = 0; fire(); }
+            return;
+          }
+          const b = ball, py = b.y;
+          b.t += dt; b.vy += G * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+          for (const rx of [hoop.x - 28, hoop.x + 28]) {
+            const dx = b.x - rx, dy = b.y - hoop.y, d = Math.hypot(dx, dy);
+            if (d < R + 3 && d > 0) {
+              const nx = dx / d, ny = dy / d, dot = b.vx * nx + b.vy * ny;
+              b.x = rx + nx * (R + 3); b.y = hoop.y + ny * (R + 3);
+              if (dot < 0) { b.vx -= 1.6 * dot * nx; b.vy -= 1.6 * dot * ny; }
+            }
+          }
+          const bx = hoop.x + 36;
+          if (b.vx > 0 && b.x + R > bx && b.x < bx + 10 && b.y > hoop.y - 85 && b.y < hoop.y + 12) { b.x = bx - R; b.vx *= -0.6; }
+          if (!b.scored && b.vy > 0 && py < hoop.y && b.y >= hoop.y && Math.abs(b.x - hoop.x) < 22) {
+            b.scored = true; A.burst(hoop.x, hoop.y + 20, "#ffd36b", 24); A.say("Swish! +2", hoop.x, hoop.y - 50, "#7dffb0", 26);
+          }
+          if (b.y > FLOOR) { b.y = FLOOR; b.vy *= -0.55; b.vx *= 0.8; }
+          if (b.scored) b.doneT += dt;
+          if (b.t > 3.5 || b.x > W + 40 || b.x < -40 || b.doneT > 0.9 || (b.y >= FLOOR - 1 && Math.abs(b.vx) < 90 && !b.scored)) finish();
+        },
+        draw(g) {
+          grad(g, "#3b2580", "#6b3fa0");
+          g.fillStyle = "rgba(255,255,255,.05)"; for (let i = 0; i < 8; i++) g.fillRect(i * 110, 0, 50, FLOOR);
+          g.fillStyle = "#c98a4b"; g.fillRect(0, FLOOR + R, W, H - FLOOR);
+          g.strokeStyle = "#a8702f"; g.lineWidth = 2; for (let x = 0; x < W; x += 60) { g.beginPath(); g.moveTo(x, FLOOR + R); g.lineTo(x, H); g.stroke(); }
+          // hoop
+          g.fillStyle = "#fff"; rr(g, hoop.x + 36, hoop.y - 85, 10, 98, 3); g.fill();
+          g.strokeStyle = "#e2493a"; g.lineWidth = 3; g.strokeRect(hoop.x + 36, hoop.y - 40, 10, 30);
+          g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 1.5;
+          for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(hoop.x - 28 + i * 14, hoop.y); g.lineTo(hoop.x - 16 + i * 8, hoop.y + 34); g.stroke(); }
+          g.strokeStyle = "#ff7a1a"; g.lineWidth = 5; g.beginPath(); g.moveTo(hoop.x - 30, hoop.y); g.lineTo(hoop.x + 36, hoop.y); g.stroke();
+          // player
+          buddy(g, P.x, P.y, 30, "#5b8cff", { hat: "cap", hatColor: "#ffd36b", look: 1, squash: charging ? 1 - power * 0.12 : 1 });
+          // protractor and aim
+          if (!ball) {
+            g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 2; g.beginPath(); g.arc(LX, LY, 70, -Math.PI / 2, 0); g.stroke();
+            for (let d = 0; d <= 90; d += 15) {
+              const a = -d * Math.PI / 180, l = d % 45 === 0 ? 12 : 6;
+              g.beginPath(); g.moveTo(LX + Math.cos(a) * 70, LY + Math.sin(a) * 70); g.lineTo(LX + Math.cos(a) * (70 - l), LY + Math.sin(a) * (70 - l)); g.stroke();
+              if (d % 45 === 0) txt(g, `${d}°`, LX + Math.cos(a) * 88, LY + Math.sin(a) * 88, 13, "rgba(255,255,255,.7)", { font: BODY });
+            }
+            const a = -angle * Math.PI / 180;
+            g.setLineDash([6, 6]); g.strokeStyle = "#ffd36b"; g.lineWidth = 3;
+            g.beginPath(); g.moveTo(LX, LY); g.lineTo(LX + Math.cos(a) * 110, LY + Math.sin(a) * 110); g.stroke(); g.setLineDash([]);
+            rr(g, 22, 150, 16, 180, 8); g.fillStyle = "rgba(0,0,0,.3)"; g.fill();
+            rr(g, 22, 150 + 180 * (1 - power), 16, 180 * power, 8); g.fillStyle = power > 0.75 ? "#ff7a8c" : "#7dffb0"; g.fill();
+            txt(g, "Power", 30, 345, 13, "#fff", { font: BODY });
+          }
+          const bx = ball ? ball.x : LX, byy = ball ? ball.y : LY;
+          g.fillStyle = "#ff8a2a"; g.beginPath(); g.arc(bx, byy, R, 0, TAU); g.fill();
+          g.strokeStyle = "#7a3a10"; g.lineWidth = 1.5; g.beginPath(); g.arc(bx, byy, R, 0, TAU); g.moveTo(bx - R, byy); g.lineTo(bx + R, byy); g.moveTo(bx, byy - R); g.lineTo(bx, byy + R); g.stroke();
+          banner(g, `Coach says: shoot at ${ask}°`, 30, 24, "rgba(163,22,108,.9)");
+          if (msg) txt(g, msg, W / 2, 68, 16, "#e4e3f8", { font: BODY });
+        },
+      });
+      stat();
+    },
+  };
+
+  // =====================================================================
+  // 13. Planet Lander: land gently on worlds with different gravity
+  // =====================================================================
+  const PLANETS = [
+    { name: "the Moon", g: 1.62, sky: ["#05050f", "#1a1a2e"], ground: "#9a9aa8", fact: "Moon gravity is 1.6 m/s², about 1/6 of Earth's." },
+    { name: "Mars", g: 3.71, sky: ["#2a120a", "#b5603a"], ground: "#a5462a", fact: "Mars gravity is 3.7 m/s², about 3/8 of Earth's." },
+    { name: "Venus", g: 8.87, sky: ["#4a3a12", "#d9b25a"], ground: "#8a6a3a", fact: "Venus gravity is 8.9 m/s², almost the same as Earth's." },
+    { name: "Earth", g: 9.81, sky: ["#2f7fc4", "#bfe6ff"], ground: "#4f9c3a", fact: "Earth gravity is 9.8 m/s². Things fall fastest here!" },
+  ];
+  GAMES["planet-lander"] = {
+    best: "high", unit: "landings",
+    run(ctx) {
+      const SAFE_V = 70, SAFE_H = 45;
+      let pi = 0, score = 0, lives = 3, L, ground, pad, state = "fly", wait = 0, fuelMax = 100;
+      const planet = () => PLANETS[pi % PLANETS.length];
+      const stat = () => ctx.status(`${hearts(lives)} · ${score} landings`);
+      function setup() {
+        L = { x: rand(120, 680), y: 70, vx: rnd(-30, 30), vy: 0, fuel: fuelMax, thrust: false, side: 0 };
+        ground = [];
+        for (let x = 0; x <= W; x += 40) ground.push({ x, y: rnd(330, 420) });
+        const i = rand(2, ground.length - 5), py = rnd(360, 400);
+        for (let k = i; k <= i + 2; k++) ground[k].y = py;
+        pad = { x0: ground[i].x, x1: ground[i + 2].x, y: py };
+        state = "fly";
+      }
+      const heightAt = x => {
+        const i = clamp(Math.floor(x / 40), 0, ground.length - 2), a = ground[i], b = ground[i + 1];
+        return a.y + (b.y - a.y) * ((x - a.x) / 40);
+      };
+      setup();
+      const A = arcade(ctx, {
+        title: "Planet Lander",
+        help: ["Fire the main engine with ▲ or Space (or hold the screen). Steer with ◀ ▶.", "Land gently on the flashing pad. Watch your speed and fuel!", "Each world has different gravity. Find out how strong it is."],
+        buttons: [["left", "◀"], ["up", "▲ Thrust"], ["right", "▶"]],
+        start() { A.say(`Landing on ${planet().name}: gravity ${planet().g} m/s²`, W / 2, 140, "#ffd36b", 22); },
+        update(dt) {
+          if (state !== "fly") {
+            wait -= dt;
+            if (wait <= 0) {
+              if (state === "landed") { pi++; if (pi % PLANETS.length === 0) fuelMax = Math.max(60, fuelMax - 15); }
+              setup(); A.say(`Landing on ${planet().name}: gravity ${planet().g} m/s²`, W / 2, 140, "#ffd36b", 22);
+            }
+            return;
+          }
+          L.thrust = (A.held.has("up") || A.held.has("action") || A.ptr.down) && L.fuel > 0;
+          L.side = ((A.held.has("right") ? 1 : 0) - (A.held.has("left") ? 1 : 0)) * (L.fuel > 0 ? 1 : 0);
+          L.vy += planet().g * 10 * dt;
+          if (L.thrust) { L.vy -= 175 * dt; L.fuel -= 16 * dt; }
+          if (L.side) { L.vx += L.side * 70 * dt; L.fuel -= 5 * dt; }
+          L.fuel = Math.max(0, L.fuel);
+          L.x += L.vx * dt; L.y += L.vy * dt;
+          if (L.x < 20) { L.x = 20; L.vx = Math.abs(L.vx) * 0.5; }
+          if (L.x > W - 20) { L.x = W - 20; L.vx = -Math.abs(L.vx) * 0.5; }
+          if (L.y < 30) { L.y = 30; L.vy = Math.max(0, L.vy); }
+          const feet = L.y + 22;
+          if (feet >= heightAt(L.x - 16) || feet >= heightAt(L.x + 16)) {
+            const onPad = L.x - 16 >= pad.x0 - 4 && L.x + 16 <= pad.x1 + 4;
+            if (onPad && L.vy < SAFE_V && Math.abs(L.vx) < SAFE_H) {
+              L.y = pad.y - 22; score++; stat(); state = "landed"; wait = 2.6;
+              A.burst(L.x, pad.y, "#7dffb0", 30); A.say(planet().fact, W / 2, 200, "#7dffb0", 19);
+            } else {
+              lives--; stat(); state = "crashed"; wait = 1.6;
+              A.burst(L.x, L.y, "#ffb43b", 40, 300);
+              A.say(!onPad ? "Missed the pad!" : L.vy >= SAFE_V ? "Too fast! Slow down sooner." : "Too much sideways speed!", W / 2, 200, "#ff8fa3", 22);
+              if (lives <= 0) A.end(score, `You made ${score} safe ${score === 1 ? "landing" : "landings"}.`);
+            }
+          }
+        },
+        draw(g) {
+          const P = planet();
+          grad(g, P.sky[0], P.sky[1]);
+          if (P.g < 5) { g.fillStyle = "#fff"; for (let i = 0; i < 60; i++) { g.globalAlpha = 0.3 + (i % 4) * 0.15; g.fillRect((i * 137) % W, (i * 71) % 300, 2, 2); } g.globalAlpha = 1; }
+          if (P.name === "the Moon") { g.fillStyle = "#2f7fc4"; g.beginPath(); g.arc(680, 80, 30, 0, TAU); g.fill(); g.fillStyle = "#4f9c3a"; g.beginPath(); g.arc(672, 74, 12, 0, TAU); g.fill(); }
+          g.fillStyle = P.ground; g.beginPath(); g.moveTo(0, H);
+          for (const p of ground) g.lineTo(p.x, p.y);
+          g.lineTo(W, H); g.closePath(); g.fill();
+          g.fillStyle = "rgba(0,0,0,.12)"; for (let i = 0; i < 12; i++) { g.beginPath(); g.ellipse((i * 71) % W, 425 + (i % 3) * 8, 14, 4, 0, 0, TAU); g.fill(); }
+          g.fillStyle = "#d9dcef"; g.fillRect(pad.x0, pad.y - 4, pad.x1 - pad.x0, 6);
+          g.fillStyle = Math.floor(A.t * 3) % 2 ? "#7dffb0" : "#1a9b5a";
+          g.beginPath(); g.arc(pad.x0 + 4, pad.y - 8, 4, 0, TAU); g.arc(pad.x1 - 4, pad.y - 8, 4, 0, TAU); g.fill();
+          if (state !== "crashed") {
+            g.save(); g.translate(L.x, L.y);
+            if (L.thrust) { g.fillStyle = "#ffb43b"; g.beginPath(); g.moveTo(-9, 16); g.lineTo(0, 16 + rnd(22, 36)); g.lineTo(9, 16); g.fill(); g.fillStyle = "#fff3a0"; g.beginPath(); g.moveTo(-4, 16); g.lineTo(0, 16 + rnd(10, 18)); g.lineTo(4, 16); g.fill(); }
+            if (L.side) { g.fillStyle = "rgba(255,255,255,.8)"; g.beginPath(); g.arc(-L.side * 26, 2, rnd(3, 6), 0, TAU); g.fill(); }
+            g.strokeStyle = "#cfd3e6"; g.lineWidth = 3;
+            g.beginPath(); g.moveTo(-12, 10); g.lineTo(-18, 22); g.moveTo(12, 10); g.lineTo(18, 22); g.stroke();
+            g.fillStyle = "#cfd3e6"; g.fillRect(-22, 20, 9, 3); g.fillRect(13, 20, 9, 3);
+            rr(g, -20, -4, 40, 20, 6); g.fillStyle = "#a3166c"; g.fill();
+            g.restore();
+            buddy(g, L.x, L.y - 14, 13, "#7dde6a");
+            g.fillStyle = "rgba(170,225,255,.35)"; g.beginPath(); g.arc(L.x, L.y - 12, 19, Math.PI, 0); g.fill();
+          }
+          // instruments
+          rr(g, 12, 12, 210, 96, 12); g.fillStyle = "rgba(13,14,34,.75)"; g.fill();
+          txt(g, `${P.name[0].toUpperCase() + P.name.slice(1)} · ${P.g} m/s²`, 24, 32, 16, "#fff", { align: "left" });
+          const vOk = L.vy < SAFE_V, hOk = Math.abs(L.vx) < SAFE_H;
+          txt(g, `Down speed: ${Math.max(0, Math.round(L.vy))}`, 24, 56, 14, vOk ? "#7dffb0" : "#ff8fa3", { align: "left", font: BODY });
+          txt(g, `Side speed: ${Math.round(Math.abs(L.vx))}`, 24, 76, 14, hOk ? "#7dffb0" : "#ff8fa3", { align: "left", font: BODY });
+          rr(g, 24, 90, 180, 8, 4); g.fillStyle = "rgba(255,255,255,.2)"; g.fill();
+          rr(g, 24, 90, 180 * L.fuel / 100, 8, 4); g.fillStyle = L.fuel < 25 ? "#ff8fa3" : "#ffd36b"; g.fill();
+          txt(g, hearts(lives), W - 16, 26, 16, "#fff", { align: "right", font: EMO });
+        },
+      });
+      stat();
+    },
+  };
+
+  // =====================================================================
+  // 14. Germ Defender: be a white blood cell and eat the germs
+  // =====================================================================
+  const BODY_FACTS = ["White blood cells fight germs that make you ill.", "Red blood cells carry oxygen around your body.",
+    "Viruses are much smaller than bacteria.", "A fever helps your body fight germs.", "Vaccines train your immune system.",
+    "Washing your hands removes lots of germs.", "Your heart pumps blood all around your body.", "Not all bacteria are bad. Some help you digest food!"];
+  GAMES["germ-defender"] = {
+    best: "high", unit: "germs",
+    run(ctx) {
+      const TOPW = 56, BOTW = H - 56;
+      const p = { x: 180, y: H / 2, r: 28 };
+      let things = [], score = 0, health = 100, spawnT = 0.3, flow = [], factI = 0;
+      for (let i = 0; i < 40; i++) flow.push({ x: rnd(0, W), y: rnd(TOPW, BOTW), s: rnd(0.5, 1.5) });
+      const stat = () => ctx.status(`💪 ${Math.max(0, Math.round(health))}% health · ${score} germs`);
+      function hit(amount, msg, x, y) {
+        health -= amount; stat(); A.say(msg, x, y, "#ff8fa3", 19);
+        if (health <= 0) A.end(score, `You ate ${score} germs. Your body says thank you!`);
+      }
+      const A = arcade(ctx, {
+        title: "Germ Defender",
+        help: ["You are a white blood cell! Move with the arrow keys or by dragging.", "Eat the green viruses and purple bacteria before they get past.", "Leave the red blood cells alone. They carry oxygen!"],
+        buttons: [["left", "◀"], ["up", "▲"], ["down", "▼"], ["right", "▶"]],
+        update(dt) {
+          let dx = (A.held.has("right") ? 1 : 0) - (A.held.has("left") ? 1 : 0), dy = (A.held.has("down") ? 1 : 0) - (A.held.has("up") ? 1 : 0);
+          const len = Math.hypot(dx, dy) || 1;
+          p.x += dx / len * 280 * dt; p.y += dy / len * 280 * dt;
+          if (A.ptr.down) { const ax = A.ptr.x - p.x, ay = A.ptr.y - p.y, d = Math.hypot(ax, ay); if (d > 4) { const m = Math.min(d, 320 * dt); p.x += ax / d * m; p.y += ay / d * m; } }
+          p.x = clamp(p.x, 30, W - 30); p.y = clamp(p.y, TOPW + 26, BOTW - 26);
+          const sp = 90 + score * 3;
+          for (const f of flow) { f.x -= sp * f.s * dt; if (f.x < 0) f.x += W; }
+          spawnT -= dt;
+          if (spawnT <= 0) {
+            const r = Math.random(), type = r < 0.32 ? "virus" : r < 0.6 ? "bacteria" : "rbc";
+            things.push({ type, x: W + 30, y: rnd(TOPW + 30, BOTW - 30), r: type === "rbc" ? 22 : type === "virus" ? 16 : 18, vx: -(sp + rnd(-20, 40)), vy: rnd(-25, 25), rot: rnd(0, TAU) });
+            spawnT = Math.max(0.35, 0.75 - score * 0.008);
+          }
+          for (const t of things) {
+            t.x += t.vx * dt; t.y += t.vy * dt; t.rot += dt;
+            if (t.y < TOPW + t.r || t.y > BOTW - t.r) t.vy *= -1;
+            if (!t.gone && Math.hypot(t.x - p.x, t.y - p.y) < p.r + t.r - 4) {
+              t.gone = true;
+              if (t.type === "rbc") hit(20, "Not the red blood cells! They carry oxygen.", t.x, t.y - 30);
+              else {
+                score++; stat(); A.burst(t.x, t.y, t.type === "virus" ? "#7dde6a" : "#b28dff", 12);
+                if (score % 6 === 0) { A.say(BODY_FACTS[factI++ % BODY_FACTS.length], W / 2, 100, "#7dffb0", 18); health = Math.min(100, health + 10); stat(); }
+                else A.say("+1", t.x, t.y - 26, "#7dffb0");
+              }
+            }
+            if (!t.gone && t.x < -30) { t.gone = true; if (t.type !== "rbc") hit(12, `A ${t.type === "virus" ? "virus" : "bacterium"} got past!`, 140, t.y); }
+          }
+          things = things.filter(t => !t.gone);
+        },
+        draw(g) {
+          grad(g, "#5a0f1e", "#8a1a2e");
+          g.fillStyle = "#c94a5a";
+          g.beginPath(); g.moveTo(0, 0); for (let x = 0; x <= W; x += 20) g.lineTo(x, TOPW + Math.sin(x * 0.02 + A.t) * 6); g.lineTo(W, 0); g.fill();
+          g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 20) g.lineTo(x, BOTW + Math.sin(x * 0.02 + A.t + 2) * 6); g.lineTo(W, H); g.fill();
+          g.fillStyle = "rgba(255,180,190,.18)";
+          for (const f of flow) { g.beginPath(); g.ellipse(f.x, f.y, 6 * f.s, 2, 0, 0, TAU); g.fill(); }
+          for (const t of things) {
+            g.save(); g.translate(t.x, t.y);
+            if (t.type === "rbc") {
+              g.fillStyle = "#e0343f"; g.beginPath(); g.ellipse(0, 0, t.r, t.r * 0.8, t.rot * 0.3, 0, TAU); g.fill();
+              g.fillStyle = "#b51f2c"; g.beginPath(); g.ellipse(0, 0, t.r * 0.45, t.r * 0.35, t.rot * 0.3, 0, TAU); g.fill();
+            } else if (t.type === "virus") {
+              g.rotate(t.rot);
+              g.strokeStyle = "#7dde6a"; g.lineWidth = 3; g.fillStyle = "#b6ff8a";
+              for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; g.beginPath(); g.moveTo(Math.cos(a) * t.r, Math.sin(a) * t.r); g.lineTo(Math.cos(a) * (t.r + 9), Math.sin(a) * (t.r + 9)); g.stroke(); g.beginPath(); g.arc(Math.cos(a) * (t.r + 10), Math.sin(a) * (t.r + 10), 3, 0, TAU); g.fill(); }
+              g.fillStyle = "#4fb83a"; g.beginPath(); g.arc(0, 0, t.r, 0, TAU); g.fill();
+              g.rotate(-t.rot);
+              g.fillStyle = "#1b1030"; g.beginPath(); g.arc(-5, -2, 2.6, 0, TAU); g.arc(5, -2, 2.6, 0, TAU); g.fill();
+              g.strokeStyle = "#1b1030"; g.lineWidth = 2; g.beginPath(); g.arc(0, 7, 4, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+            } else {
+              g.rotate(Math.sin(t.rot) * 0.3);
+              g.strokeStyle = "#b28dff"; g.lineWidth = 2;
+              for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(t.r + 6, i * 6); g.quadraticCurveTo(t.r + 16, i * 6 + Math.sin(A.t * 10 + i) * 6, t.r + 26, i * 8); g.stroke(); }
+              rr(g, -t.r - 6, -t.r * 0.6, t.r * 2 + 12, t.r * 1.2, t.r * 0.6); g.fillStyle = "#8a5ad9"; g.fill();
+              g.fillStyle = "#1b1030"; g.beginPath(); g.arc(-8, -2, 2.6, 0, TAU); g.arc(0, -2, 2.6, 0, TAU); g.fill();
+            }
+            g.restore();
+          }
+          buddy(g, p.x, p.y - 4, p.r, "#f1ecff", { feet: "#c9bff0", squash: 1 + Math.sin(A.t * 6) * 0.05, look: 1 });
+          rr(g, W - 214, 14, 200, 14, 7); g.fillStyle = "rgba(0,0,0,.35)"; g.fill();
+          rr(g, W - 214, 14, 200 * Math.max(0, health) / 100, 14, 7); g.fillStyle = health < 35 ? "#ff8fa3" : "#7dffb0"; g.fill();
+          txt(g, "Health", W - 224, 22, 15, "#fff", { align: "right", font: BODY });
+          txt(g, `Germs: ${score}`, 16, 24, 20, "#fff", { align: "left" });
+        },
+      });
+      stat();
+    },
+  };
+
+  // =====================================================================
+  // 15. Fraction Racer: drive through the right fraction
+  // =====================================================================
+  const FRAC_SETS = [["1/2", ["2/4", "3/6", "4/8", "5/10", "50%", "0.5"]], ["1/4", ["2/8", "3/12", "25%", "0.25"]], ["3/4", ["6/8", "9/12", "75%", "0.75"]],
+    ["1/3", ["2/6", "3/9", "4/12"]], ["2/3", ["4/6", "6/9", "8/12"]], ["1/5", ["2/10", "20%", "0.2"]], ["1/10", ["10%", "0.1", "2/20"]]];
+  function drawFrac(g, s, x, y, size, color) {
+    if (!s.includes("/")) return txt(g, s, x, y, size, color);
+    const [n, d] = s.split("/");
+    txt(g, n, x, y - size * 0.55, size * 0.85, color);
+    g.fillStyle = color; g.fillRect(x - size * 0.6, y - 1.5, size * 1.2, 3);
+    txt(g, d, x, y + size * 0.6, size * 0.85, color);
+  }
+  GAMES["fraction-racer"] = {
+    best: "high", unit: "gates",
+    run(ctx) {
+      const LANES = [250, 400, 550], CAR_Y = 360, ROAD0 = 175, ROAD1 = 625;
+      const car = { lane: 1, x: 400, tilt: 0 };
+      let gates = [], score = 0, lives = 3, speed = 150, scroll = 0, inv = 0;
+      const stat = () => ctx.status(`${hearts(lives)} · ${score} gates`);
+      function makeGate() {
+        let q, opts, right;
+        if (Math.random() < 0.5) {
+          const si = rand(0, FRAC_SETS.length - 1), [name, eq] = FRAC_SETS[si];
+          const others = shuffle(FRAC_SETS.filter((_, i) => i !== si)).slice(0, 2).map(([n2, e2]) => pick([n2, ...e2]));
+          const good = pick(eq);
+          opts = shuffle([good, ...others]); right = opts.indexOf(good);
+          q = `Drive through the one equal to ${name}`;
+        } else {
+          const big = Math.random() < 0.5, vals = [];
+          while (vals.length < 3) {
+            const d = rand(2, 10), n = rand(1, d - 1);
+            if (!vals.some(v => Math.abs(v.v - n / d) < 0.001)) vals.push({ s: `${n}/${d}`, v: n / d });
+          }
+          const best = vals.reduce((a, b) => (big ? b.v > a.v : b.v < a.v) ? b : a);
+          opts = vals.map(v => v.s); right = vals.indexOf(best);
+          q = `Drive through the ${big ? "BIGGEST" : "SMALLEST"} fraction`;
+        }
+        return { y: -70, q, opts, right, done: false };
+      }
+      const A = arcade(ctx, {
+        title: "Fraction Racer",
+        help: ["Switch lanes with ◀ ▶, or tap a lane.", "Drive through the sign that answers the question at the top.", "Equal fractions, percentages and decimals all count!"],
+        buttons: [["left", "◀"], ["right", "▶"]],
+        update(dt) {
+          if (A.hit.has("left")) car.lane = Math.max(0, car.lane - 1);
+          if (A.hit.has("right")) car.lane = Math.min(2, car.lane + 1);
+          if (A.ptr.tap) car.lane = A.ptr.x < 325 ? 0 : A.ptr.x < 475 ? 1 : 2;
+          const tx = LANES[car.lane], dx = tx - car.x;
+          car.x += clamp(dx, -600 * dt, 600 * dt); car.tilt = clamp(dx / 300, -0.25, 0.25);
+          speed = Math.min(300, 150 + score * 6); inv -= dt;
+          scroll = (scroll + speed * dt) % 80;
+          if (!gates.length || gates[gates.length - 1].y > 250) gates.push(makeGate());
+          for (const gt of gates) {
+            gt.y += speed * dt;
+            if (!gt.done && gt.y >= CAR_Y - 20) {
+              gt.done = true;
+              const lane = LANES.indexOf(LANES.reduce((a, b) => Math.abs(b - car.x) < Math.abs(a - car.x) ? b : a));
+              gt.picked = lane;
+              if (lane === gt.right) { score++; stat(); A.burst(car.x, CAR_Y - 30, "#7dffb0", 16); A.say("Correct! +1", car.x, CAR_Y - 70, "#7dffb0"); }
+              else {
+                lives--; stat(); inv = 1; A.burst(car.x, CAR_Y - 20, "#ff8fa3", 18);
+                A.say(`The answer was ${gt.opts[gt.right]}`, car.x, CAR_Y - 70, "#ff8fa3", 20);
+                if (lives <= 0) A.end(score, `You drove through ${score} correct ${score === 1 ? "gate" : "gates"}.`);
+              }
+            }
+          }
+          gates = gates.filter(gt => gt.y < H + 80);
+        },
+        draw(g) {
+          g.fillStyle = "#5aa53c"; g.fillRect(0, 0, W, H);
+          for (let y = -80 + scroll; y < H + 80; y += 80) {
+            for (const tx of [80, 720]) { g.fillStyle = "#2f7a2f"; g.beginPath(); g.arc(tx + ((y / 80) % 2 ? 20 : -20), y, 26, 0, TAU); g.fill(); }
+          }
+          g.fillStyle = "#4a4d63"; g.fillRect(ROAD0, 0, ROAD1 - ROAD0, H);
+          g.fillStyle = "#fff"; g.fillRect(ROAD0, 0, 6, H); g.fillRect(ROAD1 - 6, 0, 6, H);
+          g.fillStyle = "rgba(255,255,255,.6)";
+          for (const lx of [325, 475]) for (let y = -80 + scroll; y < H; y += 80) g.fillRect(lx - 3, y, 6, 40);
+          for (const gt of gates) {
+            g.fillStyle = "rgba(13,14,34,.5)"; g.fillRect(ROAD0, gt.y - 4, ROAD1 - ROAD0, 4);
+            gt.opts.forEach((o, i) => {
+              let col = "#f6dfb2";
+              if (gt.done && i === gt.right) col = "#7dffb0"; else if (gt.done && i === gt.picked) col = "#ff8fa3";
+              rr(g, LANES[i] - 52, gt.y - 74, 104, 70, 10); g.fillStyle = col; g.fill(); g.strokeStyle = "#a8773f"; g.lineWidth = 3; g.stroke();
+              drawFrac(g, o, LANES[i], gt.y - 39, 26, "#24164f");
+            });
+          }
+          if (!(inv > 0 && Math.floor(inv * 10) % 2)) {
+            g.save(); g.translate(car.x, CAR_Y); g.rotate(car.tilt);
+            g.fillStyle = "#1b1030"; for (const [wx, wy] of [[-26, -20], [26, -20], [-26, 22], [26, 22]]) { rr(g, wx - 7, wy - 11, 14, 22, 4); g.fill(); }
+            rr(g, -24, -38, 48, 76, 14); g.fillStyle = "#a3166c"; g.fill();
+            rr(g, -18, -24, 36, 16, 6); g.fillStyle = "#9be6ff"; g.fill();
+            g.fillStyle = "#ffd36b"; g.fillRect(-18, -38, 8, 5); g.fillRect(10, -38, 8, 5);
+            g.restore();
+            buddy(g, car.x, CAR_Y + 4, 13, "#ffcf9e", { hat: "cap", hatColor: "#19b3e0" });
+          }
+          const next = gates.find(gt => !gt.done);
+          banner(g, next ? next.q : "Get ready…", 28, 20, "rgba(13,14,34,.85)");
+          txt(g, hearts(lives), 16, H - 20, 16, "#fff", { align: "left", font: EMO });
+          txt(g, `Gates ${score}`, W - 16, H - 20, 20, "#fff", { align: "right", stroke: "#1b1030", lw: 4 });
+        },
+      });
+      stat();
+    },
+  };
+
+  // =====================================================================
+  // 16. Shape Slicer: slice the shapes that match the rule
+  // =====================================================================
+  const SHAPE_NAMES = { 0: "circle", 3: "triangle", 4: "square", 5: "pentagon", 6: "hexagon", 8: "octagon" };
+  const SLICE_RULES = [
+    { text: "Slice the TRIANGLES (3 sides)", test: s => s.sides === 3 },
+    { text: "Slice shapes with 4 sides", test: s => s.sides === 4 },
+    { text: "Slice shapes with MORE than 4 sides", test: s => s.sides > 4 },
+    { text: "Slice the HEXAGONS (6 sides)", test: s => s.sides === 6 },
+    { text: "Slice shapes with NO corners", test: s => s.sides === 0 },
+    { text: "Slice the PENTAGONS (5 sides)", test: s => s.sides === 5 },
+  ];
+  GAMES["shape-slicer"] = {
+    best: "high", unit: "points",
+    run(ctx) {
+      const rules = shuffle(SLICE_RULES).slice(0, 4);
+      let shapes = [], pieces = [], trail = [], score = 0, spawnT = 0.3, last = null, shown = -1;
+      const COLORS = ["#ff7ab8", "#19b3e0", "#ffd36b", "#7dde6a", "#b28dff", "#ff9f43"];
+      const rule = () => rules[Math.min(3, Math.floor(A.t / 15))];
+      const left = () => Math.max(0, Math.ceil(60 - A.t));
+      const stat = () => ctx.status(`⏱ ${left()}s · ${score} points`);
+      const name = s => s.rect ? "rectangle" : SHAPE_NAMES[s.sides];
+      function shapePath(g, s, r) {
+        g.beginPath();
+        if (s.sides === 0) g.arc(0, 0, r, 0, TAU);
+        else if (s.rect) g.rect(-r * 1.25, -r * 0.7, r * 2.5, r * 1.4);
+        else for (let i = 0; i < s.sides; i++) { const a = -Math.PI / 2 + i / s.sides * TAU + (s.sides === 4 ? Math.PI / 4 : 0); g[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); }
+        g.closePath();
+      }
+      function cut(s) {
+        s.cut = true;
+        const ok = rule().test(s);
+        if (ok) { score++; A.say(`+1 ${name(s)}`, s.x, s.y - 40, "#7dffb0"); }
+        else { score = Math.max(0, score - 1); A.say(`That's a ${name(s)}${s.sides ? ` (${s.sides} sides)` : ""}`, s.x, s.y - 40, "#ff8fa3", 19); }
+        stat();
+        for (const side of [-1, 1]) pieces.push({ ...s, side, vx: s.vx + side * 120, vy: s.vy - 60, spin: side * 3, life: 1 });
+        A.burst(s.x, s.y, s.color, 10);
+      }
+      const segDist = (px, py, ax, ay, bx, by) => {
+        const vx = bx - ax, vy = by - ay, l = vx * vx + vy * vy;
+        const t = l ? clamp(((px - ax) * vx + (py - ay) * vy) / l, 0, 1) : 0;
+        return Math.hypot(px - (ax + vx * t), py - (ay + vy * t));
+      };
+      const A = arcade(ctx, {
+        title: "Shape Slicer",
+        help: ["Swipe (or click) across shapes to slice them. Use a mouse or your finger.", "Only slice the shapes that match the rule at the top!", "Right shape +1, wrong shape −1. The rule changes every 15 seconds."],
+        update(dt) {
+          if (left() !== shown) { shown = left(); stat(); }
+          if (A.t >= 60) return A.end(score, `Time's up! You scored ${score} points.`);
+          spawnT -= dt;
+          if (spawnT <= 0) {
+            const want = Math.random() < 0.5, opts = [0, 3, 4, 5, 6, 8];
+            let s;
+            do { const sides = pick(opts); s = { sides, rect: sides === 4 && Math.random() < 0.4 }; } while (rule().test(s) !== want);
+            const x = rnd(140, 660);
+            shapes.push({ ...s, x, y: H + 40, vx: (400 - x) * rnd(0.15, 0.45), vy: -rnd(560, 660), r: 32, rot: rnd(0, TAU), spin: rnd(-2, 2), color: pick(COLORS) });
+            spawnT = Math.max(0.45, 0.85 - A.t * 0.006);
+          }
+          for (const s of shapes) { s.vy += 600 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.spin * dt; }
+          if (A.ptr.down) {
+            const cur = { x: A.ptr.x, y: A.ptr.y }, from = last || cur;
+            for (const s of shapes) if (!s.cut && segDist(s.x, s.y, from.x, from.y, cur.x, cur.y) < s.r) cut(s);
+            last = cur; trail.push({ ...cur, life: 0.2 });
+          } else last = null;
+          for (const t of trail) t.life -= dt;
+          trail = trail.filter(t => t.life > 0);
+          shapes = shapes.filter(s => !s.cut && s.y < H + 80);
+          for (const p of pieces) { p.vy += 600 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.spin * dt; p.life -= dt; }
+          pieces = pieces.filter(p => p.life > 0);
+        },
+        draw(g) {
+          grad(g, "#1b1238", "#4a2a7a");
+          g.fillStyle = "#fff4d6"; g.beginPath(); g.arc(660, 90, 50, 0, TAU); g.fill();
+          g.fillStyle = "#24164f";
+          for (const bx of [30, 70, 740, 770]) { g.fillRect(bx, 120, 10, H); for (let y = 140; y < H; y += 50) g.fillRect(bx - 2, y, 14, 4); }
+          g.fillStyle = "#2e1d5e"; g.fillRect(0, H - 40, W, 40);
+          const draw1 = (s, clip) => {
+            g.save(); g.translate(s.x, s.y); g.rotate(s.rot);
+            if (clip) { g.beginPath(); g.rect(clip < 0 ? -80 : 0, -80, 80, 160); g.clip(); g.globalAlpha = clamp(s.life * 1.5, 0, 1); }
+            shapePath(g, s, s.r); g.fillStyle = s.color; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 3; g.stroke();
+            g.restore();
+          };
+          for (const s of shapes) draw1(s, 0);
+          for (const p of pieces) draw1(p, p.side);
+          if (trail.length > 1) {
+            g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 5; g.lineCap = "round"; g.beginPath();
+            trail.forEach((t, i) => g[i ? "lineTo" : "moveTo"](t.x, t.y)); g.stroke();
+          }
+          const look = clamp((A.ptr.x - 400) / 200, -1, 1);
+          buddy(g, 400, H - 62, 26, "#2b2b4a", { hat: "ninja", hatColor: "#e2493a", look, feet: "#14142a" });
+          banner(g, rule().text, 28, 22, "rgba(163,22,108,.9)");
+          txt(g, `⏱ ${left()}`, W - 18, 28, 22, "#fff", { align: "right" });
+          txt(g, `Points ${score}`, 18, 28, 20, "#fff", { align: "left" });
         },
       });
       stat();

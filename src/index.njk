@@ -57,6 +57,17 @@ description: "AashGaming: gaming news, honest reviews and Dihan's Gameplay video
 </section>
 {%- endif %}
 
+{%- if collections.guides.length %}
+<section class="band" id="guides">
+  <div class="wrap">
+    <div class="head"><div><h2>Guides</h2><p>Step-by-step help from Dihan's own playthroughs.</p></div><a class="btn" href="{{ '/guides.html' | rel(page.url) }}">All guides</a></div>
+    <div class="grid">
+      {%- for post in collections.guides | limit(4) %}{% include "card-guide.njk" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{%- endif %}
+
 {%- if collections.marvel.length %}
 <section class="band buzz-band" id="marvel">
   <div class="wrap">

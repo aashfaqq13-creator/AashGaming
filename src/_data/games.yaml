@@ -5,6 +5,7 @@
 featured:
   - { id: shadow-blade, title: Shadow Blade, icon: "⚔️", subject: Sword brawler, time: Waves, color: "#6b1630", blurb: "An armoured knight against waves of hooded soldiers and horned brutes. 3-hit combos, dodge dashes and heavy finishers in a burning temple." }
   - { id: aura-clash, title: Aura Clash, icon: "💥", subject: Anime fighter, time: Gauntlet, color: "#1f6f9a", blurb: "Fly, rush and trade energy blasts with powerful rivals. Charge your aura, fire a super beam and win the beam clash by mashing!" }
+  - { id: velocity-gp, title: Velocity GP, icon: "🏁", subject: Grand Prix, time: 3 laps, color: "#b8322a", blurb: "Sit in the cockpit of an open-wheel racer. Watch the lights, then race five rival teams over 3 laps. Brake late and finish P1." }
   - { id: dead-light, title: Dead Light, icon: "🔦", subject: Survival shooter, time: Waves, color: "#1a2420", blurb: "Lights out. Only your flashlight cuts through the dark as the undead close in. Watch for glowing eyes." }
 
 # Pure action games, just for fun

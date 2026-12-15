@@ -10,6 +10,10 @@ featured:
 
 # Pure action games, just for fun
 action:
+  - { id: tank-assault, title: Tank Assault, icon: "🛡️", subject: Tank battle, time: Waves, color: "#6a5a2a", blurb: "Command a tank in a desert arena. Blast through brick walls, bounce shells off steel and survive wave after wave." }
+  - { id: mega-rampage, title: Mega Rampage, icon: "🦖", subject: Monster mayhem, time: Endless, color: "#2f5a52", blurb: "You're the giant monster! Smash skyscrapers, stomp tanks and fire your energy breath while the army fights back." }
+  - { id: street-shred, title: Street Shred, icon: "🛹", subject: Skateboarding, time: Endless, color: "#c2266b", blurb: "Skate through a sunset city. Ollie gaps, grind rails, launch off ramps and chain kickflips for huge combos." }
+  - { id: iron-vanguard, title: Iron Vanguard, icon: "🤖", subject: Run & gun, time: Mission, color: "#8a2a2a", blurb: "Fight through a burning factory in power armour, then take down a giant spider mech by shooting its glowing core." }
   - { id: sky-ace, title: Sky Ace, icon: "✈️", subject: Shooter, time: Endless, color: "#1252ad", blurb: "Fly a little plane, blast drones and gunships, grab power-ups and take down giant airship bosses." }
   - { id: rooftop-ninja, title: Rooftop Ninja, icon: "🥷", subject: Runner, time: Endless, color: "#2e1d5e", blurb: "Sprint across the city rooftops at night. Double jump the gaps, dodge crates, grab coins." }
   - { id: slime-siege, title: Slime Siege, icon: "🧙", subject: Arena shooter, time: Endless, color: "#2f7a2f", blurb: "Slimes pour in from every side. Blast them with magic before they swarm you." }

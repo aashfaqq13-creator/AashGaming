@@ -2293,6 +2293,7 @@
     run(ctx) {
       const TOP = 44, BW = 70, BH = 22, COLS = 10, OX = (W - COLS * (BW + 4)) / 2 + 2;
       const pad = { x: W / 2, w: 110, y: H - 40, wideT: 0 };
+      let slowT = 0;
       const ROWC = ["#ff4d6d", "#ff9f43", "#ffd36b", "#7dde6a", "#19b3e0", "#b28dff", "#ff7ad6"];
       let balls = [], bricks = [], pups = [], lives = 3, score = 0, level = 1, mouse = false;
       const stat = () => ctx.status(`${hearts(lives)} · Level ${level} · ${score} points`);
@@ -2308,7 +2309,7 @@
           bricks.push({ x: OX + c * (BW + 4), y: TOP + 20 + r * (BH + 4), hp: level > 1 && r < 2 ? 2 : 1, color: ROWC[r % ROWC.length] });
         }
       }
-      const reset = () => { balls = [{ x: pad.x, y: pad.y - 12, vx: 0, vy: 0, r: 8, stuck: true }]; };
+      const reset = () => { slowT = 0; balls = [{ x: pad.x, y: pad.y - 12, vx: 0, vy: 0, r: 8, stuck: true }]; };
       const launch = () => { for (const b of balls) if (b.stuck) { b.stuck = false; const a = rnd(-0.4, 0.4), s = baseSpeed(); b.vx = Math.sin(a) * s; b.vy = -Math.cos(a) * s; } };
       layout(); reset();
       const A = arcade(ctx, {
@@ -2320,6 +2321,9 @@
           pad.x += dir * 560 * dt;
           if (mouse || A.ptr.down) pad.x += clamp(A.ptr.x - pad.x, -900 * dt, 900 * dt);
           pad.wideT -= dt; pad.w = pad.wideT > 0 ? 170 : 110;
+          if (slowT > 0) { slowT -= dt; if (slowT <= 0) A.say("Normal speed", W / 2, H / 2, "#ffd36b"); }
+          const want = baseSpeed() * (slowT > 0 ? 0.65 : 1);
+          for (const b of balls) if (!b.stuck) { const s = Math.hypot(b.vx, b.vy) || 1; b.vx *= want / s; b.vy *= want / s; }
           pad.x = clamp(pad.x, pad.w / 2, W - pad.w / 2);
           if (A.hit.has("action") || A.hit.has("up") || A.ptr.tap) launch();
           for (const b of balls) {
@@ -2365,7 +2369,7 @@
             if (u.y > pad.y - 8 && u.y < pad.y + 18 && Math.abs(u.x - pad.x) < pad.w / 2 + 10) {
               u.gone = true;
               if (u.kind === "wide") { pad.wideT = 12; A.say("Wide board!", pad.x, pad.y - 40, "#ffd36b"); }
-              else if (u.kind === "slow") { for (const b of balls) if (!b.stuck) { b.vx *= 0.7; b.vy *= 0.7; } A.say("Slow ball!", pad.x, pad.y - 40, "#ffd36b"); }
+              else if (u.kind === "slow") { slowT = 15; A.say("Slow ball for 15s!", pad.x, pad.y - 40, "#ffd36b"); }
               else {
                 const extra = [];
                 for (const b of balls) if (!b.stuck) for (const t of [-0.5, 0.5]) { const s = Math.hypot(b.vx, b.vy), a = Math.atan2(b.vy, b.vx) + t; extra.push({ ...b, vx: Math.cos(a) * s, vy: Math.sin(a) * s }); }
@@ -2399,6 +2403,7 @@
           txt(g, hearts(lives), 14, 22, 16, "#fff", { align: "left", font: EMO });
           txt(g, `Level ${level}`, W / 2, 22, 18, "#fff");
           txt(g, `${score}`, W - 16, 22, 20, "#fff", { align: "right" });
+          if (slowT > 0) txt(g, `🐢 ${Math.ceil(slowT)}s`, 120, 22, 16, "#fff", { align: "left" });
           if (balls.some(b => b.stuck)) txt(g, "Press Space or click to launch", W / 2, H - 90, 18, "rgba(255,255,255,.7)", { font: BODY });
         },
       });

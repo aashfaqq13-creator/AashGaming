@@ -477,3 +477,34 @@ button,input{font:inherit}
 .vchapters .ts{font:700 14px/1 'Chakra Petch',sans-serif;color:#fff;background:var(--accent);border-radius:6px;padding:5px 8px;min-width:54px;text-align:center}
 .btn.ghost-light{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.ghost-light:hover{border-color:var(--hl);color:var(--hl)}
+
+/* Where to buy (reviews) and upgrade ideas (Can I run it?) */
+.buy{max-width:760px;margin:32px auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.buy h3{font-size:20px;margin:0 0 12px}
+.buy-links{display:flex;flex-wrap:wrap;gap:10px}
+.buy-links .btn small{font-weight:500;opacity:.75;margin-left:4px}
+.buy-note{font-size:13px;color:var(--muted);margin:12px 0 0}
+.cir-up{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.cir-up h4{margin:0 0 8px;font-size:16px}
+.cir-up ul{margin:0;padding-left:20px}
+.cir-up li{margin:4px 0}
+.cir-up p{font-size:13px;color:var(--muted);margin:8px 0 0}
+
+/* Facebook reels row (Gameplay page) */
+#reels{padding-top:0}
+.reels{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,200px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.reel{position:relative;display:block;aspect-ratio:4/5;border:0;padding:0;border-radius:14px;overflow:hidden;background:#000;cursor:pointer;scroll-snap-align:start;text-align:left;color:#fff;font:inherit}
+.reel img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.reel:hover img,.reel:focus-visible img{transform:scale(1.05)}
+.reel .big-play{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%)}
+.reel-t{position:absolute;inset:auto 0 0 0;padding:28px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-weight:600;font-size:14px;line-height:1.3}
+.reel-t small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#ff7ad6;margin-bottom:2px}
+.reels-more{margin:18px 0 0}
+.reel-box{border:0;padding:0;background:transparent;max-width:min(92vw,900px);width:100%;overflow:visible}
+.reel-box::backdrop{background:rgba(5,5,15,.85)}
+.reel-frame{width:100%;max-height:80vh;margin:0 auto;background:#000;border-radius:12px;overflow:hidden}
+.reel-frame[data-shape="tall"]{width:auto;height:80vh;max-width:92vw}
+.reel-frame iframe{width:100%;height:100%;border:0;display:block}
+.reel-cap{color:#fff;text-align:center;margin:10px 0 0;font-size:14px}
+.reel-cap a{color:#ff7ad6}
+.reel-close{position:absolute;right:-6px;top:-44px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#111;font-size:26px;line-height:1;cursor:pointer}

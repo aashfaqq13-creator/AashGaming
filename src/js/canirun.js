@@ -2,6 +2,7 @@
 {
   const $ = s => document.querySelector(s);
   const SRC = document.currentScript.dataset.src;
+  window.AG_SHOP = { domain: document.currentScript.dataset.amazon || 'amazon.com', tag: document.currentScript.dataset.tag || '' };
   fetch(SRC).then(r => r.json()).then(start).catch(() => {
     $('#cir-result').textContent = "Sorry, the game list didn't load. Please refresh the page.";
   });
@@ -12,6 +13,9 @@ function start(data) {
   const form = $('#cir-form');
   const out = $('#cir-result');
   const KEY = 'ag-mypc';
+  // Current parts we suggest as upgrades, cheapest-ish first
+  const UP_GPUS = ['RTX 3050', 'RX 6600', 'RTX 4060', 'RX 7600', 'RTX 5060', 'RTX 4060 Ti', 'RTX 5060 Ti', 'RX 7700 XT', 'RTX 5070', 'RX 9070', 'RX 9070 XT', 'RTX 5070 Ti', 'RTX 5080', 'RTX 5090'];
+  const UP_CPUS = ['Ryzen 5 5500', 'Ryzen 5 5600', 'Core i5-12400F', 'Ryzen 5 7600', 'Core i5-13400F', 'Core i5-14600K', 'Ryzen 7 7700', 'Ryzen 7 7800X3D', 'Ryzen 7 9800X3D'];
 
   // Names are matched loosely: case, brand words and punctuation are ignored
   // (same rules as the script that matched Steam's requirements, so names always line up)
@@ -118,6 +122,38 @@ function start(data) {
       if (rec) { const rc = el('td', null, r.rec || '–'); rc.dataset.label = 'Recommended'; tr.append(rc); }
     });
     out.append(t);
+    // Upgrade ideas for parts that fall short of the recommended (or minimum) specs
+    const shop = window.AG_SHOP || { domain: 'amazon.com', tag: '' };
+    const shopUrl = q => 'https://www.' + shop.domain + '/s?k=' + encodeURIComponent(q) + (shop.tag ? '&tag=' + encodeURIComponent(shop.tag) : '');
+    const firstMeeting = (names, list, target) => names.map(n => find(list, n)).filter(p => p && p.score >= target).sort((a, b) => a.score - b.score)[0];
+    const ideas = [];
+    const gpuNeed = rec ? (rec.gpu_score ?? need(rec.gpu, GPUS)) : (min.gpu_score ?? need(min.gpu, GPUS));
+    if (gpu && gpuNeed != null && gpu.score < gpuNeed) {
+      const pick = firstMeeting(UP_GPUS, GPUS, gpuNeed);
+      if (pick) ideas.push(['Graphics card', pick.name + ' or faster', pick.name]);
+    }
+    const cpuNeed = rec ? need(rec.cpu, CPUS) : need(min.cpu, CPUS);
+    if (cpu && cpuNeed != null && cpu.score < cpuNeed) {
+      const pick = firstMeeting(UP_CPUS, CPUS, cpuNeed);
+      if (pick) ideas.push(['Processor', pick.name + ' or faster', pick.name + ' processor']);
+    }
+    const ramNeed = rec ? rec.ram : min.ram;
+    if (ramNeed && ram < ramNeed) { const gb = ramNeed <= 16 ? 16 : 32; ideas.push(['Memory', gb + ' GB RAM kit', gb + 'GB RAM kit desktop']); }
+    const diskNeed = rec ? rec.storage : min.storage;
+    if (disk != null && diskNeed && disk < diskNeed) ideas.push(['Storage', '1 TB NVMe SSD', '1TB NVMe SSD']);
+    if (ideas.length) {
+      const box = el('div', 'cir-up');
+      box.append(el('h4', null, 'Upgrade ideas'));
+      const ul = el('ul');
+      ideas.forEach(([part, label, q]) => {
+        const li = el('li'); li.append(el('strong', null, part + ': '));
+        const a = el('a', null, label); a.href = shopUrl(q); a.rel = 'sponsored noopener'; a.target = '_blank';
+        li.append(a, el('span', null, ' (search on Amazon)')); ul.append(li);
+      });
+      box.append(ul, el('p', null, 'A current part that meets the ' + (rec ? 'recommended' : 'minimum') + ' specs. Check that it fits your PC (motherboard, power supply, RAM type) before buying.' + (shop.tag ? ' These are affiliate links: we may earn a small commission at no extra cost to you.' : '')));
+      out.append(box);
+    }
+
     const src = el('a', 'cir-src', 'Official requirements on Steam');
     src.href = game.source; src.rel = 'noopener';
     out.append(src);

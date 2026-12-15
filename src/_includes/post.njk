@@ -93,6 +93,24 @@ layout: base.njk
     <div><h3>{{ "Critics' complaints" if critics else "Not so great" }}</h3><ul>{% for c in cons %}<li>{{ c }}</li>{% endfor %}</ul></div>
   </aside>
   {%- endif %}
+  {%- if section == "reviews" and platforms %}
+  {%- set aff = site.affiliates or {} %}{% set q = game | urlencode %}
+  {%- set atag = ("&tag=" + aff.amazon_tag) if aff.amazon_tag else "" %}
+  {%- set consoles = { playstation: "PS5", xbox: "Xbox Series X", nintendo: "Nintendo Switch 2" } %}
+  <aside class="buy" aria-label="Where to buy">
+    <h3>Where to buy {{ game }}</h3>
+    <div class="buy-links">
+      {%- if "pc" in platforms %}
+      <a class="btn ghost-light" href="https://store.steampowered.com/search/?term={{ q }}" rel="noopener">Steam <small>PC</small></a>
+      <a class="btn ghost-light" href="https://www.humblebundle.com/store/search?search={{ q }}{% if aff.humble_partner %}&partner={{ aff.humble_partner }}{% endif %}" rel="sponsored noopener">Humble Store <small>PC</small></a>
+      {%- endif %}
+      {%- for key, label in consoles %}{% if key in platforms %}
+      <a class="btn ghost-light" href="https://www.{{ aff.amazon_domain or 'amazon.com' }}/s?k={{ q }}+{{ label | urlencode }}{{ atag }}" rel="sponsored noopener">Amazon <small>{{ label }}</small></a>
+      {%- endif %}{% endfor %}
+    </div>
+    <p class="buy-note">Prices change often, so check the store before you buy.{% if aff.amazon_tag or aff.humble_partner %} Some of these are affiliate links: if you buy through them we may earn a small commission, at no extra cost to you.{% endif %}</p>
+  </aside>
+  {%- endif %}
 </section>
 
 {%- set more = collections[section] | others(page.url, 3) %}

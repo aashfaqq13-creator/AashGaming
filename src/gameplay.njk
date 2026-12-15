@@ -58,6 +58,53 @@ description: "Dihan's Gameplay: full playthroughs, boss fights, first looks and 
 </section>
 {%- endif %}
 
+{%- if reels.reels and reels.reels.length %}
+<section class="band" id="reels">
+  <div class="wrap">
+    <div class="head"><div><h2>Reels</h2><p>Quick clips from Dihan's Gameplay on Facebook.</p></div>
+      <div class="arrows"><button class="arrow" data-dir="-1" data-for="reel-list" aria-label="Previous reels">‹</button><button class="arrow" data-dir="1" data-for="reel-list" aria-label="Next reels">›</button></div>
+    </div>
+    <div class="reels scroll" id="reel-list">
+      {%- for r in reels.reels %}
+      <button class="reel" type="button" data-reel="{{ r.id }}" data-ratio="{{ r.ratio or '16/9' }}" data-title="{{ r.title }}">
+        <img src="{{ ('/img/uploads/reels/' + r.id + '.jpg') | rel(page.url) }}" alt="" loading="lazy">
+        <svg class="big-play" width="56" height="56" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#a3166c"/><path d="M34 26 L60 42 L34 58 Z" fill="#fff"/></svg>
+        <span class="reel-t"><small>{{ r.game }}</small>{{ r.title }}</span>
+      </button>
+      {%- endfor %}
+    </div>
+    {%- if site.facebook_gameplay %}<p class="reels-more"><a class="btn ghost-light" href="{{ site.facebook_gameplay }}reels/">All reels on Facebook</a></p>{% endif %}
+  </div>
+</section>
+<dialog class="reel-box" id="reel-box" aria-label="Reel player">
+  <button class="reel-close" type="button" aria-label="Close">×</button>
+  <div class="reel-frame" id="reel-frame"></div>
+  <p class="reel-cap" id="reel-cap"></p>
+</dialog>
+<script>
+{
+  const box = document.getElementById('reel-box'), frame = document.getElementById('reel-frame'), cap = document.getElementById('reel-cap');
+  document.querySelectorAll('.reel').forEach(b => b.addEventListener('click', () => {
+    const href = encodeURIComponent('https://www.facebook.com/reel/' + b.dataset.reel + '/');
+    frame.style.aspectRatio = b.dataset.ratio;
+    frame.dataset.shape = b.dataset.ratio === '16/9' ? 'wide' : 'tall';
+    frame.innerHTML = '<iframe src="https://www.facebook.com/plugins/video.php?href=' + href + '&show_text=false&autoplay=true&width=720" title="' + b.dataset.title.replace(/"/g, '&quot;') + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+    cap.innerHTML = '';
+    const a = document.createElement('a'); a.href = 'https://www.facebook.com/reel/' + b.dataset.reel + '/'; a.textContent = 'Watch on Facebook'; a.rel = 'noopener';
+    cap.append(b.dataset.title + ' · ', a);
+    box.showModal();
+  }));
+  const close = () => { box.close(); };
+  box.querySelector('.reel-close').addEventListener('click', close);
+  box.addEventListener('click', e => { if (e.target === box) close(); });
+  box.addEventListener('close', () => { frame.innerHTML = ''; });
+  document.querySelectorAll('[data-for="reel-list"]').forEach(btn => btn.addEventListener('click', () => {
+    const l = document.getElementById('reel-list'); l.scrollBy({ left: +btn.dataset.dir * l.clientWidth * 0.8, behavior: 'smooth' });
+  }));
+}
+</script>
+{%- endif %}
+
 <section class="band" id="videos" style="padding-top:0">
   <div class="wrap">
     <div class="head">

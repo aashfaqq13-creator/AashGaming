@@ -120,7 +120,7 @@
 
   // Series scroller arrows
   const list = $('#series-list');
-  $$('.arrow').forEach(b => b.addEventListener('click', () => {
+  $$('.arrow:not([data-for])').forEach(b => b.addEventListener('click', () => {
     if (list) list.scrollBy({ left: +b.dataset.dir * list.clientWidth * 0.8, behavior: 'smooth' });
   }));
 

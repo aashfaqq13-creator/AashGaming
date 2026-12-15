@@ -14,6 +14,14 @@ discord: ""
 x: ""
 contact_email: ""
 
+# Store links on reviews and "Can I run it?". They work straight away.
+# Once a store approves you as an affiliate, paste your ID here and the
+# same links start earning a commission. Leave "" until then.
+affiliates:
+  amazon_tag: ""            # Amazon Associates tracking ID, e.g. aashgaming-20
+  amazon_domain: "amazon.com"
+  humble_partner: ""        # Humble Partner name (humblebundle.com/partner)
+
 # Shown as buttons under "Popular topics" on the news page.
 # Clicking one searches the news list for the word in "search".
 topics:

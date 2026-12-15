@@ -56,4 +56,4 @@ description: "Check your PC against the official system requirements of popular 
   <p class="wrap note">Requirements come from each game's official Steam page (a few vague ones, like "any Core i5", are matched to the oldest chip of that family), last checked 14 Dec 2026. The comparison uses rough performance scores, so treat it as a guide: drivers, settings and resolution all make a difference.</p>
 </section>
 
-<script src="{{ '/js/canirun.js' | rel(page.url) }}" data-src="{{ '/canirun.json' | rel(page.url) }}"></script>
+<script src="{{ '/js/canirun.js' | rel(page.url) }}" data-src="{{ '/canirun.json' | rel(page.url) }}" data-amazon="{{ (site.affiliates and site.affiliates.amazon_domain) or 'amazon.com' }}" data-tag="{{ site.affiliates and site.affiliates.amazon_tag }}"></script>

@@ -1,0 +1,14 @@
+# Facebook reels shown on the Gameplay page, newest first.
+# id: the number in the reel's link (facebook.com/reel/NUMBER)
+# ratio: the video's shape (16/9 wide, 1/1 square, 4/5 tall)
+reels:
+  - { id: "1041828158973974", title: "That NPC's insult is absurd", game: "GTA VI", ratio: "1/1" }
+  - { id: "1863102348032583", title: "I just wanted to take a photo with him!", game: "GTA VI", ratio: "1/1" }
+  - { id: "1163774903121950", title: "The ocean water looks so real", game: "GTA VI", ratio: "1/1" }
+  - { id: "1874350777229866", title: "This is so funny and sad at the same time", game: "GTA VI", ratio: "16/9" }
+  - { id: "1965557651090019", title: "Riding a bike in GTA 6 is fun", game: "GTA VI", ratio: "4/5" }
+  - { id: "1440120044548724", title: "NPCs will fight back in GTA 6", game: "GTA VI", ratio: "16/9" }
+  - { id: "1320932583521796", title: "Two police cars collided in GTA 6", game: "GTA VI", ratio: "16/9" }
+  - { id: "1139905708810921", title: "What if you steal a police car in GTA 6?", game: "GTA VI", ratio: "16/9" }
+  - { id: "4590057627902890", title: "Drinking Sprite in GTA VI", game: "GTA VI", ratio: "4/5" }
+  - { id: "2261016304813508", title: "Stealing cars in GTA 6 got harder than ever", game: "GTA VI", ratio: "16/9" }

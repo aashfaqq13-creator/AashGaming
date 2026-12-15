@@ -583,7 +583,7 @@ button,input{font:inherit}
 .g-play-area:has(.g-cv-wrap){max-width:960px}
 .g-cv-wrap{width:100%;display:flex;flex-direction:column;gap:12px}
 .g-cv{width:100%;aspect-ratio:16/9;border-radius:12px;background:#0d0e22;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;box-shadow:0 8px 30px rgba(13,14,34,.35)}
-.g-pad{display:flex;gap:10px;justify-content:center;touch-action:none}
+.g-pad{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;touch-action:none}
 .g-padbtn{flex:1;max-width:160px;min-height:60px;border-radius:14px;border:2px solid var(--line);background:var(--ash);color:#fff;font:700 20px 'Chakra Petch',sans-serif;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 .g-padbtn.on{background:var(--accent);border-color:var(--accent)}
 @media(hover:hover) and (pointer:fine){.g-pad{display:none}}

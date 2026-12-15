@@ -4,8 +4,7 @@
 # Featured games with detailed characters, lighting and effects, shown first
 featured:
   - { id: shadow-blade, title: Shadow Blade, icon: "⚔️", subject: Sword brawler, time: Waves, color: "#6b1630", blurb: "An armoured knight against waves of hooded soldiers and horned brutes. 3-hit combos, dodge dashes and heavy finishers in a burning temple." }
-  - { id: dragon-rider, title: Dragon Rider, icon: "🐉", subject: Aerial combat, time: Endless, color: "#c25a6a", blurb: "Ride a red dragon through a sunset sky. Breathe fire on wyverns, bat swarms, ballista towers and shadow drakes." }
-  - { id: night-drive, title: Night Drive, icon: "🏎️", subject: Racing, time: Time attack, color: "#2a0f4a", blurb: "Race a neon city highway at night. Hills, curves, traffic and nitro. Every lap adds 30 seconds." }
+  - { id: aura-clash, title: Aura Clash, icon: "💥", subject: Anime fighter, time: Gauntlet, color: "#1f6f9a", blurb: "Fly, rush and trade energy blasts with powerful rivals. Charge your aura, fire a super beam and win the beam clash by mashing!" }
   - { id: dead-light, title: Dead Light, icon: "🔦", subject: Survival shooter, time: Waves, color: "#1a2420", blurb: "Lights out. Only your flashlight cuts through the dark as the undead close in. Watch for glowing eyes." }
 
 # Pure action games, just for fun

@@ -115,7 +115,7 @@
   }
 
   // ---------- The engine: canvas, controls, loop, particles, start screen ----------
-  const KEYS = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", a: "left", d: "right", w: "up", s: "down", " ": "action" };
+  const KEYS = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", a: "left", d: "right", w: "up", s: "down", " ": "action", x: "b1", c: "b2", z: "b3", Shift: "b4" };
 
   function arcade(ctx, cfg) {
     const wrap = document.createElement("div"); wrap.className = "g-cv-wrap";
@@ -2881,425 +2881,321 @@
     },
   };
 
-  // ---------- Dragon drawing ----------
-  function dragon(g, x, y, o) {
-    const s = o.scale || 1, f = o.flap || 0, P = o.pal;
-    g.save(); g.translate(x, y); g.scale((o.face || 1) * s, s);
-    if (o.alpha != null) g.globalAlpha = o.alpha;
-    const u = Math.sin(f);
-    const wing = (col, colD, ofs) => {
-      const sx = 16 + ofs, sy = -20;
-      const el = { x: sx - 26, y: sy - 46 - 34 * u }, tip = { x: sx - 120, y: sy - 40 - 86 * u };
-      const f1 = { x: sx - 92, y: sy + 4 - 30 * u }, f2 = { x: sx - 58, y: sy + 14 - 10 * u }, root = { x: sx - 40, y: sy + 16 };
-      const mg = g.createLinearGradient(sx, sy, tip.x, tip.y); mg.addColorStop(0, col); mg.addColorStop(1, colD);
-      g.fillStyle = mg; g.beginPath(); g.moveTo(sx, sy); g.lineTo(el.x, el.y); g.lineTo(tip.x, tip.y);
-      g.quadraticCurveTo((tip.x + f1.x) / 2 + 10, (tip.y + f1.y) / 2 + 4, f1.x, f1.y);
-      g.quadraticCurveTo((f1.x + f2.x) / 2 + 4, (f1.y + f2.y) / 2 - 8, f2.x, f2.y);
-      g.quadraticCurveTo((f2.x + root.x) / 2, (f2.y + root.y) / 2 - 8, root.x, root.y); g.closePath(); g.fill();
-      g.strokeStyle = colD; g.lineWidth = 4; g.lineCap = "round";
-      g.beginPath(); g.moveTo(sx, sy); g.lineTo(el.x, el.y); g.lineTo(tip.x, tip.y); g.stroke();
-      g.lineWidth = 2.5; g.beginPath(); g.moveTo(el.x, el.y); g.lineTo(f1.x, f1.y); g.moveTo(el.x, el.y); g.lineTo(f2.x, f2.y); g.stroke();
-      g.fillStyle = "#e8dcc0"; g.beginPath(); g.moveTo(el.x, el.y); g.lineTo(el.x - 4, el.y - 9); g.lineTo(el.x + 4, el.y - 2); g.fill();
-    };
-    wing(dark(P.wing, 0.35), dark(P.wing, 0.75), -12);
-    const sway = Math.sin(o.t * 3) * 10;
-    taper(g, bez({ x: -40, y: 0 }, { x: -100, y: 10 + sway }, { x: -150, y: -10 - sway }, 14), 26, 3, dark(P.body, 0.2));
-    g.fillStyle = dark(P.body, 0.3); g.beginPath(); g.moveTo(-150, -10 - sway); g.lineTo(-166, -20 - sway); g.lineTo(-160, -2 - sway); g.fill();
-    const bg = g.createLinearGradient(0, -30, 0, 26); bg.addColorStop(0, light(P.body, 0.15)); bg.addColorStop(0.6, P.body); bg.addColorStop(1, P.belly);
-    g.fillStyle = bg; g.beginPath(); g.ellipse(0, 0, 52, 26, 0.05, 0, TAU); g.fill();
-    g.strokeStyle = dark(P.belly, 0.25); g.lineWidth = 1.5;
-    for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(i * 12 - 4, 14); g.quadraticCurveTo(i * 12, 22, i * 12 + 4, 14); g.stroke(); }
-    g.fillStyle = dark(P.body, 0.35);
-    for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(-30 + i * 12, -22); g.lineTo(-24 + i * 12, -34); g.lineTo(-18 + i * 12, -23); g.fill(); }
-    seg(g, 10, 18, 18, 34, 7, dark(P.body, 0.2)); seg(g, -24, 18, -20, 34, 7, dark(P.body, 0.2));
-    const hb = Math.sin(o.t * 2.4) * 4;
-    const neck = bez({ x: 34, y: -6 }, { x: 62, y: -18 }, { x: 78, y: -40 + hb }, 10);
-    taper(g, neck, 26, 16, P.body);
-    g.save(); g.translate(82, -42 + hb); g.rotate(0.15);
-    const hg = g.createLinearGradient(-10, -14, 30, 10); hg.addColorStop(0, light(P.body, 0.15)); hg.addColorStop(1, dark(P.body, 0.3));
-    g.fillStyle = hg; g.beginPath(); g.moveTo(-12, -10); g.quadraticCurveTo(10, -18, 38, -6); g.lineTo(40, 0); g.lineTo(10, 2); g.lineTo(-8, 8); g.closePath(); g.fill();
-    const jaw = o.breath ? 0.35 : 0.06;
-    g.save(); g.rotate(jaw); g.fillStyle = dark(P.body, 0.15); g.beginPath(); g.moveTo(-6, 4); g.lineTo(34, 4); g.lineTo(30, 10); g.lineTo(-4, 10); g.closePath(); g.fill(); g.restore();
-    g.fillStyle = "#e8dcc0"; g.beginPath(); g.moveTo(-6, -10); g.quadraticCurveTo(-24, -24, -36, -18); g.quadraticCurveTo(-22, -16, -10, -4); g.fill();
-    g.beginPath(); g.moveTo(2, -14); g.quadraticCurveTo(-12, -32, -26, -32); g.quadraticCurveTo(-10, -24, -2, -10); g.fill();
-    g.fillStyle = "#fff6c0"; g.beginPath(); g.ellipse(12, -7, 4, 2.6, 0, 0, TAU); g.fill();
-    g.restore();
-    glow(g, 94, -48 + hb, 18, P.eye, 0.9);
-    if (o.rider) {
-      warrior(g, -4, -24, { face: 1, sit: true, pal: o.rider, helm: "knight", swordA: o.breath ? -0.6 : -1.3, glowWeapon: 0.5, scale: 0.62 });
+  // ---------- F3. Aura Clash: an anime energy fighter ----------
+  function aura(g, x, y, s, col, power, t) {
+    if (power <= 0.02) return;
+    g.save(); g.globalCompositeOperation = "lighter";
+    for (let layer2 = 0; layer2 < 2; layer2++) {
+      const sc = (1 - layer2 * 0.35) * s;
+      g.globalAlpha = power * (layer2 ? 0.9 : 0.45);
+      const ag = g.createRadialGradient(x, y - 10 * s, 10 * s, x, y - 20 * s, 85 * sc); ag.addColorStop(0, layer2 ? "#ffffff" : col); ag.addColorStop(0.5, col); ag.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = ag; g.beginPath();
+      const n = 16;
+      for (let i = 0; i <= n; i++) {
+        const a = Math.PI + i / n * Math.PI, flick = 1 + Math.sin(t * 22 + i * 2.1 + layer2) * 0.18 + Math.random() * 0.12;
+        const rx = 42 * sc * flick, ry = (i % 2 ? 95 : 70) * sc * flick;
+        const px = x + Math.cos(a) * rx, py = y + 30 * s + Math.sin(a) * ry * (a > 1.25 * Math.PI && a < 1.75 * Math.PI ? 1.2 : 1);
+        i ? g.lineTo(px, py) : g.moveTo(px, py);
+      }
+      g.quadraticCurveTo(x, y + 60 * s, x - 42 * sc, y + 30 * s); g.closePath(); g.fill();
     }
-    wing(P.wing, dark(P.wing, 0.55), 0);
-    if (o.flash) { g.globalCompositeOperation = "lighter"; g.globalAlpha = o.flash; g.fillStyle = "#fff"; g.beginPath(); g.ellipse(0, 0, 56, 30, 0, 0, TAU); g.fill(); }
     g.restore();
-    return { x: x + (o.face || 1) * (122 * s), y: y + (-40 + hb) * s };
   }
-
-  // ---------- F2. Dragon Rider ----------
-  GAMES["dragon-rider"] = {
+  // o: pal {skin, hair, gi, gi2, sash, aura}, hair: spiky|horns|mohawk, pose, face, t, scale, alpha, flash, lean
+  function anime(g, x, y, o) {
+    const P = o.pal, s = o.scale || 1, t = o.t || 0, pose = o.pose || "idle";
+    g.save(); g.translate(x, y); g.scale((o.face || 1) * s, s); g.rotate(o.lean || 0);
+    if (o.alpha != null) g.globalAlpha = o.alpha;
+    const bob = Math.sin(t * 3) * 3, skinD = dark(P.skin, 0.25), giD = dark(P.gi, 0.35), pantsD = dark(P.gi2, 0.3);
+    // pose table: [backArm a1,a2], [frontArm a1,a2], [backLeg a1,a2], [frontLeg a1,a2]
+    const POSES = {
+      idle: [[0.9, 1.9], [1.3, 1.8], [-0.35, 0.5], [0.25, 0.9]],
+      move: [[0.4, 1.0], [0.9, 1.4], [-0.7, 0.4], [-0.2, 0.9]],
+      punch1: [[0.7, 1.9], [1.62, 0.05], [-0.5, 0.5], [0.3, 0.7]],
+      punch2: [[1.62, 0.05], [0.6, 1.9], [-0.3, 0.5], [0.1, 0.9]],
+      kick: [[0.6, 1.6], [0.2, 1.5], [-0.5, 0.6], [1.55, 0.05]],
+      blast: [[0.5, 1.4], [1.57, 0.0], [-0.4, 0.5], [0.2, 0.8]],
+      charge: [[-0.5, 0.9], [-0.35, 0.9], [-0.45, 0.3], [0.45, 0.3]],
+      beamc: [[-0.9, 1.6], [-0.7, 1.6], [-0.5, 0.4], [0.4, 0.6]],
+      beam: [[1.5, 0.1], [1.57, 0.0], [-0.6, 0.4], [0.3, 0.6]],
+      hurt: [[-0.6, 0.6], [-0.3, 0.8], [-0.7, 0.8], [-0.3, 1.0]],
+    };
+    const [BA, FA, BL, FL] = POSES[pose] || POSES.idle;
+    const hipY = 6 + bob, shY = -32 + bob;
+    const limb = (sx, sy, a1, a2, L1, L2, w1, w2, c1, c2, end) => {
+      const ex = sx + Math.sin(a1) * L1, ey = sy + Math.cos(a1) * L1, hx = ex + Math.sin(a1 + a2 * (end === "foot" ? -1 : 1)) * L2, hy = ey + Math.cos(a1 + a2 * (end === "foot" ? -1 : 1)) * L2;
+      seg(g, sx, sy, ex, ey, w1, c1); seg(g, ex, ey, hx, hy, w2, c2);
+      if (end === "fist") { g.fillStyle = c2 === P.skin ? skinD : c2; g.beginPath(); g.arc(hx, hy, w2 * 0.75, 0, TAU); g.fill(); g.fillStyle = P.skin; g.beginPath(); g.arc(hx - 1, hy - 1, w2 * 0.6, 0, TAU); g.fill(); }
+      else { g.fillStyle = "#1a1a24"; g.beginPath(); g.ellipse(hx + 4, hy, 8, 4.5, Math.sin(a1) * 0.3, 0, TAU); g.fill(); }
+      return { x: hx, y: hy };
+    };
+    // back limbs
+    limb(-2, hipY, BL[0], BL[1], 22, 22, 13, 10, pantsD, pantsD, "foot");
+    limb(-4, shY + 2, BA[0], BA[1], 17, 16, 9, 8, giD, skinD, "fist");
+    // sash tails
+    const st = Math.sin(t * 6) * 4;
+    g.fillStyle = dark(P.sash, 0.2); g.beginPath(); g.moveTo(-6, hipY - 4); g.quadraticCurveTo(-22, hipY + 4 + st, -30, hipY + 12 - st); g.lineTo(-24, hipY + 16 - st); g.quadraticCurveTo(-16, hipY + 6, -4, hipY); g.fill();
+    // torso
+    const tg = g.createLinearGradient(-12, shY, 12, hipY); tg.addColorStop(0, light(P.gi, 0.2)); tg.addColorStop(1, giD);
+    g.fillStyle = tg; g.beginPath(); g.moveTo(-13, shY - 2); g.quadraticCurveTo(0, shY - 6, 14, shY - 2); g.lineTo(10, hipY - 2); g.lineTo(-9, hipY - 2); g.closePath(); g.fill();
+    g.fillStyle = P.skin; g.beginPath(); g.moveTo(-3, shY - 3); g.lineTo(7, shY - 3); g.lineTo(3, shY + 12); g.closePath(); g.fill();
+    g.strokeStyle = skinD; g.lineWidth = 1; g.beginPath(); g.moveTo(2, shY + 1); g.lineTo(2.5, shY + 9); g.stroke();
+    g.fillStyle = P.sash; g.fillRect(-10, hipY - 6, 21, 6);
+    // pants
+    g.fillStyle = P.gi2; g.beginPath(); g.moveTo(-10, hipY); g.lineTo(11, hipY); g.lineTo(13, hipY + 12); g.lineTo(-12, hipY + 12); g.closePath(); g.fill();
+    limb(2, hipY + 2, FL[0], FL[1], 22, 22, 13, 10, P.gi2, P.gi2, "foot");
+    // head
+    g.save(); g.translate(2, shY - 14);
+    if (o.hair === "spiky" || o.hair === "mohawk") {
+      g.fillStyle = P.hair;
+      const spikes = o.hair === "spiky" ? [[-14, -10, -30, -16], [-10, -15, -22, -32], [-3, -17, -8, -38], [4, -16, 6, -34], [9, -12, 18, -26], [-14, -2, -30, 0], [-12, 4, -24, 12]] : [[-6, -14, -10, -34], [0, -16, 2, -40], [6, -13, 12, -32]];
+      for (const [ax, ay, tx, ty] of spikes) { g.beginPath(); g.moveTo(ax - 5, ay + 6); g.lineTo(tx + Math.sin(t * 4 + tx) * 1.5, ty); g.lineTo(ax + 6, ay + 4); g.closePath(); g.fill(); }
+    }
+    const fg = g.createLinearGradient(-8, -10, 10, 12); fg.addColorStop(0, light(P.skin, 0.1)); fg.addColorStop(1, skinD);
+    g.fillStyle = fg; g.beginPath(); g.moveTo(-9, -6); g.quadraticCurveTo(-9, -14, 0, -14); g.quadraticCurveTo(10, -14, 10, -4); g.lineTo(9, 4); g.quadraticCurveTo(6, 11, 1, 11); g.quadraticCurveTo(-7, 10, -9, 2); g.closePath(); g.fill();
+    if (o.hair === "spiky") { g.fillStyle = P.hair; g.beginPath(); g.moveTo(-10, -4); g.quadraticCurveTo(-8, -18, 4, -16); g.quadraticCurveTo(12, -14, 11, -7); g.lineTo(6, -9); g.lineTo(3, -5); g.lineTo(0, -9); g.lineTo(-4, -4); g.closePath(); g.fill(); }
+    else if (o.hair === "horns") {
+      g.fillStyle = P.hair; g.beginPath(); g.moveTo(-10, -2); g.quadraticCurveTo(-8, -16, 4, -15); g.quadraticCurveTo(11, -13, 10, -8); g.lineTo(-4, -8); g.closePath(); g.fill();
+      g.fillStyle = "#e8dcc0"; g.beginPath(); g.moveTo(-6, -12); g.quadraticCurveTo(-14, -26, -4, -34); g.quadraticCurveTo(-8, -24, -1, -14); g.fill(); g.beginPath(); g.moveTo(3, -13); g.quadraticCurveTo(4, -28, 14, -32); g.quadraticCurveTo(8, -22, 7, -12); g.fill();
+    } else { g.fillStyle = P.hair; g.fillRect(-9, -14, 19, 5); }
+    g.fillStyle = "#fff"; g.beginPath(); g.moveTo(3, -4); g.lineTo(9, -5); g.lineTo(8, -1.5); g.lineTo(3.5, -1.5); g.closePath(); g.fill();
+    g.fillStyle = o.eyes || "#1b1030"; g.fillRect(5.5, -4.2, 2.4, 2.6);
+    g.strokeStyle = dark(P.hair, 0.2); g.lineWidth = 2; g.beginPath(); g.moveTo(2, -7.5); g.lineTo(10, -6); g.stroke();
+    g.strokeStyle = skinD; g.lineWidth = 1.4; g.beginPath(); g.moveTo(4, 6); g.lineTo(8, 5.5); g.stroke();
+    if (pose === "hurt") { g.strokeStyle = "#1b1030"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(4, -5); g.lineTo(9, -2); g.moveTo(9, -5); g.lineTo(4, -2); g.stroke(); }
+    g.restore();
+    // front arm
+    const fh = limb(5, shY + 2, FA[0], FA[1], 17, 16, 9, 8, P.gi, P.skin, "fist");
+    g.restore();
+    const f = o.face || 1;
+    return { hand: { x: x + fh.x * f * s, y: y + fh.y * s } };
+  }
+  const FIGHTERS = [
+    { name: "VEX", hair: "horns", hp: 100, speed: 250, aggr: 0.55, pal: { skin: "#9a7ad9", hair: "#2a1a4a", gi: "#2a1a3a", gi2: "#4a2a6a", sash: "#ffd36b", aura: "#ff4d6d" }, eyes: "#ff2a4a" },
+    { name: "BRAKKA", hair: "mohawk", hp: 140, speed: 215, aggr: 0.6, scale: 1.18, pal: { skin: "#6a9a4a", hair: "#2a1a0a", gi: "#5a3a1a", gi2: "#2a2a2a", sash: "#e2493a", aura: "#ff9a2a" } },
+    { name: "NYX", hair: "spiky", hp: 120, speed: 290, aggr: 0.8, pal: { skin: "#e8d0c0", hair: "#1a1a2a", gi: "#14141e", gi2: "#2a1a3a", sash: "#b28dff", aura: "#b28dff" }, eyes: "#b28dff" },
+  ];
+  GAMES["aura-clash"] = {
     best: "high", unit: "points",
     run(ctx) {
-      const D = { x: 210, y: 210, vx: 0, vy: 0, hp: 100, heat: 100, over: false, flap: 0, inv: 0, flash: 0 };
-      const PAL = { body: "#8a1c2a", belly: "#e8b060", wing: "#a3262e", eye: "#ffd36b" };
-      const RIDER = { armor: "#c9cde4", trim: "#ffd36b", cape: "#1252ad", visor: "#5fe0ff", cloth: "#1b2a5a", blade: "#9be6ff", plume: "#ffffff" };
-      const WYV = { body: "#3e5a4a", belly: "#a8b890", wing: "#2f4a3e", eye: "#ff4d6d" };
-      const ELITE = { body: "#2a2a44", belly: "#7a7aa8", wing: "#3a2a6a", eye: "#b28dff" };
-      let foes = [], shots = [], towers = [], score = 0, kills = 0, spawnT = 1, towerT = 3, scroll = 0, mouth = { x: 0, y: 0 };
-      const stat = () => ctx.status(`❤ ${Math.max(0, Math.ceil(D.hp))} · ${score} points`);
-      let sky, clouds;
-      const hills = [0, 1, 2].map(k => Array.from({ length: 30 }, (_, i) => 30 + Math.abs(Math.sin(i * 0.9 + k * 3)) * (60 + k * 30) + Math.sin(i * 0.31 + k) * 20));
-      function hurt(d) {
-        if (D.inv > 0) return;
-        D.hp -= d; D.inv = 0.8; D.flash = 1; A.shake(10); A.hitstop(0.05); stat();
-        A.sparks(D.x, D.y, "#ff4d6d", 20, 300);
-        if (D.hp <= 0) A.end(score, `Your dragon was brought down after ${kills} kills.`);
+      const TOP = 70, FLOOR = 380;
+      const HERO = { name: "KAIRO", hair: "spiky", hp: 120, speed: 300, pal: { skin: "#f0c8a0", hair: "#e8ecff", gi: "#1f8f9a", gi2: "#0d3a42", sash: "#b8322a", aura: "#5fe0ff" } };
+      const mk = (d, x, face, ai, lvl = 0) => ({ ...d, hp: d.hp + lvl * 25, max: d.hp + lvl * 25, aggr: Math.min(1, (d.aggr || 0) + lvl * 0.12), x, y: 260, vx: 0, vy: 0, face, ai, ki: 40, cd: 0, combo: 0, comboT: 0, hurtT: 0, inv: 0, atk: null, beam: null, charging: false, ko: false, pose: "idle", rushT: 0, think: 0, intent: {} });
+      let me = mk(HERO, 220, 1, false), foe, round = 0, score = 0, shots = [], clash = null, state = "intro", stateT = 1.6, bannerTxt = "", mash = 0, rocks = [], bg;
+      const stat = () => ctx.status(`❤ ${Math.max(0, Math.ceil(me.hp))} · Round ${round} vs ${foe ? foe.name : "?"} · ${score} points`);
+      function next() { const d = FIGHTERS[round % FIGHTERS.length], lvl = Math.floor(round / FIGHTERS.length); round++; foe = mk(d, 600, -1, true, lvl); state = "intro"; stateT = 1.8; bannerTxt = `ROUND ${round}`; shots = []; clash = null; me.beam = null; stat(); }
+      next();
+      function hit(att, def, dmg, kb, kvy, stop) {
+        if (def.inv > 0 || def.ko) return false;
+        def.hp -= dmg; def.hurtT = kb > 400 ? 0.5 : 0.25; def.vx = att.face * kb; def.vy = kvy; def.beam = null; def.charging = false; def.atk = null;
+        att.ki = Math.min(100, att.ki + 3);
+        A.hitstop(stop); A.shake(kb > 400 ? 12 : 5);
+        const hx = def.x - att.face * 6, hy = def.y - 30;
+        A.sparks(hx, hy, "#ffffff", 8, 240, { g: 0 }); A.sparks(hx, hy, att.pal.aura, 14, 380, { g: 0, dir: att.face > 0 ? 0 : Math.PI, spread: 1 });
+        A.parts.push({ x: hx, y: hy, vx: 0, vy: 0, r: 26, color: "#ffffff", life: 0.12, max: 0.12, add: true, grow: 1.4 });
+        if (def.hp <= 0) ko(def);
+        stat(); return true;
       }
-      function spawn() {
-        const r = Math.random();
-        if (kills > 15 && r < 0.12) foes.push({ type: "elite", x: W + 120, y: rnd(90, 260), hp: 3.2, max: 3.2, r: 50, pts: 300, t: 0, fireT: 1.5, flap: 0 });
-        else if (r < 0.55) foes.push({ type: "wyvern", x: W + 80, y: rnd(60, 300), y0: 0, hp: 0.9, max: 0.9, r: 34, pts: 40, t: rnd(0, 5), fireT: rnd(1.5, 3), flap: rnd(0, TAU) });
-        else { const y0 = rnd(70, 260); for (let i = 0; i < 5; i++) foes.push({ type: "bat", x: W + 40 + i * 34, y: y0 + Math.sin(i) * 20, y0, hp: 0.25, max: 0.25, r: 16, pts: 10, t: i * 0.3, flap: rnd(0, TAU) }); }
+      function ko(f) {
+        f.ko = true; f.hp = 0; A.hitstop(0.35); A.shake(18);
+        A.sparks(f.x, f.y - 30, f.pal.aura, 60, 500, { g: 0, life: 0.9, rmax: 6 });
+        if (f === foe) { score += 1000 + Math.round(me.hp) * 5; state = "ko"; stateT = 2.4; bannerTxt = "K.O.!"; stat(); }
+        else { state = "lost"; stateT = 2; bannerTxt = "K.O."; }
       }
+      function fire(f, o) {
+        const hy = f.y - 30;
+        shots.push({ x: f.x + f.face * 34, y: hy, vx: f.face * 640, vy: clamp((o.y - f.y) * 1.2, -260, 260), r: 11, owner: f, col: f.pal.aura });
+      }
+      function act(f, o, it, dt) {
+        f.cd -= dt; f.inv -= dt; f.comboT -= dt; if (f.comboT <= 0) f.combo = 0;
+        if (f.ko) { f.vy += 600 * dt; f.y = Math.min(FLOOR + 10, f.y + f.vy * dt); f.x += f.vx * dt; f.vx *= 0.96; f.pose = "hurt"; return; }
+        f.ki = Math.min(100, f.ki + 3 * dt);
+        if (f.hurtT > 0) { f.hurtT -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.9; f.vy *= 0.9; f.pose = "hurt"; clampF(f); return; }
+        f.face = Math.sign(o.x - f.x) || f.face;
+        if (f.beam) {
+          const b = f.beam; b.t += dt; f.vx *= 0.8; f.vy *= 0.8;
+          if (b.phase === "charge") { f.pose = "beamc"; if (b.t >= 0.6) { b.phase = "fire"; b.t = 0; A.shake(8); } }
+          else { f.pose = "beam"; b.len = Math.min(W * 1.2, b.len + 1500 * dt); if (!clash && b.t > 1.3) f.beam = null; }
+          return;
+        }
+        f.charging = !!it.charge;
+        if (f.charging) { f.ki = Math.min(100, f.ki + 42 * dt); f.vx *= 0.85; f.vy *= 0.85; f.pose = "charge"; if (Math.random() < 0.4) rocks.push({ x: f.x + rnd(-80, 80), y: FLOOR + 10, vy: -rnd(80, 200), r: rnd(3, 8), life: 1.5 }); if (f === me) A.shake(2); return; }
+        if (f.atk) {
+          const a = f.atk; a.t += dt; f.pose = a.n === 3 ? "kick" : a.n === 2 ? "punch2" : "punch1";
+          if (!a.done && a.t > 0.07) {
+            a.done = true;
+            if (Math.abs(o.x - f.x) < 72 * (f.scale || 1) && Math.abs(o.y - f.y) < 55) hit(f, o, a.n === 3 ? 9 : 4, a.n === 3 ? 640 : 140, a.n === 3 ? -160 : 0, a.n === 3 ? 0.12 : 0.05);
+          }
+          if (a.t > (a.n === 3 ? 0.32 : 0.2)) f.atk = null;
+          f.vx *= 0.8; f.vy *= 0.8; clampF(f); f.x += f.vx * dt; f.y += f.vy * dt; return;
+        }
+        if (f.rushT > 0) { f.rushT -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.pose = "punch1"; if (Math.abs(o.x - f.x) < 70 && Math.abs(o.y - f.y) < 50) { f.rushT = 0; f.atk = { n: 1, t: 0.05 }; f.vx = 0; } clampF(f); return; }
+        f.vx += (it.mx || 0) * 1700 * dt; f.vy += (it.my || 0) * 1700 * dt;
+        f.vx *= 1 - Math.min(1, dt * 5); f.vy *= 1 - Math.min(1, dt * 5);
+        const sp = Math.hypot(f.vx, f.vy); if (sp > f.speed) { f.vx *= f.speed / sp; f.vy *= f.speed / sp; }
+        f.x += f.vx * dt; f.y += f.vy * dt; clampF(f);
+        f.pose = sp > 60 ? "move" : "idle";
+        const d = Math.hypot(o.x - f.x, o.y - f.y);
+        if (it.punch && f.cd <= 0) {
+          if (d > 120) { f.rushT = 0.22; const a = Math.atan2(o.y - f.y, o.x - f.x); f.vx = Math.cos(a) * 950; f.vy = Math.sin(a) * 950; f.cd = 0.35; A.sparks(f.x, f.y - 20, f.pal.aura, 6, 160, { g: 0, dir: Math.atan2(-f.vy, -f.vx), spread: 0.3 }); }
+          else { f.combo++; f.comboT = 0.7; const n = ((f.combo - 1) % 3) + 1; f.atk = { n, t: 0 }; f.cd = n === 3 ? 0.42 : 0.2; f.vx += f.face * 120; }
+        }
+        if (it.blast && f.cd <= 0 && f.ki >= 8) { f.ki -= 8; f.cd = 0.26; f.pose = "blast"; fire(f, o); }
+        if (it.beam && f.ki >= 50 && !f.beam) { f.ki -= 50; f.beam = { phase: "charge", t: 0, len: 0 }; }
+        if (it.vanish && f.ki >= 20 && f.cd <= 0) {
+          f.ki -= 20; f.cd = 0.35; f.inv = 0.35;
+          A.sparks(f.x, f.y - 20, f.pal.aura, 18, 200, { g: 0 });
+          f.x = clamp(o.x - o.face * 80, 40, W - 40); f.y = clamp(o.y + rnd(-20, 20), TOP, FLOOR); f.face = Math.sign(o.x - f.x) || 1;
+          A.sparks(f.x, f.y - 20, f.pal.aura, 18, 200, { g: 0 });
+        }
+      }
+      const clampF = f => { f.x = clamp(f.x, 40, W - 40); f.y = clamp(f.y, TOP + 50, FLOOR); };
+      function brain(f, o, dt) {
+        const it = {}, dx = o.x - f.x, dy = o.y - f.y, d = Math.hypot(dx, dy), ag = f.aggr;
+        f.think -= dt;
+        const danger = shots.some(s => s.owner === o && Math.sign(s.vx) === Math.sign(f.x - s.x) && Math.abs(s.y - (f.y - 30)) < 40 && Math.abs(s.x - f.x) < 220);
+        const beamIn = o.beam && o.beam.phase === "fire" && Math.abs((o.y - 30) - (f.y - 30)) < 50;
+        if (beamIn) { if (f.ki >= 50 && !f.beam && Math.random() < 0.6) it.beam = true; else if (f.ki >= 20) it.vanish = true; else it.my = f.y > 220 ? -1 : 1; return it; }
+        if (danger && Math.random() < ag * 2.5 * dt * 10 && f.ki >= 20) it.vanish = true;
+        if (f.ki < 25 && d > 260 && f.hp > 30) { it.charge = true; return it; }
+        if (f.ki >= 60 && Math.abs(dy) < 40 && d > 220 && Math.random() < 0.5 * ag * dt) it.beam = true;
+        if (d > 210) { it.mx = Math.sign(dx) * 0.7; it.my = clamp(dy / 80, -1, 1); if (Math.random() < 1.6 * ag * dt) it.blast = true; if (Math.random() < 0.6 * ag * dt) it.punch = true; }
+        else { it.mx = Math.abs(dx) > 55 ? Math.sign(dx) : 0; it.my = clamp(dy / 40, -1, 1); if (d < 80 && Math.random() < (2.2 + ag * 4) * dt) it.punch = true; }
+        return it;
+      }
+      function beamGeom(f) { const b = f.beam, x0 = f.x + f.face * 36, y = f.y - 30; return { x0, y, tip: x0 + f.face * b.len }; }
       const A = arcade(ctx, {
-        title: "Dragon Rider",
-        help: ["Fly your dragon with the arrow keys (or hold and drag).", "Hold Space (or the Fire button) to breathe fire. Don't overheat!", "Burn wyverns, bat swarms and ballista towers. Watch for armoured shadow drakes."],
-        buttons: [["left", "◀"], ["up", "▲"], ["down", "▼"], ["right", "▶"], ["action", "🔥 Fire"]],
+        title: "Aura Clash",
+        help: ["Fly with the arrows. Space: punch combo (rush in from far away). X: energy blast.", "Hold C to charge your power. Z: super beam (needs 50 power). Shift: vanish behind your rival.", "Beam meets beam? CLASH! Mash Space as fast as you can to win the struggle!"],
+        buttons: [["left", "◀"], ["up", "▲"], ["down", "▼"], ["right", "▶"], ["action", "Punch"], ["b1", "Blast"], ["b2", "Charge"], ["b3", "Beam"], ["b4", "Vanish"]],
         update(dt) {
           __t = A.t;
+          for (const r of rocks) { r.y += r.vy * dt; r.life -= dt; }
+          rocks = rocks.filter(r => r.life > 0);
+          if (state === "intro") { stateT -= dt; if (stateT <= 0) { state = "fight"; bannerTxt = "FIGHT!"; stateT = 0.9; } act(me, foe, {}, dt); act(foe, me, {}, dt); return; }
+          if (state === "ko" || state === "lost") {
+            stateT -= dt; act(me, foe, {}, dt); act(foe, me, {}, dt);
+            if (stateT <= 0) { if (state === "lost") return A.end(score, `You beat ${round - 1} ${round - 1 === 1 ? "rival" : "rivals"} before ${foe.name} took you down.`); me.hp = Math.min(me.max, me.hp + me.max * 0.5); me.ki = Math.max(me.ki, 40); next(); }
+            return;
+          }
+          stateT -= dt;
           const m = moveInput(A);
-          D.vx += m.x * 1300 * dt; D.vy += m.y * 1300 * dt;
-          if (A.ptr.down) { const dx = A.ptr.x - 60 - D.x, dy = A.ptr.y - D.y; D.vx += clamp(dx * 8, -1300, 1300) * dt; D.vy += clamp(dy * 8, -1300, 1300) * dt; }
-          D.vx *= 1 - Math.min(1, dt * 4); D.vy *= 1 - Math.min(1, dt * 4);
-          D.x = clamp(D.x + D.vx * dt, 120, W - 220); D.y = clamp(D.y + D.vy * dt, 60, 330);
-          D.flap += dt * (5 + Math.max(0, -D.vy) / 120); D.inv -= dt; D.flash = Math.max(0, D.flash - dt * 4);
-          scroll += 140 * dt;
-          const want = A.held.has("action") && !D.over;
-          D.breath = want && D.heat > 0;
-          if (D.breath) { D.heat -= 38 * dt; if (D.heat <= 0) { D.heat = 0; D.over = true; A.say("Overheated!", D.x, D.y - 60, "#ff8fa3"); } }
-          else { D.heat = Math.min(100, D.heat + 24 * dt); if (D.over && D.heat > 35) D.over = false; }
-          if (D.breath) {
-            for (let i = 0; i < 4; i++) { const a = rnd(-0.22, 0.22) + 0.1, v = rnd(380, 520); A.parts.push({ x: mouth.x, y: mouth.y, vx: Math.cos(a) * v + D.vx * 0.5, vy: Math.sin(a) * v + D.vy * 0.5, r: rnd(5, 9), color: pick(["#ffb43b", "#ff7a1a", "#ffd36b", "#ff4d2a"]), life: rnd(0.35, 0.55), max: 0.55, g: -60, add: true, grow: 2.4 }); }
-          }
-          const inCone = (x, y) => { const dx = x - mouth.x, dy = y - mouth.y, d = Math.hypot(dx, dy); return D.breath && dx > 0 && d < 270 && Math.abs(Math.atan2(dy, dx) - 0.1) < 0.36; };
-          spawnT -= dt;
-          if (spawnT <= 0) { spawn(); spawnT = Math.max(0.9, 2.2 - kills * 0.02); }
-          towerT -= dt;
-          if (towerT <= 0) { towers.push({ x: W + 60, hp: 1.4, max: 1.4, fireT: 1.2, r: 40 }); towerT = rnd(5, 8); }
-          for (const f of foes) {
-            f.t += dt; f.flap += dt * (f.type === "bat" ? 18 : 6);
-            if (f.type === "bat") { f.x -= 230 * dt; f.y = f.y0 + Math.sin(f.t * 4) * 30; }
-            else if (f.type === "wyvern") {
-              f.x -= 150 * dt; f.y += Math.sin(f.t * 2) * 60 * dt + clamp(D.y - f.y, -40, 40) * 0.6 * dt;
-              f.fireT -= dt; if (f.fireT <= 0 && f.x < W - 40) { f.fireT = rnd(2.2, 3.5); const a = Math.atan2(D.y - f.y, D.x - f.x); shots.push({ x: f.x - 50, y: f.y - 20, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, r: 9, kind: "fire" }); }
-            } else {
-              f.x += ((W - 160) - f.x) * Math.min(1, dt * 0.8); f.y += Math.sin(f.t * 1.2) * 70 * dt;
-              f.fireT -= dt; if (f.fireT <= 0) { f.fireT = 1.6; const a0 = Math.atan2(D.y - f.y, D.x - f.x); for (let i = -2; i <= 2; i++) shots.push({ x: f.x - 70, y: f.y - 30, vx: Math.cos(a0 + i * 0.18) * 250, vy: Math.sin(a0 + i * 0.18) * 250, r: 9, kind: "void" }); }
-            }
-            if (inCone(f.x, f.y)) { f.hp -= dt; f.burn = 0.15; if (Math.random() < 0.3) A.sparks(f.x, f.y, "#ffb43b", 2, 120); }
-            if (f.burn) f.burn -= dt;
-            if (f.hp <= 0 && !f.gone) {
-              f.gone = true; kills++; score += f.pts; stat(); A.say(`+${f.pts}`, f.x, f.y - 40, "#ffd36b", 18);
-              A.sparks(f.x, f.y, "#ff7a1a", f.type === "bat" ? 10 : 34, 320, { life: 0.8, rmax: 5 }); if (f.type !== "bat") A.shake(f.type === "elite" ? 14 : 6);
-            }
-            if (!f.gone && Math.hypot(f.x - D.x, f.y - D.y) < f.r + 34) { hurt(f.type === "bat" ? 8 : 16); if (f.type !== "elite") { f.gone = true; A.sparks(f.x, f.y, "#fff", 10, 200); } }
-            if (f.x < -150) f.gone = true;
-          }
-          foes = foes.filter(f => !f.gone);
-          for (const t of towers) {
-            t.x -= 140 * dt; t.fireT -= dt;
-            const ty = 330;
-            if (t.fireT <= 0 && t.x < W - 30 && t.x > D.x + 60) { t.fireT = 2; const a = Math.atan2(D.y - ty, D.x - t.x); shots.push({ x: t.x, y: ty, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380, r: 5, kind: "bolt", a }); }
-            if (inCone(t.x, ty + 10) || inCone(t.x, ty - 20)) { t.hp -= dt; t.burn = 0.15; }
-            if (t.burn) t.burn -= dt;
-            if (t.hp <= 0 && !t.gone) { t.gone = true; kills++; score += 120; stat(); A.say("+120", t.x, ty - 60, "#ffd36b"); A.sparks(t.x, ty, "#ff7a1a", 40, 360, { life: 1, rmax: 6 }); A.shake(8); }
-            if (t.x < -60) t.gone = true;
-          }
-          towers = towers.filter(t => !t.gone);
+          const it = { mx: m.x, my: m.y, punch: A.hit.has("action"), blast: A.hit.has("b1"), charge: A.held.has("b2"), beam: A.hit.has("b3"), vanish: A.hit.has("b4") };
+          if (A.ptr.down) { const dx = A.ptr.x - me.x, dy = A.ptr.y - (me.y - 20), d = Math.hypot(dx, dy); if (d > 20) { it.mx = dx / d; it.my = dy / d; } }
+          if (A.ptr.tap) it.punch = true;
+          if (clash) { it.punch = false; it.beam = false; if (A.hit.has("action") || A.hit.has("b3") || A.ptr.tap) mash += 1; }
+          act(me, foe, it, dt);
+          act(foe, me, clash ? {} : brain(foe, me, dt), dt);
+          // shots
           for (const s of shots) {
             s.x += s.vx * dt; s.y += s.vy * dt;
-            if (Math.hypot(s.x - D.x, s.y - D.y) < s.r + 30) { s.gone = true; hurt(s.kind === "bolt" ? 12 : 10); }
-            if (inCone(s.x, s.y) && s.kind !== "void") { s.gone = true; A.sparks(s.x, s.y, "#ffd36b", 6, 150); }
+            const tgt = s.owner === me ? foe : me;
+            if (!s.gone && Math.hypot(s.x - tgt.x, s.y - (tgt.y - 30)) < 34 * (tgt.scale || 1)) { s.gone = true; hit(s.owner, tgt, 6, 220, 0, 0.04); A.sparks(s.x, s.y, s.col, 16, 260, { g: 0 }); }
+            for (const o of shots) if (o !== s && !o.gone && !s.gone && o.owner !== s.owner && Math.hypot(o.x - s.x, o.y - s.y) < 22) { o.gone = s.gone = true; A.sparks(s.x, s.y, "#fff", 14, 240, { g: 0 }); }
           }
           shots = shots.filter(s => !s.gone && s.x > -30 && s.x < W + 30 && s.y > -30 && s.y < H + 30);
+          // beams
+          const mb = me.beam && me.beam.phase === "fire", fb = foe.beam && foe.beam.phase === "fire";
+          if (mb && fb && !clash && me.face !== foe.face && Math.abs(beamGeom(me).y - beamGeom(foe).y) < 46) {
+            const a = beamGeom(me), b = beamGeom(foe);
+            if ((a.tip - b.tip) * me.face >= 0) { clash = { cp: (a.x0 + b.x0) / 2, t: 0 }; mash = 0; A.shake(14); A.hitstop(0.12); A.say("CLASH!", W / 2, 120, "#ffd36b", 40); }
+          }
+          if (clash) {
+            if (!me.beam || !foe.beam) clash = null;
+            else {
+              clash.t += dt;
+              const mine = mash * 1.0, theirs = (2.5 + foe.aggr * 4) * dt * (0.7 + Math.random() * 0.6);
+              clash.cp += (mine - theirs) * me.face * 55; mash = 0;
+              const a = beamGeom(me), b = beamGeom(foe);
+              me.beam.len = Math.abs(clash.cp - a.x0); foe.beam.len = Math.abs(clash.cp - b.x0);
+              if (Math.random() < 0.5) A.sparks(clash.cp, a.y, pick([me.pal.aura, foe.pal.aura, "#ffffff"]), 4, 380, { g: 0, life: 0.4 });
+              A.shake(4);
+              const meLost = Math.abs(clash.cp - a.x0) < 24, foeLost = Math.abs(clash.cp - b.x0) < 24;
+              if (meLost || foeLost || clash.t > 6) {
+                const loser = clash.t > 6 ? (Math.abs(clash.cp - a.x0) < Math.abs(clash.cp - b.x0) ? me : foe) : meLost ? me : foe, winner = loser === me ? foe : me;
+                A.sparks(loser.x, loser.y - 30, "#ffffff", 50, 520, { g: 0, life: 0.8, rmax: 7 });
+                me.beam = null; foe.beam = null; clash = null;
+                loser.inv = 0; hit(winner, loser, 32, 700, -200, 0.25);
+              }
+            }
+          } else {
+            for (const [f, o] of [[me, foe], [foe, me]]) {
+              if (!f.beam || f.beam.phase !== "fire") continue;
+              const b = beamGeom(f), lo = Math.min(b.x0, b.tip), hi = Math.max(b.x0, b.tip);
+              if (o.x > lo && o.x < hi && Math.abs((o.y - 30) - b.y) < 38 && o.inv <= 0 && !o.ko) {
+                o.hp -= 42 * dt; o.hurtT = 0.12; o.vx = f.face * 260; o.beam = null; o.charging = false; A.shake(6);
+                if (Math.random() < 0.5) A.sparks(o.x, o.y - 30, f.pal.aura, 4, 300, { g: 0 });
+                if (o.hp <= 0) ko(o);
+                stat();
+              }
+            }
+          }
+          if (Math.random() < 0.04) stat();
         },
         draw(g) {
           __t = A.t;
-          if (!sky) {
-            sky = layer(A.dpr, W, H, x => {
-              const sk = x.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, "#1a2a5a"); sk.addColorStop(0.45, "#c25a6a"); sk.addColorStop(0.7, "#ffb070"); sk.addColorStop(1, "#ffd9a0");
-              x.fillStyle = sk; x.fillRect(0, 0, W, H);
-              const sn = x.createRadialGradient(620, 300, 10, 620, 300, 300); sn.addColorStop(0, "rgba(255,240,200,1)"); sn.addColorStop(0.12, "rgba(255,210,150,.8)"); sn.addColorStop(1, "rgba(255,150,100,0)");
-              x.fillStyle = sn; x.fillRect(0, 0, W, H);
-            });
-            clouds = layer(A.dpr, W * 2, 200, x => {
-              for (let i = 0; i < 26; i++) {
-                const cx = (i * 97) % (W * 2), cy = 60 + (i * 53) % 110, r = 30 + (i * 17) % 40;
-                const cg = x.createRadialGradient(cx, cy, 0, cx, cy, r); cg.addColorStop(0, "rgba(255,230,220,.55)"); cg.addColorStop(1, "rgba(255,200,200,0)");
-                x.fillStyle = cg; x.fillRect(cx - r, cy - r, r * 2, r * 2);
-              }
-            });
-          }
-          g.drawImage(sky, 0, 0, W, H);
-          g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.12;
-          for (let i = 0; i < 6; i++) { const a = -2.4 + i * 0.22 + Math.sin(A.t * 0.2 + i) * 0.03; g.fillStyle = "#ffe0b0"; g.beginPath(); g.moveTo(620, 300); g.lineTo(620 + Math.cos(a) * 900, 300 + Math.sin(a) * 900); g.lineTo(620 + Math.cos(a + 0.07) * 900, 300 + Math.sin(a + 0.07) * 900); g.fill(); }
-          g.restore();
-          const cx = -(scroll * 0.3) % (W * 2);
-          g.drawImage(clouds, cx, 20, W * 2, 200); g.drawImage(clouds, cx + W * 2, 20, W * 2, 200);
-          const cols = ["#7a4a6a", "#4a2a4a", "#2a1630"], speeds = [0.15, 0.35, 0.7];
-          hills.forEach((hs, k) => {
-            const step = 60, ofs = (scroll * speeds[k]) % step, base = Math.floor(scroll * speeds[k] / step);
-            g.fillStyle = cols[k]; g.beginPath(); g.moveTo(0, H);
-            for (let i = 0; i <= W / step + 2; i++) g.lineTo(i * step - ofs, 320 + k * 40 - hs[(i + base) % hs.length] * (1 - k * 0.25));
-            g.lineTo(W, H); g.fill();
-            if (k === 1) { g.fillStyle = cols[k]; const cxp = ((-scroll * speeds[k] * 1) % 1400) + 1400; g.fillRect(cxp - 700 + 40, 220, 14, 80); g.fillRect(cxp - 700 + 70, 200, 18, 100); g.fillRect(cxp - 700 + 100, 230, 14, 70); g.beginPath(); g.moveTo(cxp - 700 + 66, 200); g.lineTo(cxp - 700 + 79, 176); g.lineTo(cxp - 700 + 92, 200); g.fill(); }
+          if (!bg) bg = layer(A.dpr, W, H, x => {
+            const sk = x.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, "#1a4a8a"); sk.addColorStop(0.5, "#6ab0d8"); sk.addColorStop(0.8, "#f2d0a0"); sk.addColorStop(1, "#d9a066");
+            x.fillStyle = sk; x.fillRect(0, 0, W, H);
+            for (let i = 0; i < 18; i++) { const cx = (i * 131) % W, cy = 40 + (i * 37) % 140, r = 30 + (i * 23) % 50; const cg = x.createRadialGradient(cx, cy, 0, cx, cy, r); cg.addColorStop(0, "rgba(255,255,255,.7)"); cg.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = cg; x.fillRect(cx - r, cy - r, r * 2, r * 2); }
+            const mesa = (mx, w, h, col, colL) => {
+              x.fillStyle = col; x.beginPath(); x.moveTo(mx - w / 2 - 20, FLOOR + 40); x.lineTo(mx - w / 2, FLOOR + 40 - h); x.lineTo(mx + w / 2, FLOOR + 40 - h); x.lineTo(mx + w / 2 + 24, FLOOR + 40); x.fill();
+              x.fillStyle = colL; x.beginPath(); x.moveTo(mx - w / 2, FLOOR + 40 - h); x.lineTo(mx + w / 2, FLOOR + 40 - h); x.lineTo(mx + w / 2 - 6, FLOOR + 52 - h); x.lineTo(mx - w / 2 + 4, FLOOR + 50 - h); x.fill();
+            };
+            mesa(120, 120, 190, "#b97a4a", "#e0a86a"); mesa(700, 150, 240, "#a8693e", "#d9975a"); mesa(420, 80, 120, "#c98a56", "#ecb878");
+            const gd = x.createLinearGradient(0, FLOOR + 20, 0, H); gd.addColorStop(0, "#c9905a"); gd.addColorStop(1, "#7a4a2a");
+            x.fillStyle = gd; x.fillRect(0, FLOOR + 30, W, H - FLOOR - 30);
+            x.strokeStyle = "rgba(60,30,10,.35)"; x.lineWidth = 2;
+            for (let i = 0; i < 14; i++) { let cx = (i * 97) % W, cy = FLOOR + 40 + (i * 13) % 30; x.beginPath(); x.moveTo(cx, cy); for (let k = 0; k < 4; k++) { cx += rnd(10, 30); cy += rnd(-6, 6); x.lineTo(cx, cy); } x.stroke(); }
           });
-          for (const t of towers) {
-            const ty = 330;
-            const tg = g.createLinearGradient(t.x - 20, 0, t.x + 20, 0); tg.addColorStop(0, "#4a3a4a"); tg.addColorStop(1, "#1e141e");
-            g.fillStyle = tg; g.fillRect(t.x - 18, ty, 36, H - ty);
-            g.fillStyle = "#2a1e2a"; for (let i = -2; i <= 1; i++) g.fillRect(t.x + i * 10 - 2, ty - 10, 7, 10);
-            g.strokeStyle = "#8a5526"; g.lineWidth = 4; const a = Math.atan2(D.y - ty, D.x - t.x);
-            g.beginPath(); g.moveTo(t.x, ty - 6); g.lineTo(t.x + Math.cos(a) * 30, ty - 6 + Math.sin(a) * 30); g.stroke();
-            g.fillStyle = "#e2493a"; g.beginPath(); g.moveTo(t.x + 6, ty - 40); g.lineTo(t.x + 26, ty - 34); g.lineTo(t.x + 6, ty - 28); g.fill(); seg(g, t.x + 6, ty - 40, t.x + 6, ty - 8, 2, "#2a1e2a");
-            if (t.burn > 0) glow(g, t.x, ty, 50, "rgba(255,120,40,.7)");
+          g.drawImage(bg, 0, 0, W, H);
+          g.fillStyle = "#8a5a3a"; for (const r of rocks) { g.globalAlpha = clamp(r.life, 0, 1); g.beginPath(); g.arc(r.x, r.y, r.r, 0, TAU); g.fill(); } g.globalAlpha = 1;
+          for (const f of [me, foe]) {
+            const power = f.charging ? 1 : f.beam ? 0.85 : f.rushT > 0 ? 0.7 : f.ki >= 90 ? 0.45 : 0.15;
+            aura(g, f.x, f.y - 20, f.scale || 1, f.pal.aura, f.ko ? 0 : power, A.t + (f === me ? 0 : 2));
           }
-          for (const f of foes) {
-            if (f.type === "bat") {
-              g.save(); g.translate(f.x, f.y); const w = Math.sin(f.flap) * 12;
-              g.fillStyle = "#1b1030"; g.beginPath(); g.moveTo(0, 0); g.lineTo(-22, -6 - w); g.lineTo(-14, 2); g.lineTo(-6, 4); g.moveTo(0, 0); g.lineTo(22, -6 - w); g.lineTo(14, 2); g.lineTo(6, 4); g.fill();
-              g.beginPath(); g.ellipse(0, 2, 7, 8, 0, 0, TAU); g.fill(); g.restore();
-              glow(g, f.x - 2, f.y, 6, "rgba(255,60,60,.9)");
-            } else {
-              dragon(g, f.x, f.y, { face: -1, scale: f.type === "elite" ? 0.85 : 0.55, flap: f.flap, pal: f.type === "elite" ? ELITE : WYV, t: f.t, flash: f.burn > 0 ? 0.35 : 0 });
-              if (f.type === "elite") glow(g, f.x, f.y, 90, "rgba(150,100,255,.25)");
-              if (f.hp < f.max) { rr(g, f.x - 30, f.y - 60, 60, 5, 2); g.fillStyle = "rgba(0,0,0,.5)"; g.fill(); rr(g, f.x - 30, f.y - 60, 60 * f.hp / f.max, 5, 2); g.fillStyle = "#ff4d6d"; g.fill(); }
-            }
-          }
-          for (const s of shots) {
-            if (s.kind === "bolt") { g.save(); g.translate(s.x, s.y); g.rotate(s.a); seg(g, -22, 0, 6, 0, 3, "#5a3d22"); g.fillStyle = "#cfd3e6"; g.beginPath(); g.moveTo(6, -4); g.lineTo(14, 0); g.lineTo(6, 4); g.fill(); g.restore(); }
-            else { glow(g, s.x, s.y, 22, s.kind === "void" ? "rgba(160,110,255,.9)" : "rgba(120,255,140,.9)"); g.fillStyle = "#fff"; g.beginPath(); g.arc(s.x, s.y, 4, 0, TAU); g.fill(); }
-          }
-          const blink = D.inv > 0 && Math.floor(D.inv * 14) % 2;
-          const mo = dragon(g, D.x, D.y, { face: 1, flap: D.flap, pal: PAL, rider: RIDER, t: A.t, breath: D.breath, flash: D.flash * 0.6, alpha: blink ? 0.55 : 1 });
-          mouth = mo;
-          if (D.breath) glow(g, mo.x + 30, mo.y, 80, "rgba(255,140,40,.6)");
-        },
-        post(g) {
-          const grade = g.createLinearGradient(0, 0, 0, H); grade.addColorStop(0, "rgba(40,20,80,.15)"); grade.addColorStop(1, "rgba(255,120,40,.12)");
-          g.fillStyle = grade; g.fillRect(0, 0, W, H);
-          vignette(g, 0.5);
-          rr(g, 18, 16, 200, 12, 6); g.fillStyle = "rgba(0,0,0,.5)"; g.fill();
-          rr(g, 18, 16, 200 * Math.max(0, D.hp) / 100, 12, 6); g.fillStyle = "#ff4d6d"; g.fill();
-          rr(g, 18, 34, 200, 8, 4); g.fillStyle = "rgba(0,0,0,.5)"; g.fill();
-          rr(g, 18, 34, 200 * D.heat / 100, 8, 4); g.fillStyle = D.over ? "#8a8fa3" : "#ffb43b"; g.fill();
-          txt(g, D.over ? "COOLING DOWN" : "🔥 FIRE", 226, 38, 12, D.over ? "#cfd3e6" : "#ffd36b", { align: "left", font: BODY });
-          txt(g, `${score}`, W - 18, 26, 26, "#fff", { align: "right", stroke: "#2a1630", lw: 5 });
-        },
-      });
-      stat();
-    },
-  };
-
-  // ---------- F3. Night Drive: a 3D-style road racer ----------
-  GAMES["night-drive"] = {
-    best: "high", unit: "m",
-    run(ctx) {
-      const SEG = 200, RUMBLE = 3, ROAD_W = 2000, CAM_H = 1000, DRAW = 160, depth = 1 / Math.tan(50 * Math.PI / 180);
-      const playerZ = CAM_H * depth, MAX = SEG * 60, ACCEL = MAX / 4, BRAKE = -MAX, DECEL = -MAX / 6, OFF_DECEL = -MAX / 1.6, OFF_LIMIT = MAX / 4, CENTRI = 0.3;
-      const segs = [];
-      const lastY = () => segs.length ? segs[segs.length - 1].p2.world.y : 0;
-      function addSeg(curve, y) {
-        const n = segs.length;
-        segs.push({ i: n, p1: { world: { y: lastY(), z: n * SEG }, camera: {}, screen: {} }, p2: { world: { y, z: (n + 1) * SEG }, camera: {}, screen: {} }, curve, sprites: [], cars: [], dark: Math.floor(n / RUMBLE) % 2 });
-      }
-      function addRoad(enter, hold, leave, curve, hill) {
-        const y0 = lastY(), y1 = y0 + hill * SEG, total = enter + hold + leave;
-        const eIn = (a, b, p) => a + (b - a) * Math.pow(p, 2), eInOut = (a, b, p) => a + (b - a) * (-Math.cos(p * Math.PI) / 2 + 0.5);
-        for (let n = 0; n < enter; n++) addSeg(eIn(0, curve, n / enter), eInOut(y0, y1, n / total));
-        for (let n = 0; n < hold; n++) addSeg(curve, eInOut(y0, y1, (enter + n) / total));
-        for (let n = 0; n < leave; n++) addSeg(eInOut(curve, 0, n / leave), eInOut(y0, y1, (enter + hold + n) / total));
-      }
-      addRoad(25, 25, 25, 0, 0);
-      for (let k = 0; k < 3; k++) {
-        addRoad(40, 60, 40, 4, 20); addRoad(30, 30, 30, 0, -10); addRoad(40, 40, 40, -5, 0);
-        addRoad(25, 25, 25, 2, 30); addRoad(25, 25, 25, -2, -30); addRoad(50, 50, 50, 0, 0);
-        addRoad(30, 70, 30, -4, 10); addRoad(30, 40, 30, 6, -20); addRoad(40, 40, 40, 0, 0);
-      }
-      addRoad(50, 50, 50, 0, -lastY() / SEG);
-      const N = segs.length, TRACK = N * SEG;
-      const NEON = ["#ff2fb3", "#19b3e0", "#ffd36b", "#7dffb0", "#b28dff"];
-      for (let n = 10; n < N; n += 6) { segs[n].sprites.push({ kind: "lamp", off: -1.25 }); segs[n].sprites.push({ kind: "lamp", off: 1.25 }); }
-      for (let n = 20; n < N; n += rand(14, 26)) segs[n].sprites.push({ kind: "sign", off: pick([-1.9, 1.9]), color: pick(NEON), w: rnd(1.4, 2.2) });
-      for (let n = 5; n < N; n += 3) { const side = n % 2 ? -1 : 1; segs[n].sprites.push({ kind: "tower", off: side * rnd(2.6, 4.5), h: rnd(2.5, 7), color: pick(["#1b1440", "#241a52", "#16123a"]), lit: pick(NEON) }); }
-      const CAR_COLORS = ["#e2493a", "#1252ad", "#ffd36b", "#7a7f9a", "#2f7a4a", "#ff9f43", "#f1ecff"];
-      const cars = Array.from({ length: 40 }, () => ({ off: rnd(-0.75, 0.75), z: rnd(SEG * 30, TRACK), speed: rnd(MAX * 0.25, MAX * 0.55), color: pick(CAR_COLORS) }));
-      let pos = 0, px = 0, speed = 0, steer = 0, nitro = 100, timeLeft = 45, dist = 0, sky = 0, crashT = 0, lap = 0, shownSec = -1;
-      const findSeg = z => segs[Math.floor(z / SEG) % N];
-      const place = () => { for (const s of segs) s.cars = []; for (const c of cars) findSeg(c.z).cars.push(c); };
-      const stat = () => ctx.status(`⏱ ${Math.ceil(timeLeft)}s · ${Math.floor(dist / 100)} m`);
-      function project(p, cx, cy, cz) {
-        p.camera.x = (p.world.x || 0) - cx; p.camera.y = p.world.y - cy; p.camera.z = p.world.z - cz;
-        p.screen.scale = depth / p.camera.z;
-        p.screen.x = W / 2 + p.screen.scale * p.camera.x * W / 2;
-        p.screen.y = H / 2 - p.screen.scale * p.camera.y * H / 2;
-        p.screen.w = p.screen.scale * ROAD_W * W / 2;
-      }
-      const poly = (g, x1, y1, x2, y2, x3, y3, x4, y4, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.closePath(); g.fill(); };
-      function carSprite(g, x, y, w, color, glowLights, tilt = 0) {
-        const h = w * 0.5;
-        g.save(); g.translate(x, y); g.rotate(tilt);
-        g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.ellipse(0, 0, w * 0.55, h * 0.12, 0, 0, TAU); g.fill();
-        g.fillStyle = "#0a0a12"; rr(g, -w * 0.46, -h * 0.28, w * 0.18, h * 0.3, w * 0.03); g.fill(); rr(g, w * 0.28, -h * 0.28, w * 0.18, h * 0.3, w * 0.03); g.fill();
-        const bg = g.createLinearGradient(0, -h, 0, 0); bg.addColorStop(0, light(color, 0.25)); bg.addColorStop(0.5, color); bg.addColorStop(1, dark(color, 0.5));
-        g.fillStyle = bg; g.beginPath(); g.moveTo(-w * 0.5, -h * 0.12); g.lineTo(-w * 0.48, -h * 0.55); g.quadraticCurveTo(-w * 0.36, -h * 0.98, -w * 0.18, -h); g.lineTo(w * 0.18, -h); g.quadraticCurveTo(w * 0.36, -h * 0.98, w * 0.48, -h * 0.55); g.lineTo(w * 0.5, -h * 0.12); g.closePath(); g.fill();
-        const wg = g.createLinearGradient(0, -h * 0.95, 0, -h * 0.6); wg.addColorStop(0, "#3a4a7a"); wg.addColorStop(1, "#0a0a1a");
-        g.fillStyle = wg; g.beginPath(); g.moveTo(-w * 0.34, -h * 0.62); g.lineTo(-w * 0.22, -h * 0.92); g.lineTo(w * 0.22, -h * 0.92); g.lineTo(w * 0.34, -h * 0.62); g.closePath(); g.fill();
-        g.fillStyle = "rgba(255,255,255,.18)"; g.beginPath(); g.moveTo(-w * 0.18, -h * 0.9); g.lineTo(-w * 0.05, -h * 0.9); g.lineTo(-w * 0.16, -h * 0.64); g.lineTo(-w * 0.28, -h * 0.64); g.fill();
-        g.fillStyle = "#2a0a10"; g.fillRect(-w * 0.44, -h * 0.5, w * 0.88, h * 0.16);
-        g.fillStyle = "#ff3048"; g.fillRect(-w * 0.43, -h * 0.47, w * 0.24, h * 0.1); g.fillRect(w * 0.19, -h * 0.47, w * 0.24, h * 0.1);
-        g.fillStyle = "#e8e8f0"; g.fillRect(-w * 0.08, -h * 0.3, w * 0.16, h * 0.1);
-        if (glowLights) { glow(g, -w * 0.31, -h * 0.42, w * 0.35, "rgba(255,40,70,.8)", glowLights); glow(g, w * 0.31, -h * 0.42, w * 0.35, "rgba(255,40,70,.8)", glowLights); }
-        g.restore();
-      }
-      let skyLayer, city;
-      place();
-      const A = arcade(ctx, {
-        title: "Night Drive",
-        help: ["Your car speeds up by itself. Steer with ◀ ▶ (or hold either side of the screen). Brake with ▼.", "Hold Space for NITRO. Dodge the traffic and stay on the road!", "Each lap adds 30 seconds. How far can you go?"],
-        buttons: [["left", "◀"], ["down", "Brake"], ["action", "NITRO"], ["right", "▶"]],
-        update(dt) {
-          __t = A.t;
-          const pseg = findSeg(pos + playerZ), pct = speed / MAX, dx = dt * 2.2 * pct;
-          let dir = (A.held.has("right") ? 1 : 0) - (A.held.has("left") ? 1 : 0);
-          if (A.ptr.down) dir = A.ptr.x < W / 2 ? -1 : 1;
-          steer += (dir - steer) * Math.min(1, dt * 8);
-          px += dir * dx - dx * pct * pseg.curve * CENTRI;
-          const boost = A.held.has("action") && nitro > 0 && crashT <= 0;
-          const top = boost ? MAX * 1.4 : MAX;
-          if (boost) { nitro = Math.max(0, nitro - 30 * dt); A.shake(1.5); } else nitro = Math.min(100, nitro + 6 * dt);
-          crashT -= dt;
-          if (A.held.has("down")) speed += BRAKE * dt;
-          else if (crashT <= 0) speed += (boost ? ACCEL * 2 : ACCEL) * dt;
-          else speed += DECEL * dt;
-          if (Math.abs(px) > 1 && speed > OFF_LIMIT) { speed += OFF_DECEL * dt; A.shake(2); if (Math.random() < 0.4) A.sparks(W / 2 + rnd(-60, 60), H - 20, "#8a6a4a", 2, 120, { dir: -Math.PI / 2, add: false }); }
-          if (Math.abs(px) > 1.15) for (const sp of pseg.sprites) if (sp.kind === "lamp" && Math.sign(sp.off) === Math.sign(px) && Math.abs(px - sp.off) < 0.25) { speed = MAX / 6; px *= 0.85; crashT = 0.6; A.shake(14); A.hitstop(0.08); A.sparks(W / 2, H - 70, "#ffd36b", 30, 380); }
-          speed = clamp(speed, 0, top); if (speed > top) speed = top;
-          px = clamp(px, -2.4, 2.4);
-          const old = pos;
-          pos = (pos + speed * dt) % TRACK; dist += speed * dt;
-          if (pos < old) { lap++; timeLeft += 30; A.say("LAP! +30s", W / 2, 140, "#7dffb0", 34); }
-          sky += pseg.curve * pct * dt * 40;
-          for (const c of cars) {
-            c.z = (c.z + c.speed * dt) % TRACK;
-            const rel = (c.z - (pos + playerZ) + TRACK) % TRACK;
-            if (rel < SEG * 0.9 && speed > c.speed && Math.abs(c.off - px) < 0.42) {
-              speed = c.speed * 0.5; crashT = 0.5; pos = (c.z - playerZ - SEG + TRACK) % TRACK;
-              A.shake(16); A.hitstop(0.1); A.sparks(W / 2, H - 80, "#ffd36b", 36, 420); A.sparks(W / 2, H - 80, "#ffffff", 12, 300);
-              A.say("CRASH!", W / 2, H / 2 - 40, "#ff4d6d", 34);
-            }
-          }
-          place();
-          timeLeft -= dt;
-          if (Math.ceil(timeLeft) !== shownSec) { shownSec = Math.ceil(timeLeft); stat(); }
-          if (timeLeft <= 0) { timeLeft = 0; A.end(Math.floor(dist / 100), `Out of time! You drove ${Math.floor(dist / 100)} m and finished ${lap} ${lap === 1 ? "lap" : "laps"}.`); }
-        },
-        draw(g) {
-          __t = A.t;
-          if (!skyLayer) {
-            skyLayer = layer(A.dpr, W, H, x => {
-              const sk = x.createLinearGradient(0, 0, 0, H / 2 + 40); sk.addColorStop(0, "#05031a"); sk.addColorStop(0.6, "#2a0f4a"); sk.addColorStop(1, "#c2266b");
-              x.fillStyle = sk; x.fillRect(0, 0, W, H);
-              x.fillStyle = "#fff"; for (let i = 0; i < 90; i++) { x.globalAlpha = 0.2 + (i % 5) * 0.12; x.fillRect((i * 151) % W, (i * 67) % 180, 1.5, 1.5); }
-              x.globalAlpha = 1;
-              const mn = x.createRadialGradient(560, 70, 0, 560, 70, 90); mn.addColorStop(0, "rgba(255,240,255,1)"); mn.addColorStop(0.25, "rgba(255,200,240,.9)"); mn.addColorStop(0.3, "rgba(255,120,200,.25)"); mn.addColorStop(1, "rgba(0,0,0,0)");
-              x.fillStyle = mn; x.fillRect(460, -30, 200, 200);
-            });
-            city = layer(A.dpr, W * 2, 140, x => {
-              for (let i = 0; i < 70; i++) {
-                const bx = i * 23 + (i % 3) * 5, bh = 30 + ((i * 37) % 90), bw = 18 + (i % 4) * 6;
-                x.fillStyle = i % 2 ? "#120a2e" : "#1a1040"; x.fillRect(bx, 140 - bh, bw, bh);
-                for (let wy = 140 - bh + 6; wy < 136; wy += 8) for (let wx = bx + 3; wx < bx + bw - 3; wx += 6) if ((wx * 3 + wy * 7 + i) % 5 === 0) { x.fillStyle = pick(["#ffd36b", "#ff7ad6", "#5fe0ff"]); x.globalAlpha = 0.8; x.fillRect(wx, wy, 2.5, 3); x.globalAlpha = 1; }
-              }
-            });
-          }
-          g.drawImage(skyLayer, 0, 0, W, H);
-          const cx = -((sky % (W * 2)) + W * 2) % (W * 2);
-          g.drawImage(city, cx, H / 2 - 120, W * 2, 140); g.drawImage(city, cx + W * 2, H / 2 - 120, W * 2, 140);
-          glow(g, W / 2, H / 2 + 10, 420, "rgba(255,40,160,.25)");
-          const base = findSeg(pos), bp = (pos % SEG) / SEG, pseg = findSeg(pos + playerZ), pp = ((pos + playerZ) % SEG) / SEG;
-          const py = pseg.p1.world.y + (pseg.p2.world.y - pseg.p1.world.y) * pp;
-          let maxy = H, x = 0, dx = -(base.curve * bp);
-          for (let n = 0; n < DRAW; n++) {
-            const s = segs[(base.i + n) % N], looped = s.i < base.i;
-            const fog = 1 / Math.pow(Math.E, Math.pow(n / DRAW, 2) * 4);
-            s.clip = maxy; s.fog = fog;
-            project(s.p1, px * ROAD_W - x, py + CAM_H, pos - (looped ? TRACK : 0));
-            project(s.p2, px * ROAD_W - x - dx, py + CAM_H, pos - (looped ? TRACK : 0));
-            x += dx; dx += s.curve;
-            if (s.p1.camera.z <= depth || s.p2.screen.y >= s.p1.screen.y || s.p2.screen.y >= maxy) continue;
-            const a = s.p1.screen, b = s.p2.screen;
-            poly(g, 0, b.y, W, b.y, W, a.y, 0, a.y, s.dark ? "#0b0820" : "#0f0b2a");
-            const r1 = a.w / 6, r2 = b.w / 6;
-            poly(g, a.x - a.w - r1, a.y, a.x - a.w, a.y, b.x - b.w, b.y, b.x - b.w - r2, b.y, s.dark ? "#ff2fb3" : "#f1ecff");
-            poly(g, a.x + a.w + r1, a.y, a.x + a.w, a.y, b.x + b.w, b.y, b.x + b.w + r2, b.y, s.dark ? "#ff2fb3" : "#f1ecff");
-            poly(g, a.x - a.w, a.y, a.x + a.w, a.y, b.x + b.w, b.y, b.x - b.w, b.y, s.dark ? "#1a1830" : "#1e1c38");
-            if (!s.dark) { const l1 = a.w / 40, l2 = b.w / 40; for (const k of [-1 / 3, 1 / 3]) poly(g, a.x + a.w * 2 * k - l1, a.y, a.x + a.w * 2 * k + l1, a.y, b.x + b.w * 2 * k + l2, b.y, b.x + b.w * 2 * k - l2, b.y, "#5fe0ff"); }
-            if (fog < 1) { g.globalAlpha = 1 - fog; poly(g, 0, b.y, W, b.y, W, a.y, 0, a.y, "#2a0f4a"); g.globalAlpha = 1; }
-            maxy = b.y;
-          }
-          for (let n = DRAW - 1; n > 0; n--) {
-            const s = segs[(base.i + n) % N], sc = s.p1.screen;
-            if (!sc.scale || s.p1.camera.z <= depth) continue;
-            g.save(); g.beginPath(); g.rect(0, 0, W, s.clip); g.clip();
-            g.globalAlpha = clamp(s.fog * 1.3, 0, 1);
-            for (const sp of s.sprites) {
-              const sx = sc.x + sc.scale * sp.off * ROAD_W * W / 2, k = sc.scale * W / 2;
-              if (sp.kind === "lamp") {
-                const ph = 900 * k, side = -Math.sign(sp.off);
-                seg(g, sx, sc.y, sx, sc.y - ph, Math.max(1, 20 * k), "#2a2a44");
-                seg(g, sx, sc.y - ph, sx + side * 200 * k, sc.y - ph, Math.max(1, 14 * k), "#2a2a44");
-                glow(g, sx + side * 200 * k, sc.y - ph + 10 * k, 380 * k, "rgba(255,200,120,.55)");
-                g.fillStyle = "rgba(255,190,120,.08)"; g.beginPath(); g.moveTo(sx + side * 200 * k, sc.y - ph); g.lineTo(sx + side * 200 * k - 420 * k, sc.y); g.lineTo(sx + side * 200 * k + 420 * k, sc.y); g.fill();
-              } else if (sp.kind === "sign") {
-                const w = sp.w * 600 * k, h = 300 * k, y0 = sc.y - 900 * k;
-                seg(g, sx, sc.y, sx, y0 + h, Math.max(1, 16 * k), "#1b1440");
-                rr(g, sx - w / 2, y0, w, h, 20 * k); g.fillStyle = "#0a0618"; g.fill();
-                g.strokeStyle = sp.color; g.lineWidth = Math.max(1, 26 * k); g.stroke();
-                glow(g, sx, y0 + h / 2, w * 0.9, sp.color, 0.35);
-              } else {
-                const w = 900 * k, h = sp.h * 900 * k;
-                g.fillStyle = sp.color; g.fillRect(sx - w / 2, sc.y - h, w, h);
-                g.fillStyle = sp.lit; g.globalAlpha *= 0.7;
-                for (let wy = sc.y - h + 60 * k; wy < sc.y - 60 * k; wy += 160 * k) for (let wx = sx - w / 2 + 70 * k; wx < sx + w / 2 - 70 * k; wx += 150 * k) if (((wx / k) | 0) % 3 !== 0) g.fillRect(wx, wy, 60 * k, 80 * k);
-                g.globalAlpha = clamp(s.fog * 1.3, 0, 1);
-              }
-            }
-            for (const c of s.cars) {
-              const cp = ((c.z % SEG) / SEG), cs = sc.scale + (s.p2.screen.scale - sc.scale) * cp;
-              const cxs = sc.x + (s.p2.screen.x - sc.x) * cp + cs * c.off * ROAD_W * W / 2, cys = sc.y + (s.p2.screen.y - sc.y) * cp;
-              carSprite(g, cxs, cys, cs * 760 * W / 2 / 1, c.color, 0.6);
-            }
+          // beams
+          for (const f of [me, foe]) {
+            if (!f.beam) continue;
+            const b = beamGeom(f);
+            if (f.beam.phase === "charge") { const r = 8 + f.beam.t * 30; glow(g, b.x0 - f.face * 20, b.y + 8, r * 2.5, f.pal.aura); glow(g, b.x0 - f.face * 20, b.y + 8, r, "#ffffff"); continue; }
+            const lo = Math.min(b.x0, b.tip), hi = Math.max(b.x0, b.tip), wob = Math.sin(A.t * 40) * 3;
+            const bw = 26 + wob, ad = dark(f.pal.aura, 0.45);
+            const bg2 = g.createLinearGradient(0, b.y - bw, 0, b.y + bw);
+            bg2.addColorStop(0, "rgba(0,0,0,0)"); bg2.addColorStop(0.12, ad); bg2.addColorStop(0.32, f.pal.aura); bg2.addColorStop(0.5, "#ffffff"); bg2.addColorStop(0.68, f.pal.aura); bg2.addColorStop(0.88, ad); bg2.addColorStop(1, "rgba(0,0,0,0)");
+            g.fillStyle = bg2; g.fillRect(lo, b.y - bw, hi - lo, bw * 2);
+            g.save(); g.globalAlpha = 0.6; g.strokeStyle = "#ffffff"; g.lineWidth = 2;
+            for (let i = 0; i < 3; i++) { g.beginPath(); for (let xx = lo; xx <= hi; xx += 24) g.lineTo(xx, b.y + Math.sin(xx * 0.05 + A.t * 30 + i * 2) * (8 + i * 5)); g.stroke(); }
             g.restore();
+            glow(g, b.x0, b.y, 50, f.pal.aura); glow(g, b.tip, b.y, 70 + wob * 3, f.pal.aura); glow(g, b.tip, b.y, 30, "#ffffff");
           }
-          const bounce = speed > 0 ? Math.sin(A.t * 30) * (speed / MAX) * 1.5 : 0;
-          const boost = A.held.has("action") && nitro > 0;
-          if (boost) { glow(g, W / 2 - 40, H - 22, 50, "rgba(90,160,255,.9)"); glow(g, W / 2 + 40, H - 22, 50, "rgba(90,160,255,.9)"); }
-          carSprite(g, W / 2, H - 14 + bounce, 290, "#a3166c", A.held.has("down") ? 1 : 0.4, steer * 0.04);
-          if (speed > MAX * 0.75) {
-            g.save(); g.globalCompositeOperation = "lighter"; g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = 2;
-            for (let i = 0; i < 14; i++) { const a = rnd(0, TAU), r0 = rnd(220, 300); g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * r0, H / 2 + Math.sin(a) * r0 * 0.6); g.lineTo(W / 2 + Math.cos(a) * (r0 + 160), H / 2 + Math.sin(a) * (r0 + 160) * 0.6); g.stroke(); }
-            g.restore();
+          if (clash) { glow(g, clash.cp, beamGeom(me).y, 120 + Math.sin(A.t * 30) * 20, "#ffffff", 0.9); }
+          for (const s of shots) { glow(g, s.x, s.y, 30, s.col); g.fillStyle = dark(s.col, 0.3); g.beginPath(); g.arc(s.x, s.y, 12, 0, TAU); g.fill(); g.fillStyle = s.col; g.beginPath(); g.arc(s.x, s.y, 9, 0, TAU); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(s.x, s.y, 5, 0, TAU); g.fill(); }
+          for (const f of [foe, me]) {
+            const blink = f.inv > 0 && !f.ko && Math.floor(f.inv * 20) % 2;
+            const ln = f.pose === "move" ? clamp(f.vx * f.face / 1000, -0.15, 0.3) : f.pose === "hurt" ? -0.35 : 0;
+            anime(g, f.x, f.y, { pal: f.pal, hair: f.hair, eyes: f.eyes, face: f.face, pose: f.pose, t: A.t + (f === me ? 0 : 1.3), scale: f.scale || 1, alpha: blink ? 0.35 : 1, lean: f.ko ? A.t * 8 : ln });
+            if (f.pose === "blast") glow(g, f.x + f.face * 40, f.y - 30, 30, f.pal.aura);
           }
         },
         post(g) {
-          vignette(g, 0.55);
-          const kmh = Math.round(speed / MAX * 240);
-          txt(g, `${kmh}`, W - 70, H - 46, 40, "#fff", { align: "right", stroke: "#2a0f4a", lw: 6 });
-          txt(g, "km/h", W - 22, H - 40, 15, "#ff7ad6", { align: "right", font: BODY });
-          rr(g, W - 190, H - 26, 170, 8, 4); g.fillStyle = "rgba(255,255,255,.15)"; g.fill();
-          rr(g, W - 190, H - 26, 170 * nitro / 100, 8, 4); g.fillStyle = "#5fa0ff"; g.fill();
-          txt(g, "NITRO", W - 196, H - 22, 12, "#9bc4ff", { align: "right", font: BODY });
-          txt(g, `${Math.ceil(timeLeft)}`, W / 2, 34, 40, timeLeft < 10 ? "#ff4d6d" : "#fff", { stroke: "#2a0f4a", lw: 6 });
-          txt(g, `${Math.floor(dist / 100)} m · Lap ${lap + 1}`, 18, 26, 18, "#fff", { align: "left", stroke: "#2a0f4a", lw: 4 });
+          vignette(g, 0.45);
+          const bar = (x, w, f, right) => {
+            rr(g, x, 16, w, 16, 4); g.fillStyle = "rgba(0,0,0,.6)"; g.fill();
+            const k = Math.max(0, f.hp) / f.max, hg = g.createLinearGradient(x, 0, x + w, 0); hg.addColorStop(0, "#ffd36b"); hg.addColorStop(1, "#ff7a1a");
+            rr(g, right ? x + w * (1 - k) : x, 16, w * k, 16, 4); g.fillStyle = hg; g.fill();
+            rr(g, x, 36, w * 0.7, 7, 3); g.fillStyle = "rgba(0,0,0,.5)"; g.fill();
+            rr(g, right ? x + w * 0.3 + w * 0.7 * (1 - f.ki / 100) : x, 36, w * 0.7 * f.ki / 100, 7, 3); g.fillStyle = f.ki >= 50 ? f.pal.aura : "#8a8fa3"; g.fill();
+            txt(g, f.name, right ? x + w : x, 56, 16, "#fff", { align: right ? "right" : "left", stroke: "#0b0b1a", lw: 4 });
+          };
+          bar(16, 320, me, false); bar(W - 336, 320, foe, true);
+          txt(g, "VS", W / 2, 26, 22, "#ffd36b", { stroke: "#0b0b1a", lw: 5 });
+          txt(g, `${score}`, W / 2, 52, 14, "#fff", { font: BODY, stroke: "#0b0b1a", lw: 4 });
+          if (clash) { txt(g, "MASH SPACE!", W / 2, H - 40, 30 + Math.sin(A.t * 20) * 3, "#ffffff", { stroke: "#a3166c", lw: 7 }); }
+          if ((state === "intro" || state === "ko" || state === "lost" || (state === "fight" && stateT > 0)) && bannerTxt) {
+            txt(g, bannerTxt, W / 2, H / 2 - 40, state === "ko" || state === "lost" ? 72 : 60, "#ffffff", { stroke: state === "lost" ? "#5a0a14" : "#a3166c", lw: 10 });
+            if (state === "intro") txt(g, `vs ${foe.name}`, W / 2, H / 2 + 10, 26, "#ffd36b", { stroke: "#0b0b1a", lw: 6 });
+          }
         },
       });
       stat();

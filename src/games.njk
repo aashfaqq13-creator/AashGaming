@@ -9,8 +9,8 @@ description: "Free 2D learning games to play in your browser: rockets, monsters,
   <div class="wrap">
     <div class="gp-intro">
       <div>
-        <h1>Play &amp; learn</h1>
-        <p>Fly rockets, battle monsters and race through the jungle, and learn something while you play. No sign-up and nothing to download. Your best scores are saved on your device.</p>
+        <h1>Games</h1>
+        <p>Dogfight in the sky, run across rooftops, brawl in the sumo ring, or play games that teach you something. No sign-up and nothing to download. Your best scores are saved on your device.</p>
       </div>
     </div>
   </div>
@@ -31,7 +31,21 @@ description: "Free 2D learning games to play in your browser: rockets, monsters,
     </div>
 
     <div id="g-hub">
-      <div class="head"><div><h2>Arcade games</h2><p class="g-sub">2D games with characters. Use the keyboard, mouse or touch.</p></div></div>
+      <div class="head"><div><h2>Action games</h2><p class="g-sub">Just for fun: dodge, shoot, run and brawl. Keyboard, mouse or touch.</p></div></div>
+      <div class="g-grid">
+        {%- set big = true %}
+        {%- for g in games.action %}
+        <a class="g-card{{ ' big' if big }}" href="#{{ g.id }}" data-game="{{ g.id }}" style="--c:{{ g.color }}">
+          {%- if g.icon %}<span class="g-icon" aria-hidden="true">{{ g.icon }}</span>{% endif %}
+          <span class="g-meta"><span>{{ g.subject }}</span><span>{{ g.time }}</span></span>
+          <strong>{{ g.title }}</strong>
+          <small>{{ g.blurb }}</small>
+          <span class="g-best" data-best="{{ g.id }}"></span>
+          <span class="g-play">Play ▶</span>
+        </a>
+        {%- endfor %}
+      </div>
+      <div class="head g-quiz-head"><div><h2>Play &amp; learn</h2><p class="g-sub">2D games with characters that sneak in a bit of learning.</p></div></div>
       <div class="g-grid">
         {%- set big = true %}
         {%- for g in games.arcade %}

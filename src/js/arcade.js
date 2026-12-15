@@ -103,6 +103,10 @@
     } else if (kind === "ninja") {
       g.fillStyle = color || "#e2493a"; g.fillRect(-r * 0.97, r * 0.22, r * 1.94, r * 0.22);
       g.beginPath(); g.moveTo(r * 0.9, r * 0.25); g.lineTo(r * 1.55, r * 0.05); g.lineTo(r * 1.45, r * 0.32); g.lineTo(r * 1.6, r * 0.6); g.lineTo(r * 0.9, r * 0.42); g.closePath(); g.fill();
+    } else if (kind === "wizard") {
+      g.fillStyle = color || "#6b3fa0"; g.beginPath(); g.ellipse(0, r * 0.2, r * 1.0, r * 0.18, 0, 0, TAU); g.fill();
+      g.beginPath(); g.moveTo(-r * 0.62, r * 0.2); g.quadraticCurveTo(-r * 0.1, -r * 0.6, r * 0.35, -r * 1.15); g.lineTo(r * 0.62, r * 0.2); g.closePath(); g.fill();
+      g.fillStyle = "#ffd36b"; g.beginPath(); g.arc(-r * 0.05, -r * 0.15, r * 0.1, 0, TAU); g.arc(r * 0.25, -r * 0.55, r * 0.07, 0, TAU); g.fill();
     } else if (kind === "cap") {
       g.fillStyle = color || "#1252ad"; g.beginPath(); g.arc(0, r * 0.32, r * 0.78, Math.PI, 0); g.fill();
       g.fillRect(0, r * 0.2, r * 1.15, r * 0.14);
@@ -122,7 +126,7 @@
     const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     wrap.append(cv);
 
-    const A = { g, t: 0, held: new Set(), hit: new Set(), ptr: { x: W / 2, y: H / 2, sx: 0, sy: 0, down: false, tap: false, release: false }, started: false, over: false, parts: [] };
+    const A = { g, cv, t: 0, held: new Set(), hit: new Set(), ptr: { x: W / 2, y: H / 2, sx: 0, sy: 0, down: false, tap: false, release: false }, started: false, over: false, parts: [] };
     const begin = () => { if (!A.started && !A.over) { A.started = true; cfg.start && cfg.start(); } };
     const keyOf = e => KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
 
@@ -1814,6 +1818,705 @@
           banner(g, rule().text, 28, 22, "rgba(163,22,108,.9)");
           txt(g, `⏱ ${left()}`, W - 18, 28, 22, "#fff", { align: "right" });
           txt(g, `Points ${score}`, 18, 28, 20, "#fff", { align: "left" });
+        },
+      });
+      stat();
+    },
+  };
+
+  // =====================================================================
+  // ACTION GAMES: just for fun
+  // =====================================================================
+  const hit2 = (a, b, pad = 0) => Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r - pad;
+  const edgeSpawn = (m = 24) => {
+    const s = rand(0, 3);
+    return s === 0 ? { x: rnd(0, W), y: -m } : s === 1 ? { x: W + m, y: rnd(0, H) } : s === 2 ? { x: rnd(0, W), y: H + m } : { x: -m, y: rnd(0, H) };
+  };
+  const moveInput = A => {
+    let dx = (A.held.has("right") ? 1 : 0) - (A.held.has("left") ? 1 : 0), dy = (A.held.has("down") ? 1 : 0) - (A.held.has("up") ? 1 : 0);
+    const l = Math.hypot(dx, dy) || 1;
+    return { x: dx / l, y: dy / l, any: !!(dx || dy) };
+  };
+  const toward = (o, tx, ty, max) => { const ax = tx - o.x, ay = ty - o.y, d = Math.hypot(ax, ay); if (d > 3) { const m = Math.min(d, max); o.x += ax / d * m; o.y += ay / d * m; } };
+
+  // ---------- A1. Neon Dodge ----------
+  GAMES["neon-dodge"] = {
+    best: "high", unit: "points",
+    run(ctx) {
+      const p = { x: W / 2, y: H / 2, r: 14, inv: 0, look: 0 };
+      let foes = [], gems = [], lives = 3, gemsGot = 0, spawnT = 0.6, gemT = 1.5, sweepT = 10, shownSec = -1;
+      const score = () => Math.floor(A.t * 10) + gemsGot * 50;
+      const stat = () => ctx.status(`${hearts(lives)} · ${score()} points`);
+      function spawnFoe() {
+        const s = edgeSpawn(), seeker = A.t > 12 && Math.random() < 0.3;
+        const a = Math.atan2(p.y - s.y, p.x - s.x) + rnd(-0.5, 0.5), sp = rnd(140, 200) + Math.min(120, A.t * 2.5);
+        foes.push({ ...s, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: seeker ? 11 : rnd(9, 16), seeker, life: seeker ? 5 : rnd(4, 7), bounce: !seeker, color: seeker ? "#ff4d6d" : pick(["#ff7ad6", "#19b3e0", "#ffd36b", "#b28dff"]) });
+      }
+      function sweep() {
+        const vertical = Math.random() < 0.5, dir = pick([-1, 1]), sp = 170 + Math.min(100, A.t * 1.5);
+        const len = vertical ? H : W, gap = rnd(90, len - 90);
+        for (let k = 20; k < len; k += 34) {
+          if (Math.abs(k - gap) < 60) continue;
+          foes.push(vertical
+            ? { x: dir > 0 ? -20 : W + 20, y: k, vx: dir * sp, vy: 0, r: 11, life: 99, bounce: false, color: "#7dffb0" }
+            : { x: k, y: dir > 0 ? -20 : H + 20, vx: 0, vy: dir * sp, r: 11, life: 99, bounce: false, color: "#7dffb0" });
+        }
+        A.say("Incoming wall!", W / 2, 60, "#7dffb0");
+      }
+      const A = arcade(ctx, {
+        title: "Neon Dodge",
+        help: ["Move with the arrow keys (or hold and drag). Dodge everything!", "Grab the yellow gems for +50 points.", "Red seekers chase you. Green walls have one gap. Find it!"],
+        buttons: [["left", "◀"], ["up", "▲"], ["down", "▼"], ["right", "▶"]],
+        update(dt) {
+          const sec = Math.floor(A.t);
+          if (sec !== shownSec) { shownSec = sec; stat(); }
+          const m = moveInput(A);
+          p.x += m.x * 300 * dt; p.y += m.y * 300 * dt;
+          if (m.any) p.look = m.x;
+          if (A.ptr.down) toward(p, A.ptr.x, A.ptr.y, 380 * dt);
+          p.x = clamp(p.x, 16, W - 16); p.y = clamp(p.y, 16, H - 16); p.inv -= dt;
+          spawnT -= dt; gemT -= dt; sweepT -= dt;
+          if (spawnT <= 0) { spawnFoe(); spawnT = Math.max(0.22, 0.75 - A.t * 0.008); }
+          if (sweepT <= 0) { sweep(); sweepT = rnd(9, 13); }
+          if (gemT <= 0 && gems.length < 3) { gems.push({ x: rnd(40, W - 40), y: rnd(40, H - 40), r: 12, t: 0 }); gemT = 2.5; }
+          for (const f of foes) {
+            f.life -= dt;
+            if (f.seeker) {
+              const want = Math.atan2(p.y - f.y, p.x - f.x), cur = Math.atan2(f.vy, f.vx);
+              let d = want - cur; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
+              const a = cur + clamp(d, -2.2 * dt, 2.2 * dt);
+              f.vx = Math.cos(a) * 175; f.vy = Math.sin(a) * 175;
+              if (f.life <= 0) { f.gone = true; A.burst(f.x, f.y, f.color, 8); }
+            }
+            f.x += f.vx * dt; f.y += f.vy * dt;
+            if (f.bounce && f.life > 0) {
+              if (f.x < f.r && f.vx < 0 || f.x > W - f.r && f.vx > 0) f.vx *= -1;
+              if (f.y < f.r && f.vy < 0 || f.y > H - f.r && f.vy > 0) f.vy *= -1;
+            }
+            if (f.x < -60 || f.x > W + 60 || f.y < -60 || f.y > H + 60) f.gone = true;
+            if (!f.gone && p.inv <= 0 && hit2(p, f, 3)) {
+              f.gone = true; lives--; p.inv = 1.5; stat(); A.burst(p.x, p.y, "#ff4d6d", 24, 260);
+              if (lives <= 0) A.end(score(), `You survived ${Math.floor(A.t)} seconds and grabbed ${gemsGot} gems.`);
+            }
+          }
+          foes = foes.filter(f => !f.gone);
+          for (const gm of gems) {
+            gm.t += dt;
+            if (hit2(p, gm, -8)) { gm.gone = true; gemsGot++; stat(); A.say("+50", gm.x, gm.y - 20, "#ffd36b"); A.burst(gm.x, gm.y, "#ffd36b", 14); }
+          }
+          gems = gems.filter(gm => !gm.gone);
+        },
+        draw(g) {
+          g.fillStyle = "#07071a"; g.fillRect(0, 0, W, H);
+          g.strokeStyle = "rgba(25,179,224,.1)"; g.lineWidth = 1;
+          const o = (A.t * 20) % 40;
+          for (let x = -40 + o; x < W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+          for (let y = -40 + o; y < H; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+          for (const gm of gems) {
+            g.save(); g.translate(gm.x, gm.y); g.rotate(gm.t * 2); g.shadowColor = "#ffd36b"; g.shadowBlur = 16;
+            g.fillStyle = "#ffd36b"; g.beginPath(); g.moveTo(0, -12); g.lineTo(10, 0); g.lineTo(0, 12); g.lineTo(-10, 0); g.closePath(); g.fill(); g.restore();
+          }
+          g.save();
+          for (const f of foes) {
+            g.shadowColor = f.color; g.shadowBlur = 14; g.fillStyle = f.color;
+            g.globalAlpha = f.bounce && f.life < 0 ? 0.6 : 1;
+            g.beginPath(); g.arc(f.x, f.y, f.r, 0, TAU); g.fill();
+            if (f.seeker) { g.fillStyle = "#fff"; g.beginPath(); g.arc(f.x + f.vx / 60, f.y + f.vy / 60, 3.5, 0, TAU); g.fill(); }
+          }
+          g.restore();
+          if (!(p.inv > 0 && Math.floor(p.inv * 12) % 2)) {
+            g.save(); g.shadowColor = "#19b3e0"; g.shadowBlur = 20;
+            buddy(g, p.x, p.y - 2, p.r + 2, "#5fe0ff", { look: p.look, feet: "#1a6a8a" });
+            g.restore();
+          }
+          txt(g, `${score()}`, W - 16, 24, 24, "#fff", { align: "right" });
+          txt(g, hearts(lives), 14, 24, 16, "#fff", { align: "left", font: EMO });
+        },
+      });
+      stat();
+    },
+  };
+
+  // ---------- A2. Sky Ace ----------
+  GAMES["sky-ace"] = {
+    best: "high", unit: "points",
+    run(ctx) {
+      const p = { x: 140, y: H / 2, r: 18, inv: 0, tilt: 0 };
+      let shots = [], foes = [], ebul = [], pups = [], lives = 3, score = 0, kills = 0, fireT = 0, triple = 0, spawnT = 1, boss = null, nextBoss = 25;
+      const clouds = Array.from({ length: 7 }, () => ({ x: rnd(0, W), y: rnd(20, H - 40), s: rnd(0.6, 1.4) }));
+      const stat = () => ctx.status(`${hearts(lives)} · ${score} points`);
+      function hurt() {
+        if (p.inv > 0) return;
+        lives--; p.inv = 1.6; stat(); A.burst(p.x, p.y, "#ff8fa3", 22, 260);
+        if (lives <= 0) A.end(score, `You shot down ${kills} enemies.`);
+      }
+      function kill(f) {
+        f.gone = true; kills++; score += f.value; stat();
+        A.burst(f.x, f.y, f.color, 18, 240); A.say(`+${f.value}`, f.x, f.y - 20, "#ffd36b", 18);
+        const r = Math.random();
+        if (r < 0.08) pups.push({ x: f.x, y: f.y, r: 14, kind: "triple" });
+        else if (r < 0.12) pups.push({ x: f.x, y: f.y, r: 14, kind: "heart" });
+      }
+      function spawn() {
+        const k = Math.random(), y = rnd(50, H - 50);
+        if (k < 0.5) foes.push({ type: "drone", x: W + 30, y, y0: y, ph: rnd(0, TAU), vx: -(150 + kills * 1.5), r: 17, hp: 1, value: 10, color: "#b28dff" });
+        else if (k < 0.8) foes.push({ type: "diver", x: W + 30, y, vx: -(280 + kills * 2), vy: (p.y - y) * 0.4, r: 15, hp: 1, value: 15, color: "#ff7a8c" });
+        else foes.push({ type: "gunner", x: W + 40, y, vx: -90, r: 22, hp: 3, value: 30, color: "#7a7f9a", fireT: 1 });
+      }
+      const A = arcade(ctx, {
+        title: "Sky Ace",
+        help: ["Fly with the arrow keys (or hold and drag). Your guns fire by themselves.", "Blast drones, divers and gunships. Grab ⭐ for triple shot and ❤️ for a life.", "Every 25 kills a giant airship boss shows up!"],
+        buttons: [["left", "◀"], ["up", "▲"], ["down", "▼"], ["right", "▶"]],
+        update(dt) {
+          const m = moveInput(A);
+          const oy = p.y;
+          p.x += m.x * 330 * dt; p.y += m.y * 330 * dt;
+          if (A.ptr.down) toward(p, A.ptr.x + 40, A.ptr.y, 420 * dt);
+          p.x = clamp(p.x, 40, W * 0.6); p.y = clamp(p.y, 30, H - 30);
+          p.tilt = clamp((p.y - oy) / dt / 900, -0.35, 0.35);
+          p.inv -= dt; triple -= dt; fireT -= dt;
+          for (const c of clouds) { c.x -= 60 * c.s * dt; if (c.x < -120) { c.x = W + 60; c.y = rnd(20, H - 40); } }
+          if (fireT <= 0) {
+            fireT = 0.15;
+            shots.push({ x: p.x + 34, y: p.y + 4, vy: 0 });
+            if (triple > 0) { shots.push({ x: p.x + 30, y: p.y + 4, vy: -170 }); shots.push({ x: p.x + 30, y: p.y + 4, vy: 170 }); }
+          }
+          for (const s of shots) { s.x += 720 * dt; s.y += s.vy * dt; }
+          shots = shots.filter(s => s.x < W + 20 && s.y > -20 && s.y < H + 20 && !s.gone);
+          if (!boss && kills >= nextBoss) {
+            boss = { x: W + 140, y: H / 2, r: 60, hp: 40 + nextBoss, max: 40 + nextBoss, t: 0, fireT: 1.5, color: "#a3166c" };
+            A.say("⚠ BOSS INCOMING ⚠", W / 2, H / 2, "#ff4d6d", 30);
+          }
+          if (!boss) { spawnT -= dt; if (spawnT <= 0) { spawn(); spawnT = Math.max(0.35, 1.1 - kills * 0.01); } }
+          for (const f of foes) {
+            f.x += f.vx * dt;
+            if (f.type === "drone") { f.ph += dt * 3; f.y = f.y0 + Math.sin(f.ph) * 50; }
+            if (f.type === "diver") f.y += f.vy * dt;
+            if (f.type === "gunner") { f.fireT -= dt; if (f.fireT <= 0 && f.x < W - 20) { f.fireT = 1.6; const a = Math.atan2(p.y - f.y, p.x - f.x); ebul.push({ x: f.x - 20, y: f.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, r: 6 }); } }
+            for (const s of shots) if (!s.gone && !f.gone && Math.hypot(s.x - f.x, s.y - f.y) < f.r + 6) { s.gone = true; f.hp--; f.flash = 0.08; if (f.hp <= 0) kill(f); }
+            if (!f.gone && hit2(p, f, 4)) { f.gone = true; A.burst(f.x, f.y, f.color, 14); hurt(); }
+            if (f.flash) f.flash -= dt;
+            if (f.x < -60) f.gone = true;
+          }
+          foes = foes.filter(f => !f.gone);
+          if (boss) {
+            const b = boss; b.t += dt;
+            b.x += (630 - b.x) * Math.min(1, dt * 1.2); b.y = H / 2 + Math.sin(b.t * 0.9) * 130;
+            b.fireT -= dt;
+            if (b.fireT <= 0 && b.x < 700) {
+              b.fireT = 1.2;
+              const a0 = Math.atan2(p.y - b.y, p.x - b.x);
+              for (let i = -2; i <= 2; i++) ebul.push({ x: b.x - 50, y: b.y, vx: Math.cos(a0 + i * 0.22) * 240, vy: Math.sin(a0 + i * 0.22) * 240, r: 7 });
+            }
+            for (const s of shots) if (!s.gone && Math.abs(s.x - b.x) < 80 && Math.abs(s.y - b.y) < 42) { s.gone = true; b.hp--; b.flash = 0.06; }
+            if (b.flash) b.flash -= dt;
+            if (hit2(p, { x: b.x, y: b.y, r: 50 })) hurt();
+            if (b.hp <= 0) {
+              score += 500; kills++; stat();
+              for (let i = 0; i < 5; i++) A.burst(b.x + rnd(-60, 60), b.y + rnd(-30, 30), pick(["#ffd36b", "#ff7a8c", "#fff"]), 20, 320);
+              A.say("BOSS DOWN! +500", W / 2, H / 2, "#ffd36b", 30);
+              pups.push({ x: b.x, y: b.y, r: 14, kind: "heart" });
+              boss = null; nextBoss = kills + 30;
+            }
+          }
+          for (const e of ebul) { e.x += e.vx * dt; e.y += e.vy * dt; if (hit2(p, e, 6)) { e.gone = true; hurt(); } }
+          ebul = ebul.filter(e => !e.gone && e.x > -20 && e.x < W + 20 && e.y > -20 && e.y < H + 20);
+          for (const u of pups) {
+            u.x -= 110 * dt;
+            if (hit2(p, u)) {
+              u.gone = true;
+              if (u.kind === "triple") { triple = 8; A.say("Triple shot!", p.x + 60, p.y - 30, "#ffd36b"); }
+              else { lives = Math.min(5, lives + 1); stat(); A.say("+1 ❤", p.x + 60, p.y - 30, "#ff8fa3"); }
+            }
+          }
+          pups = pups.filter(u => !u.gone && u.x > -30);
+        },
+        draw(g) {
+          grad(g, "#4aa8ff", "#c9ecff");
+          g.fillStyle = "rgba(255,255,255,.85)";
+          for (const c of clouds) { const s = c.s * 22; g.beginPath(); g.arc(c.x, c.y, s, 0, TAU); g.arc(c.x + s * 1.2, c.y - s * 0.4, s * 1.3, 0, TAU); g.arc(c.x + s * 2.5, c.y, s, 0, TAU); g.fill(); }
+          for (const u of pups) emo(g, u.kind === "triple" ? "⭐" : "❤️", u.x, u.y, 28);
+          for (const f of foes) {
+            g.save(); g.translate(f.x, f.y);
+            if (f.type === "drone") {
+              g.fillStyle = f.flash > 0 ? "#fff" : f.color; g.beginPath(); g.arc(0, 0, f.r, 0, TAU); g.fill();
+              g.strokeStyle = "#5a3a99"; g.lineWidth = 3; g.beginPath(); g.moveTo(-14, -f.r - 4); g.lineTo(14, -f.r - 4); g.stroke();
+              g.fillStyle = "#fff"; g.beginPath(); g.arc(-4, 0, 7, 0, TAU); g.fill(); g.fillStyle = "#e2493a"; g.beginPath(); g.arc(-6, 0, 3.5, 0, TAU); g.fill();
+            } else if (f.type === "diver") {
+              g.rotate(Math.atan2(f.vy, f.vx) + Math.PI);
+              g.fillStyle = f.flash > 0 ? "#fff" : f.color; g.beginPath(); g.moveTo(-22, 0); g.lineTo(16, -14); g.lineTo(8, 0); g.lineTo(16, 14); g.closePath(); g.fill();
+              g.fillStyle = "#ffd36b"; g.beginPath(); g.moveTo(16, -5); g.lineTo(16 + rnd(8, 16), 0); g.lineTo(16, 5); g.fill();
+            } else {
+              rr(g, -30, -16, 60, 32, 16); g.fillStyle = f.flash > 0 ? "#fff" : f.color; g.fill();
+              g.fillStyle = "#4a4f6a"; g.fillRect(-42, -4, 16, 8);
+              g.fillStyle = "#ffd36b"; g.beginPath(); g.arc(6, -4, 5, 0, TAU); g.fill();
+            }
+            g.restore();
+          }
+          if (boss) {
+            const b = boss;
+            g.save(); g.translate(b.x, b.y);
+            g.fillStyle = b.flash > 0 ? "#fff" : b.color; g.beginPath(); g.ellipse(0, 0, 90, 46, 0, 0, TAU); g.fill();
+            g.fillStyle = "#7f0f53"; g.beginPath(); g.moveTo(70, -20); g.lineTo(110, -46); g.lineTo(100, 0); g.lineTo(110, 46); g.lineTo(70, 20); g.fill();
+            rr(g, -30, 34, 60, 22, 6); g.fillStyle = "#4a4f6a"; g.fill();
+            g.fillStyle = "#fff"; g.beginPath(); g.arc(-50, -8, 12, 0, TAU); g.arc(-22, -8, 12, 0, TAU); g.fill();
+            g.fillStyle = "#1b1030"; g.beginPath(); g.arc(-54, -6, 6, 0, TAU); g.arc(-26, -6, 6, 0, TAU); g.fill();
+            g.strokeStyle = "#1b1030"; g.lineWidth = 4; g.beginPath(); g.moveTo(-64, -26); g.lineTo(-40, -20); g.moveTo(-8, -26); g.lineTo(-32, -20); g.stroke();
+            g.restore();
+            rr(g, W / 2 - 150, 14, 300, 12, 6); g.fillStyle = "rgba(0,0,0,.35)"; g.fill();
+            rr(g, W / 2 - 150, 14, 300 * b.hp / b.max, 12, 6); g.fillStyle = "#ff4d6d"; g.fill();
+          }
+          g.fillStyle = "#ffd36b";
+          for (const s of shots) { rr(g, s.x - 8, s.y - 2.5, 16, 5, 2.5); g.fill(); }
+          g.fillStyle = "#ff4d6d";
+          for (const e of ebul) { g.beginPath(); g.arc(e.x, e.y, e.r, 0, TAU); g.fill(); }
+          if (!(p.inv > 0 && Math.floor(p.inv * 12) % 2)) {
+            g.save(); g.translate(p.x, p.y); g.rotate(p.tilt);
+            buddy(g, -4, -16, 11, "#ffcf9e", { hat: "cap", hatColor: "#e2493a", look: 1 });
+            g.fillStyle = "#1252ad"; g.beginPath(); g.ellipse(0, 4, 34, 12, 0, 0, TAU); g.fill();
+            g.fillStyle = "#19b3e0"; g.beginPath(); g.moveTo(-6, 4); g.lineTo(-18, 22); g.lineTo(8, 22); g.lineTo(10, 4); g.fill();
+            g.fillStyle = "#1252ad"; g.beginPath(); g.moveTo(-26, 0); g.lineTo(-36, -14); g.lineTo(-24, -12); g.closePath(); g.fill();
+            g.fillStyle = "#fff"; g.beginPath(); g.arc(34, 4, 5, 0, TAU); g.fill();
+            g.strokeStyle = "#1b1030"; g.lineWidth = 3; const pr = Math.sin(A.t * 60) * 14;
+            g.beginPath(); g.moveTo(38, 4 - pr); g.lineTo(38, 4 + pr); g.stroke();
+            g.restore();
+          }
+          txt(g, `${score}`, W - 16, 24, 24, "#24164f", { align: "right" });
+          txt(g, "❤️".repeat(lives), 14, 24, 16, "#fff", { align: "left", font: EMO });
+          if (triple > 0) txt(g, `⭐ ${Math.ceil(triple)}s`, 14, 50, 16, "#24164f", { align: "left" });
+        },
+      });
+      stat();
+    },
+  };
+
+  // ---------- A3. Rooftop Ninja ----------
+  GAMES["rooftop-ninja"] = {
+    best: "high", unit: "points",
+    run(ctx) {
+      const PX = 170;
+      const p = { y: 330, vy: 0, jumps: 0, ground: true, inv: 0, step: 0, squash: 1 };
+      let blds = [{ x: -40, w: 700, y: 330, seed: 1, crates: [] }], coins = [], dist = 0, speed = 300, got = 0, lives = 3;
+      const far = Array.from({ length: 14 }, (_, i) => ({ x: i * 70, h: rnd(80, 220), w: rnd(40, 70) }));
+      const score = () => Math.floor(dist / 10) + got * 10;
+      let shown = -1;
+      const stat = () => ctx.status(`${hearts(lives)} · ${score()} points`);
+      function gen() {
+        let last = blds[blds.length - 1];
+        while (last.x + last.w < W + 300) {
+          const gap = rnd(70, Math.min(190, 100 + speed * 0.12));
+          const y = clamp(last.y + rnd(-70, 80), 250, 400), w = rnd(240, 520), x = last.x + last.w + gap;
+          const b = { x, w, y, seed: rand(1, 999), crates: [] };
+          if (w > 300 && Math.random() < 0.45) b.crates.push({ dx: rnd(100, w - 80) });
+          if (Math.random() < 0.6) for (let i = 0; i < 5; i++) { const t = i / 4; coins.push({ x: last.x + last.w + gap * t, y: Math.min(last.y, y) - 70 - Math.sin(t * Math.PI) * 60, r: 10 }); }
+          else for (let i = 0; i < 4; i++) coins.push({ x: x + 60 + i * 34, y: y - 34, r: 10 });
+          blds.push(b); last = b;
+        }
+      }
+      gen();
+      const jump = () => {
+        if (p.ground) { p.vy = -640; p.ground = false; p.jumps = 1; }
+        else if (p.jumps < 2) { p.vy = -560; p.jumps = 2; A.burst(PX, p.y, "#fff", 8, 120); }
+      };
+      const A = arcade(ctx, {
+        title: "Rooftop Ninja",
+        help: ["Run across the rooftops! Jump with Space, ▲ or a tap. Jump again in the air to double jump.", "Hold jump to go higher. Grab coins, hop over crates.", "Fall between buildings or smash into a wall and it's over!"],
+        buttons: [["action", "Jump ▲"]],
+        update(dt) {
+          if (A.hit.has("action") || A.hit.has("up") || A.ptr.tap) jump();
+          speed = Math.min(640, 300 + dist * 0.012);
+          const dx = speed * dt; dist += dx;
+          for (const b of blds) b.x -= dx;
+          for (const c of coins) c.x -= dx;
+          for (const f of far) { f.x -= dx * 0.2; if (f.x < -80) { f.x += 980; f.h = rnd(80, 220); } }
+          blds = blds.filter(b => b.x + b.w > -60); coins = coins.filter(c => c.x > -30 && !c.gone);
+          gen();
+          const holding = A.held.has("action") || A.held.has("up") || A.ptr.down;
+          const prev = p.y;
+          p.vy += (holding && p.vy < 0 ? 1150 : 1900) * dt; p.y += p.vy * dt;
+          p.inv -= dt; p.squash += (1 - p.squash) * Math.min(1, dt * 12);
+          p.ground = false;
+          for (const b of blds) {
+            if (PX + 10 < b.x || PX - 10 > b.x + b.w) continue;
+            if (p.vy >= 0 && prev <= b.y + 2 && p.y >= b.y) { p.y = b.y; p.vy = 0; if (!p.ground && prev < b.y - 2) p.squash = 0.75; p.ground = true; p.jumps = 0; }
+            else if (p.y > b.y + 8 && PX + 10 >= b.x && PX < b.x + 14) { A.burst(PX, p.y - 20, "#ff8fa3", 30, 280); return A.end(score(), `Splat! You ran ${Math.floor(dist / 10)} m and grabbed ${got} coins.`); }
+            for (const c of b.crates) {
+              const cx = b.x + c.dx;
+              if (!c.hit && p.inv <= 0 && Math.abs(cx - PX) < 26 && p.y > b.y - 34) {
+                c.hit = true; lives--; p.inv = 1.2; stat(); A.burst(cx, b.y - 17, "#c97a46", 16);
+                A.say("Ouch!", PX, p.y - 70, "#ff8fa3");
+                if (lives <= 0) return A.end(score(), `You ran ${Math.floor(dist / 10)} m and grabbed ${got} coins.`);
+              }
+            }
+          }
+          if (p.ground) p.step += dt * speed / 22;
+          for (const c of coins) if (Math.abs(c.x - PX) < 20 && Math.abs(c.y - (p.y - 22)) < 30) { c.gone = true; got++; A.burst(c.x, c.y, "#ffd36b", 6, 120); }
+          if (p.y > H + 60) return A.end(score(), `You fell! You ran ${Math.floor(dist / 10)} m and grabbed ${got} coins.`);
+          if (score() !== shown) { shown = score(); stat(); }
+        },
+        draw(g) {
+          grad(g, "#1b1040", "#6b3fa0");
+          g.fillStyle = "#fff4d6"; g.beginPath(); g.arc(640, 80, 40, 0, TAU); g.fill();
+          g.fillStyle = "#2e1d5e";
+          for (const f of far) g.fillRect(f.x, H - f.h - 60, f.w, f.h + 60);
+          for (const b of blds) {
+            g.fillStyle = "#14122e"; g.fillRect(b.x, b.y, b.w, H - b.y);
+            g.fillStyle = "#3a2f6e"; g.fillRect(b.x - 4, b.y - 4, b.w + 8, 8);
+            for (let wx = 18; wx < b.w - 24; wx += 34) for (let wy = 26; wy < H - b.y; wy += 40) {
+              if ((wx * 7 + wy * 3 + b.seed) % 5 < 2) { g.fillStyle = "#ffd36b"; g.globalAlpha = 0.75; g.fillRect(b.x + wx, b.y + wy, 14, 18); g.globalAlpha = 1; }
+            }
+            for (const c of b.crates) if (!c.hit) {
+              const cx = b.x + c.dx;
+              g.fillStyle = "#c97a46"; g.fillRect(cx - 17, b.y - 34, 34, 34);
+              g.strokeStyle = "#8a5526"; g.lineWidth = 3; g.strokeRect(cx - 17, b.y - 34, 34, 34);
+              g.beginPath(); g.moveTo(cx - 17, b.y - 34); g.lineTo(cx + 17, b.y); g.moveTo(cx + 17, b.y - 34); g.lineTo(cx - 17, b.y); g.stroke();
+            }
+          }
+          for (const c of coins) {
+            const s = Math.abs(Math.cos(A.t * 5 + c.x * 0.02));
+            g.fillStyle = "#ffd36b"; g.beginPath(); g.ellipse(c.x, c.y, c.r * Math.max(0.2, s), c.r, 0, 0, TAU); g.fill();
+            g.strokeStyle = "#c79a3a"; g.lineWidth = 2; g.stroke();
+          }
+          if (!(p.inv > 0 && Math.floor(p.inv * 12) % 2)) buddy(g, PX, p.y - 22, 20, "#2b2b4a", { hat: "ninja", hatColor: "#e2493a", look: 1, step: p.ground ? p.step : 0, squash: p.ground ? p.squash : 1.08, feet: "#14142a" });
+          txt(g, `${score()}`, W - 16, 26, 24, "#fff", { align: "right" });
+          txt(g, hearts(lives), 14, 26, 16, "#fff", { align: "left", font: EMO });
+        },
+      });
+      stat();
+    },
+  };
+
+  // ---------- A4. Slime Siege ----------
+  GAMES["slime-siege"] = {
+    best: "high", unit: "slimes",
+    run(ctx) {
+      const p = { x: W / 2, y: H / 2, r: 22, inv: 0, look: 1, step: 0 };
+      let bolts = [], slimes = [], pups = [], lives = 3, kills = 0, fireT = 0, spawnT = 1, rapid = 0, mouseAim = false, aim = { x: W, y: H / 2 };
+      const stat = () => ctx.status(`${"❤️".repeat(lives)} · ${kills} slimes`);
+      const TYPES = { normal: { r: 18, hp: 2, sp: 75, color: "#3fcf6e" }, fast: { r: 12, hp: 1, sp: 135, color: "#ffd36b" }, big: { r: 30, hp: 6, sp: 48, color: "#b28dff" } };
+      const add = (type, x, y) => { const T = TYPES[type]; slimes.push({ type, x, y, r: T.r, hp: T.hp, sp: T.sp + kills * 0.6, color: T.color, ph: rnd(0, TAU), kx: 0, ky: 0 }); };
+      const A = arcade(ctx, {
+        title: "Slime Siege",
+        help: ["Move with the arrow keys or WASD. Aim with the mouse, or let auto-aim pick the closest slime.", "On a phone: hold and drag to move. Your magic fires by itself.", "Big purple slimes split in two! Grab ❤️ and ⚡ when they drop."],
+        buttons: [["left", "◀"], ["up", "▲"], ["down", "▼"], ["right", "▶"]],
+        update(dt) {
+          const m = moveInput(A);
+          p.x += m.x * 250 * dt; p.y += m.y * 250 * dt;
+          if (A.ptr.down && !mouseAim) toward(p, A.ptr.x, A.ptr.y, 260 * dt);
+          if (m.any || A.ptr.down) p.step += dt * 14;
+          p.x = clamp(p.x, 24, W - 24); p.y = clamp(p.y, 30, H - 24);
+          p.inv -= dt; rapid -= dt; fireT -= dt;
+          let target = null;
+          if (mouseAim) target = { x: A.ptr.x, y: A.ptr.y };
+          else { let best = 1e9; for (const s of slimes) { const d = Math.hypot(s.x - p.x, s.y - p.y); if (d < best) { best = d; target = s; } } }
+          if (target) { aim = target; p.look = Math.sign(target.x - p.x) || 1; }
+          if (target && fireT <= 0) {
+            fireT = rapid > 0 ? 0.09 : 0.22;
+            const a = Math.atan2(target.y - p.y, target.x - p.x);
+            bolts.push({ x: p.x + Math.cos(a) * 20, y: p.y + Math.sin(a) * 20, vx: Math.cos(a) * 620, vy: Math.sin(a) * 620 });
+          }
+          for (const b of bolts) { b.x += b.vx * dt; b.y += b.vy * dt; }
+          bolts = bolts.filter(b => !b.gone && b.x > -20 && b.x < W + 20 && b.y > -20 && b.y < H + 20);
+          spawnT -= dt;
+          if (spawnT <= 0) {
+            const s = edgeSpawn(40), r = Math.random();
+            add(kills > 8 && r < 0.15 ? "big" : r < 0.4 ? "fast" : "normal", s.x, s.y);
+            spawnT = Math.max(0.3, 1.25 - kills * 0.012);
+          }
+          for (const s of slimes) {
+            const a = Math.atan2(p.y - s.y, p.x - s.x);
+            s.x += (Math.cos(a) * s.sp + s.kx) * dt; s.y += (Math.sin(a) * s.sp + s.ky) * dt;
+            s.kx *= 1 - Math.min(1, dt * 6); s.ky *= 1 - Math.min(1, dt * 6); s.ph += dt * 8;
+            if (s.flash) s.flash -= dt;
+            for (const b of bolts) if (!b.gone && Math.hypot(b.x - s.x, b.y - s.y) < s.r + 5) {
+              b.gone = true; s.hp--; s.flash = 0.08; s.kx += b.vx * 0.25; s.ky += b.vy * 0.25;
+              if (s.hp <= 0 && !s.gone) {
+                s.gone = true; kills++; stat(); A.burst(s.x, s.y, s.color, 16, 220);
+                if (s.type === "big") { add("normal", s.x - 16, s.y); add("normal", s.x + 16, s.y); }
+                const r = Math.random();
+                if (r < 0.05) pups.push({ x: s.x, y: s.y, r: 14, kind: "heart", t: 8 });
+                else if (r < 0.11) pups.push({ x: s.x, y: s.y, r: 14, kind: "rapid", t: 8 });
+              }
+            }
+            if (!s.gone && p.inv <= 0 && hit2(p, s, 4)) {
+              lives--; p.inv = 1.3; stat(); A.burst(p.x, p.y, "#ff8fa3", 20);
+              s.kx = -Math.cos(a) * 500; s.ky = -Math.sin(a) * 500;
+              if (lives <= 0) A.end(kills, `The slimes got you after you splatted ${kills} of them.`);
+            }
+          }
+          slimes = slimes.filter(s => !s.gone);
+          for (const u of pups) {
+            u.t -= dt;
+            if (hit2(p, u)) {
+              u.gone = true;
+              if (u.kind === "heart") { lives = Math.min(5, lives + 1); stat(); A.say("+1 ❤", p.x, p.y - 40, "#ff8fa3"); }
+              else { rapid = 6; A.say("Rapid fire!", p.x, p.y - 40, "#ffd36b"); }
+            }
+          }
+          pups = pups.filter(u => !u.gone && u.t > 0);
+        },
+        draw(g) {
+          grad(g, "#5aa53c", "#3d7a2a");
+          g.fillStyle = "rgba(0,0,0,.08)";
+          for (let i = 0; i < 18; i++) { g.beginPath(); g.ellipse((i * 173) % W, (i * 97) % H, 26, 14, 0, 0, TAU); g.fill(); }
+          for (const u of pups) { g.globalAlpha = u.t < 2 ? (Math.floor(u.t * 8) % 2 ? 1 : 0.3) : 1; emo(g, u.kind === "heart" ? "❤️" : "⚡", u.x, u.y, 28); g.globalAlpha = 1; }
+          for (const s of slimes) {
+            const sq = 1 + Math.sin(s.ph) * 0.08;
+            g.save(); g.translate(s.x, s.y); g.scale(1 / sq, sq);
+            g.fillStyle = s.flash > 0 ? "#fff" : s.color;
+            g.beginPath(); g.moveTo(-s.r, s.r * 0.7); g.quadraticCurveTo(-s.r * 1.1, -s.r, 0, -s.r); g.quadraticCurveTo(s.r * 1.1, -s.r, s.r, s.r * 0.7); g.closePath(); g.fill();
+            g.restore();
+            const a = Math.atan2(p.y - s.y, p.x - s.x), e = s.r * 0.32;
+            for (const k of [-1, 1]) {
+              g.fillStyle = "#fff"; g.beginPath(); g.arc(s.x + k * e, s.y - s.r * 0.1, s.r * 0.22, 0, TAU); g.fill();
+              g.fillStyle = "#1b1030"; g.beginPath(); g.arc(s.x + k * e + Math.cos(a) * 2, s.y - s.r * 0.1 + Math.sin(a) * 2, s.r * 0.11, 0, TAU); g.fill();
+            }
+          }
+          g.save(); g.shadowColor = "#5fe0ff"; g.shadowBlur = 12; g.fillStyle = "#c9f6ff";
+          for (const b of bolts) { g.beginPath(); g.arc(b.x, b.y, 5, 0, TAU); g.fill(); }
+          g.restore();
+          if (!(p.inv > 0 && Math.floor(p.inv * 12) % 2)) buddy(g, p.x, p.y - 4, p.r, "#5b8cff", { hat: "wizard", look: p.look, step: p.step });
+          if (mouseAim) { g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 2; g.beginPath(); g.arc(aim.x, aim.y, 10, 0, TAU); g.moveTo(aim.x - 16, aim.y); g.lineTo(aim.x + 16, aim.y); g.moveTo(aim.x, aim.y - 16); g.lineTo(aim.x, aim.y + 16); g.stroke(); }
+          txt(g, `Slimes: ${kills}`, W - 16, 24, 22, "#fff", { align: "right", stroke: "#1b1030", lw: 4 });
+          txt(g, "❤️".repeat(lives), 14, 24, 16, "#fff", { align: "left", font: EMO });
+          if (rapid > 0) txt(g, `⚡ ${Math.ceil(rapid)}s`, 14, 50, 16, "#fff", { align: "left", stroke: "#1b1030", lw: 4 });
+        },
+      });
+      A.cv.addEventListener("pointermove", e => { if (e.pointerType === "mouse") mouseAim = true; });
+      stat();
+    },
+  };
+
+  // ---------- A5. Brick Blaster ----------
+  GAMES["brick-blaster"] = {
+    best: "high", unit: "points",
+    run(ctx) {
+      const TOP = 44, BW = 70, BH = 22, COLS = 10, OX = (W - COLS * (BW + 4)) / 2 + 2;
+      const pad = { x: W / 2, w: 110, y: H - 40, wideT: 0 };
+      const ROWC = ["#ff4d6d", "#ff9f43", "#ffd36b", "#7dde6a", "#19b3e0", "#b28dff", "#ff7ad6"];
+      let balls = [], bricks = [], pups = [], lives = 3, score = 0, level = 1, mouse = false;
+      const stat = () => ctx.status(`${hearts(lives)} · Level ${level} · ${score} points`);
+      const baseSpeed = () => 360 + level * 25;
+      function layout() {
+        bricks = [];
+        const rows = Math.min(7, 4 + level);
+        for (let r = 0; r < rows; r++) for (let c = 0; c < COLS; c++) {
+          const pat = (level - 1) % 4;
+          if (pat === 1 && (r + c) % 2) continue;
+          if (pat === 2 && (c < r / 1.5 || c > COLS - 1 - r / 1.5)) continue;
+          if (pat === 3 && (c === 4 || c === 5) && r % 2) continue;
+          bricks.push({ x: OX + c * (BW + 4), y: TOP + 20 + r * (BH + 4), hp: level > 1 && r < 2 ? 2 : 1, color: ROWC[r % ROWC.length] });
+        }
+      }
+      const reset = () => { balls = [{ x: pad.x, y: pad.y - 12, vx: 0, vy: 0, r: 8, stuck: true }]; };
+      const launch = () => { for (const b of balls) if (b.stuck) { b.stuck = false; const a = rnd(-0.4, 0.4), s = baseSpeed(); b.vx = Math.sin(a) * s; b.vy = -Math.cos(a) * s; } };
+      layout(); reset();
+      const A = arcade(ctx, {
+        title: "Brick Blaster",
+        help: ["Move the board with ◀ ▶ or the mouse. Launch with Space or a click.", "Smash every brick to clear the level. Don't let the ball fall!", "Catch power-ups: ↔ wide board, ●●● multiball, 🐢 slow ball."],
+        buttons: [["left", "◀"], ["action", "Launch"], ["right", "▶"]],
+        update(dt) {
+          const dir = (A.held.has("right") ? 1 : 0) - (A.held.has("left") ? 1 : 0);
+          pad.x += dir * 560 * dt;
+          if (mouse || A.ptr.down) pad.x += clamp(A.ptr.x - pad.x, -900 * dt, 900 * dt);
+          pad.wideT -= dt; pad.w = pad.wideT > 0 ? 170 : 110;
+          pad.x = clamp(pad.x, pad.w / 2, W - pad.w / 2);
+          if (A.hit.has("action") || A.hit.has("up") || A.ptr.tap) launch();
+          for (const b of balls) {
+            if (b.stuck) { b.x = pad.x; b.y = pad.y - 12; continue; }
+            for (let k = 0; k < 3; k++) {
+              const sdt = dt / 3;
+              b.x += b.vx * sdt; b.y += b.vy * sdt;
+              if (b.x < b.r && b.vx < 0) b.vx *= -1;
+              if (b.x > W - b.r && b.vx > 0) b.vx *= -1;
+              if (b.y < TOP + b.r && b.vy < 0) b.vy *= -1;
+              if (b.vy > 0 && b.y + b.r >= pad.y && b.y - b.r < pad.y + 14 && Math.abs(b.x - pad.x) < pad.w / 2 + b.r) {
+                const s = Math.hypot(b.vx, b.vy), a = clamp((b.x - pad.x) / (pad.w / 2), -1, 1) * 1.05;
+                b.vx = Math.sin(a) * s; b.vy = -Math.abs(Math.cos(a) * s); b.y = pad.y - b.r;
+              }
+              for (const br of bricks) {
+                if (br.gone) continue;
+                const cx = clamp(b.x, br.x, br.x + BW), cy = clamp(b.y, br.y, br.y + BH), dx = b.x - cx, dy = b.y - cy;
+                if (dx * dx + dy * dy > b.r * b.r) continue;
+                if (Math.abs(dx) > Math.abs(dy)) { b.vx = Math.sign(dx || -b.vx) * Math.abs(b.vx); b.x = cx + Math.sign(dx || 1) * b.r; }
+                else { b.vy = Math.sign(dy || -b.vy) * Math.abs(b.vy); b.y = cy + Math.sign(dy || 1) * b.r; }
+                br.hp--; br.flash = 0.08;
+                if (br.hp <= 0) {
+                  br.gone = true; score += 10 * level; stat(); A.burst(br.x + BW / 2, br.y + BH / 2, br.color, 10, 180);
+                  const r = Math.random();
+                  if (r < 0.13) pups.push({ x: br.x + BW / 2, y: br.y + BH / 2, kind: pick(["wide", "multi", "slow"]) });
+                }
+                break;
+              }
+            }
+            if (b.y > H + 20) b.gone = true;
+          }
+          balls = balls.filter(b => !b.gone);
+          bricks = bricks.filter(br => !br.gone);
+          for (const br of bricks) if (br.flash) br.flash -= dt;
+          if (!balls.length) {
+            lives--; stat();
+            if (lives <= 0) return A.end(score, `You reached level ${level} with ${score} points.`);
+            A.say("Ball lost!", W / 2, H / 2, "#ff8fa3", 26); reset();
+          }
+          if (!bricks.length) { level++; stat(); layout(); reset(); pups = []; A.say(`Level ${level}!`, W / 2, H / 2, "#ffd36b", 34); }
+          for (const u of pups) {
+            u.y += 170 * dt;
+            if (u.y > pad.y - 8 && u.y < pad.y + 18 && Math.abs(u.x - pad.x) < pad.w / 2 + 10) {
+              u.gone = true;
+              if (u.kind === "wide") { pad.wideT = 12; A.say("Wide board!", pad.x, pad.y - 40, "#ffd36b"); }
+              else if (u.kind === "slow") { for (const b of balls) if (!b.stuck) { b.vx *= 0.7; b.vy *= 0.7; } A.say("Slow ball!", pad.x, pad.y - 40, "#ffd36b"); }
+              else {
+                const extra = [];
+                for (const b of balls) if (!b.stuck) for (const t of [-0.5, 0.5]) { const s = Math.hypot(b.vx, b.vy), a = Math.atan2(b.vy, b.vx) + t; extra.push({ ...b, vx: Math.cos(a) * s, vy: Math.sin(a) * s }); }
+                balls.push(...extra.slice(0, 12)); A.say("Multiball!", pad.x, pad.y - 40, "#ffd36b");
+              }
+            }
+          }
+          pups = pups.filter(u => !u.gone && u.y < H + 20);
+        },
+        draw(g) {
+          grad(g, "#0b0b24", "#24164f");
+          g.strokeStyle = "rgba(178,141,255,.08)";
+          for (let x = 0; x < W; x += 40) { g.beginPath(); g.moveTo(x, TOP); g.lineTo(x, H); g.stroke(); }
+          g.fillStyle = "#3a2f6e"; g.fillRect(0, TOP - 4, W, 4);
+          for (const br of bricks) {
+            rr(g, br.x, br.y, BW, BH, 5); g.fillStyle = br.flash > 0 ? "#fff" : br.color; g.fill();
+            g.fillStyle = "rgba(255,255,255,.3)"; g.fillRect(br.x + 4, br.y + 3, BW - 8, 4);
+            if (br.hp > 1) { g.strokeStyle = "#fff"; g.lineWidth = 2; rr(g, br.x + 2, br.y + 2, BW - 4, BH - 4, 4); g.stroke(); }
+          }
+          for (const u of pups) {
+            rr(g, u.x - 20, u.y - 11, 40, 22, 11); g.fillStyle = "#fff"; g.fill();
+            if (u.kind === "slow") emo(g, "🐢", u.x, u.y + 1, 16); else txt(g, u.kind === "wide" ? "↔" : "●●●", u.x, u.y + 1, u.kind === "wide" ? 18 : 11, "#a3166c");
+          }
+          buddy(g, pad.x, pad.y - 28, 16, "#ff9f43", { hat: "cap", hatColor: "#1252ad", look: clamp((balls[0]?.x - pad.x) / 100 || 0, -1, 1) });
+          rr(g, pad.x - pad.w / 2, pad.y, pad.w, 14, 7); g.fillStyle = "#19b3e0"; g.fill();
+          g.fillStyle = "#a3166c"; g.fillRect(pad.x - pad.w / 2 + 10, pad.y + 5, pad.w - 20, 4);
+          g.fillStyle = `rgba(25,179,224,${0.3 + Math.random() * 0.3})`; g.fillRect(pad.x - pad.w / 3, pad.y + 15, pad.w / 1.5, 4);
+          g.save(); g.shadowColor = "#fff"; g.shadowBlur = 12; g.fillStyle = "#fff";
+          for (const b of balls) { g.beginPath(); g.arc(b.x, b.y, b.r, 0, TAU); g.fill(); }
+          g.restore();
+          txt(g, hearts(lives), 14, 22, 16, "#fff", { align: "left", font: EMO });
+          txt(g, `Level ${level}`, W / 2, 22, 18, "#fff");
+          txt(g, `${score}`, W - 16, 22, 20, "#fff", { align: "right" });
+          if (balls.some(b => b.stuck)) txt(g, "Press Space or click to launch", W / 2, H - 90, 18, "rgba(255,255,255,.7)", { font: BODY });
+        },
+      });
+      A.cv.addEventListener("pointermove", e => { if (e.pointerType === "mouse") mouse = true; });
+      stat();
+    },
+  };
+
+  // ---------- A6. Sumo Bump ----------
+  GAMES["sumo-bump"] = {
+    best: "high", unit: "knockouts",
+    run(ctx) {
+      const C = { x: W / 2, y: 248 }, RING = 180;
+      const COLORS = ["#ff4d6d", "#7dde6a", "#ff9f43", "#b28dff"];
+      let round = 1, lives = 3, kos = 0, me, foes = [], wait = 0, state = "fight";
+      const stat = () => ctx.status(`${hearts(lives)} · Round ${round} · ${kos} knockouts`);
+      const body = (x, y, color, ai) => ({ x, y, vx: 0, vy: 0, r: 26, m: 1, color, ai, cd: rnd(0.5, 1.5), out: false, fall: 0, look: 1, step: 0, face: { x: 1, y: 0 } });
+      function setup() {
+        me = body(C.x - 110, C.y, "#5b8cff", false);
+        const n = Math.min(3, 1 + Math.floor((round - 1) / 2));
+        foes = [];
+        for (let i = 0; i < n; i++) { const a = -0.6 + (n > 1 ? i * 1.2 / (n - 1) : 0.6); foes.push(body(C.x + Math.cos(a) * 110, C.y + Math.sin(a) * 110, COLORS[i % COLORS.length], true)); }
+        state = "fight";
+      }
+      const dash = (b, dx, dy) => { if (b.cd > 0) return; const l = Math.hypot(dx, dy) || 1; b.vx += dx / l * 520; b.vy += dy / l * 520; b.cd = 1.1; A.burst(b.x - dx / l * 20, b.y - dy / l * 20, "#fff", 8, 140); };
+      setup();
+      const A = arcade(ctx, {
+        title: "Sumo Bump",
+        help: ["Push the other wrestlers out of the ring! Move with the arrow keys (or hold and drag).", "Press Space to do a big dash. It has a short cooldown.", "Don't fall out yourself! Each round brings more wrestlers."],
+        buttons: [["left", "◀"], ["up", "▲"], ["down", "▼"], ["right", "▶"], ["action", "Dash"]],
+        update(dt) {
+          if (state !== "fight") {
+            wait -= dt;
+            for (const b of [me, ...foes]) if (b.out) b.fall += dt;
+            if (wait <= 0) { if (state === "won") round++; setup(); stat(); A.say(`Round ${round}!`, W / 2, 120, "#ffd36b", 32); }
+            return;
+          }
+          const all = [me, ...foes];
+          const m = moveInput(A);
+          let ax = m.x, ay = m.y;
+          if (A.ptr.down) { const dx = A.ptr.x - me.x, dy = A.ptr.y - me.y, d = Math.hypot(dx, dy); if (d > 10) { ax = dx / d; ay = dy / d; } }
+          if (ax || ay) me.face = { x: ax, y: ay };
+          if (!me.out) {
+            me.vx += ax * 900 * dt; me.vy += ay * 900 * dt;
+            if (A.hit.has("action")) dash(me, me.face.x, me.face.y);
+          }
+          const pow = Math.min(1.2, 0.58 + round * 0.08);
+          for (const f of foes) {
+            if (f.out) continue;
+            let tx = me.x - f.x, ty = me.y - f.y;
+            const dc = Math.hypot(f.x - C.x, f.y - C.y);
+            if (dc > RING * 0.72) { tx = (C.x - f.x) * 2 + tx * 0.3; ty = (C.y - f.y) * 2 + ty * 0.3; }
+            const l = Math.hypot(tx, ty) || 1;
+            f.vx += tx / l * 760 * pow * dt; f.vy += ty / l * 760 * pow * dt;
+            const dm = Math.hypot(me.x - f.x, me.y - f.y);
+            if (!me.out && dm < 170 && dm > 60 && f.cd <= 0 && Math.random() < dt * (round < 2 ? 0.5 : 1.3) * pow) dash(f, me.x - f.x, me.y - f.y);
+          }
+          for (const b of all) {
+            if (b.out) { b.fall += dt; continue; }
+            b.cd -= dt;
+            const fr = 1 - Math.min(1, 2.4 * dt);
+            b.vx *= fr; b.vy *= fr;
+            const sp = Math.hypot(b.vx, b.vy), max = b.cd > 0.8 ? 700 : 290;
+            if (sp > max) { b.vx *= max / sp; b.vy *= max / sp; }
+            b.x += b.vx * dt; b.y += b.vy * dt;
+            if (Math.abs(b.vx) > 5) b.look = Math.sign(b.vx);
+            b.step += dt * sp / 20;
+          }
+          for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+            const a = all[i], b = all[j];
+            if (a.out || b.out) continue;
+            const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+            if (d === 0 || d >= a.r + b.r) continue;
+            const nx = dx / d, ny = dy / d, ov = a.r + b.r - d;
+            a.x -= nx * ov / 2; a.y -= ny * ov / 2; b.x += nx * ov / 2; b.y += ny * ov / 2;
+            const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+            if (rel > 0) {
+              const j = rel * 1.15;
+              a.vx -= j * nx; a.vy -= j * ny; b.vx += j * nx; b.vy += j * ny;
+              if (rel > 250) A.burst((a.x + b.x) / 2, (a.y + b.y) / 2, "#ffd36b", 8, 160);
+            }
+          }
+          for (const b of all) {
+            if (b.out || Math.hypot(b.x - C.x, b.y - C.y) < RING + b.r * 0.2) continue;
+            b.out = true;
+            if (b === me) {
+              lives--; stat(); A.say("You're out!", W / 2, 120, "#ff8fa3", 30);
+              if (lives <= 0) return A.end(kos, `You knocked ${kos} wrestlers out of the ring and reached round ${round}.`);
+              state = "lost"; wait = 1.4;
+            } else { kos++; stat(); A.say("Knockout! +1", b.x, b.y - 50, "#7dffb0"); }
+          }
+          if (state === "fight" && foes.every(f => f.out)) { state = "won"; wait = 1.4; A.say("Round won!", W / 2, 120, "#7dffb0", 30); }
+        },
+        draw(g) {
+          g.fillStyle = "#3b2a1a"; g.fillRect(0, 0, W, H);
+          g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 2;
+          for (let y = 0; y < H; y += 30) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+          g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(C.x, C.y + 16, RING + 30, RING * 0.9 + 26, 0, 0, TAU); g.fill();
+          g.fillStyle = "#e8cf8f"; g.beginPath(); g.arc(C.x, C.y, RING + 22, 0, TAU); g.fill();
+          g.fillStyle = "#d9bc78"; g.beginPath(); g.arc(C.x, C.y, RING, 0, TAU); g.fill();
+          g.strokeStyle = "#8a5a32"; g.lineWidth = 8; g.beginPath(); g.arc(C.x, C.y, RING, 0, TAU); g.stroke();
+          g.strokeStyle = "#fff"; g.lineWidth = 4; g.beginPath(); g.moveTo(C.x - 30, C.y - 8); g.lineTo(C.x - 30, C.y + 8); g.moveTo(C.x + 30, C.y - 8); g.lineTo(C.x + 30, C.y + 8); g.stroke();
+          const all = [me, ...foes].sort((a, b) => a.y - b.y);
+          for (const b of all) {
+            const s = b.out ? Math.max(0, 1 - b.fall * 1.6) : 1;
+            if (s <= 0) continue;
+            g.save(); g.translate(b.x, b.y); g.scale(s, s);
+            g.fillStyle = "rgba(0,0,0,.2)"; g.beginPath(); g.ellipse(0, b.r * 0.9, b.r, 8, 0, 0, TAU); g.fill();
+            buddy(g, 0, 0, b.r, b.color, { hat: "ninja", hatColor: b === me ? "#ffd36b" : "#1b1030", look: b.look, step: b.step, mood: b.out ? "ouch" : "" });
+            g.fillStyle = b === me ? "#1252ad" : "#5a1048"; g.fillRect(-b.r * 0.9, b.r * 0.45, b.r * 1.8, b.r * 0.22);
+            if (b.cd <= 0 && !b.out && b === me) { g.strokeStyle = "rgba(255,211,107,.8)"; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, b.r + 8, 0, TAU); g.stroke(); }
+            g.restore();
+          }
+          if (me && !me.out) txt(g, "YOU", me.x, me.y - 52, 14, "#ffd36b", { stroke: "#1b1030", lw: 4 });
+          txt(g, `Round ${round}`, W / 2, 24, 22, "#fff");
+          txt(g, hearts(lives), 14, 24, 16, "#fff", { align: "left", font: EMO });
+          txt(g, `KOs ${kos}`, W - 16, 24, 20, "#fff", { align: "right" });
+          txt(g, me.cd > 0 ? "Dash recharging…" : "Dash ready!", W / 2, H - 16, 15, me.cd > 0 ? "rgba(255,255,255,.5)" : "#ffd36b", { font: BODY });
         },
       });
       stat();

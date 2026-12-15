@@ -31,7 +31,20 @@ description: "Free 2D learning games to play in your browser: rockets, monsters,
     </div>
 
     <div id="g-hub">
-      <div class="head"><div><h2>Action games</h2><p class="g-sub">Just for fun: dodge, shoot, run and brawl. Keyboard, mouse or touch.</p></div></div>
+      <div class="head"><div><h2>Featured</h2><p class="g-sub">Our most detailed games, with full characters, lighting and effects.</p></div></div>
+      <div class="g-grid g-feat">
+        {%- for g in games.featured %}
+        <a class="g-card big feat" href="#{{ g.id }}" data-game="{{ g.id }}" style="--c:{{ g.color }}">
+          <span class="g-icon" aria-hidden="true">{{ g.icon }}</span>
+          <span class="g-meta"><span>{{ g.subject }}</span><span>{{ g.time }}</span></span>
+          <strong>{{ g.title }}</strong>
+          <small>{{ g.blurb }}</small>
+          <span class="g-best" data-best="{{ g.id }}"></span>
+          <span class="g-play">Play ▶</span>
+        </a>
+        {%- endfor %}
+      </div>
+      <div class="head g-quiz-head"><div><h2>Action games</h2><p class="g-sub">Just for fun: dodge, shoot, run and brawl. Keyboard, mouse or touch.</p></div></div>
       <div class="g-grid">
         {%- set big = true %}
         {%- for g in games.action %}

@@ -1,7 +1,14 @@
 # Games on the Games page. Each "id" must match a game in src/js/arcade.js (arcade)
 # or src/js/games.js (quiz). Change the title, blurb, subject, icon or colour freely.
 
-# Pure action games, just for fun, shown first
+# Featured games with detailed characters, lighting and effects, shown first
+featured:
+  - { id: shadow-blade, title: Shadow Blade, icon: "⚔️", subject: Sword brawler, time: Waves, color: "#6b1630", blurb: "An armoured knight against waves of hooded soldiers and horned brutes. 3-hit combos, dodge dashes and heavy finishers in a burning temple." }
+  - { id: dragon-rider, title: Dragon Rider, icon: "🐉", subject: Aerial combat, time: Endless, color: "#c25a6a", blurb: "Ride a red dragon through a sunset sky. Breathe fire on wyverns, bat swarms, ballista towers and shadow drakes." }
+  - { id: night-drive, title: Night Drive, icon: "🏎️", subject: Racing, time: Time attack, color: "#2a0f4a", blurb: "Race a neon city highway at night. Hills, curves, traffic and nitro. Every lap adds 30 seconds." }
+  - { id: dead-light, title: Dead Light, icon: "🔦", subject: Survival shooter, time: Waves, color: "#1a2420", blurb: "Lights out. Only your flashlight cuts through the dark as the undead close in. Watch for glowing eyes." }
+
+# Pure action games, just for fun
 action:
   - { id: sky-ace, title: Sky Ace, icon: "✈️", subject: Shooter, time: Endless, color: "#1252ad", blurb: "Fly a little plane, blast drones and gunships, grab power-ups and take down giant airship bosses." }
   - { id: rooftop-ninja, title: Rooftop Ninja, icon: "🥷", subject: Runner, time: Endless, color: "#2e1d5e", blurb: "Sprint across the city rooftops at night. Double jump the gaps, dodge crates, grab coins." }

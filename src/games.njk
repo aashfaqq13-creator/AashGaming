@@ -1,0 +1,67 @@
+---
+layout: base.njk
+permalink: games.html
+title: Games
+nav: games
+description: "Free 2D learning games to play in your browser: rockets, monsters, jungle runs and more, plus quick quizzes."
+---
+<section class="band dark">
+  <div class="wrap">
+    <div class="gp-intro">
+      <div>
+        <h1>Play &amp; learn</h1>
+        <p>Fly rockets, battle monsters and race through the jungle, and learn something while you play. No sign-up and nothing to download. Your best scores are saved on your device.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="arcade">
+  <div class="wrap">
+    <div class="g-stage" id="g-stage" hidden tabindex="-1" aria-labelledby="g-title">
+      <div class="g-top">
+        <button class="btn ghost-light g-back" type="button" id="g-back">← All games</button>
+        <div>
+          <small class="g-subject" id="g-subject"></small>
+          <h2 id="g-title"></h2>
+        </div>
+        <p class="g-status" id="g-status" aria-live="polite"></p>
+      </div>
+      <div class="g-body" id="g-body"></div>
+    </div>
+
+    <div id="g-hub">
+      <div class="head"><div><h2>Arcade games</h2><p class="g-sub">2D games with characters. Use the keyboard, mouse or touch.</p></div></div>
+      <div class="g-grid">
+        {%- set big = true %}
+        {%- for g in games.arcade %}
+        <a class="g-card{{ ' big' if big }}" href="#{{ g.id }}" data-game="{{ g.id }}" style="--c:{{ g.color }}">
+          {%- if g.icon %}<span class="g-icon" aria-hidden="true">{{ g.icon }}</span>{% endif %}
+          <span class="g-meta"><span>{{ g.subject }}</span><span>{{ g.time }}</span></span>
+          <strong>{{ g.title }}</strong>
+          <small>{{ g.blurb }}</small>
+          <span class="g-best" data-best="{{ g.id }}"></span>
+          <span class="g-play">Play ▶</span>
+        </a>
+        {%- endfor %}
+      </div>
+      <div class="head g-quiz-head"><div><h2>Quick quizzes</h2><p class="g-sub">Short brain games when you have a minute.</p></div></div>
+      <div class="g-grid">
+        {%- set big = false %}
+        {%- for g in games.quiz %}
+        <a class="g-card{{ ' big' if big }}" href="#{{ g.id }}" data-game="{{ g.id }}" style="--c:{{ g.color }}">
+          {%- if g.icon %}<span class="g-icon" aria-hidden="true">{{ g.icon }}</span>{% endif %}
+          <span class="g-meta"><span>{{ g.subject }}</span><span>{{ g.time }}</span></span>
+          <strong>{{ g.title }}</strong>
+          <small>{{ g.blurb }}</small>
+          <span class="g-best" data-best="{{ g.id }}"></span>
+          <span class="g-play">Play ▶</span>
+        </a>
+        {%- endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="{{ '/js/arcade.js' | rel(page.url) }}" defer></script>
+<script src="{{ '/js/games.js' | rel(page.url) }}" defer></script>

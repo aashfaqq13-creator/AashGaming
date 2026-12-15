@@ -1,0 +1,28 @@
+# Games on the Games page. Each "id" must match a game in src/js/arcade.js (arcade)
+# or src/js/games.js (quiz). Change the title, blurb, subject, icon or colour freely.
+
+# 2D arcade games with characters, shown first
+arcade:
+  - { id: rocket-hop, title: Rocket Hop, icon: "🚀", subject: Maths, time: Endless, color: "#3b2580", blurb: "Boost your rocket through space and fly through the gap with the right answer." }
+  - { id: monster-quest, title: Monster Maths Quest, icon: "🗡️", subject: Times tables, time: Endless, color: "#a3166c", blurb: "Your knight battles slimes, bats, golems and a dragon. Every right answer is an attack!" }
+  - { id: animal-run, title: Animal Run, icon: "🐒", subject: Science, time: Endless, color: "#2f7a2f", blurb: "Run through the jungle and grab the mammals, birds, reptiles or insects. Jump over the rest." }
+  - { id: sky-climber, title: Sky Climber, icon: "🗼", subject: Real-world heights, time: Endless, color: "#0e7fa3", blurb: "Bounce higher and higher past a giraffe, the Eiffel Tower and the world's tallest building." }
+  - { id: number-blaster, title: Number Blaster, icon: "👽", subject: Number rules, time: Endless, color: "#241446", blurb: "Fly an alien saucer and blast only the even numbers, multiples or primes." }
+  - { id: treasure-grid, title: Treasure Grid, icon: "🏴‍☠️", subject: Map skills, time: Endless, color: "#06465c", blurb: "Read the map grid, run your pirate to the right square and dig up the treasure. Dodge the crabs!" }
+  - { id: word-worm, title: Word Worm, icon: "🐛", subject: Spelling, time: Endless, color: "#4f2b96", blurb: "Steer a hungry worm to eat letters in the right order and spell the word." }
+  - { id: mole-mayhem, title: Mole Mayhem, icon: "🔨", subject: Grammar, time: 60 sec, color: "#7a4a2a", blurb: "Moles pop up holding words. Whack the nouns, verbs or adjectives before they hide." }
+  - { id: healthy-hero, title: Healthy Hero, icon: "🥦", subject: Healthy eating, time: Endless, color: "#1a7a4a", blurb: "Help the chef catch healthy food falling from the sky and dodge the junk." }
+  - { id: recycle-rush, title: Recycle Rush, icon: "♻️", subject: Environment, time: Endless, color: "#1252ad", blurb: "Drive the recycling robot and drop every item in the right bin before time runs out." }
+
+# Short quiz games, shown underneath
+quiz:
+  - { id: quick-maths, title: Quick Maths, subject: Maths, time: 45 sec, color: "#a3166c", blurb: "Answer as many sums as you can before the clock runs out. It gets harder as you go." }
+  - { id: type-sprint, title: Type Sprint, subject: Typing, time: 30 sec, color: "#1252ad", blurb: "Type each word as fast as you can and find out your words per minute." }
+  - { id: capital-quest, title: Capital Quest, subject: Geography, time: 10 questions, color: "#0e7fa3", blurb: "Pick the right capital city for countries from all over the world." }
+  - { id: element-match, title: Element Match, subject: Science, time: 2 min, color: "#3b2580", blurb: "Flip cards to pair each chemical symbol with its element. Fewer moves is better." }
+  - { id: word-scramble, title: Word Scramble, subject: Spelling, time: 60 sec, color: "#4f2b96", blurb: "Unscramble the letters using the clue. Science, space and gaming words." }
+  - { id: binary-bits, title: Binary Bits, subject: Computing, time: 60 sec, color: "#06465c", blurb: "Switch bits on and off to build the number in binary, the way computers count." }
+  - { id: sort-it-out, title: Sort It Out, subject: Science, time: 5 rounds, color: "#5a1048", blurb: "Tap things in the right order: planets, sizes, units of data and time." }
+  - { id: code-breaker, title: Code Breaker, subject: Logic, time: 10 tries, color: "#241446", blurb: "Crack the secret four-colour code using clues after each guess." }
+  - { id: which-came-first, title: Which Came First?, subject: Gaming history, time: 10 rounds, color: "#7f0f53", blurb: "Two classic games. Pick the one that came out first and learn the years." }
+  - { id: word-guess, title: Word Guess, subject: Vocabulary, time: 6 lives, color: "#1b1840", blurb: "Guess the hidden word one letter at a time. How many can you get in a row?" }

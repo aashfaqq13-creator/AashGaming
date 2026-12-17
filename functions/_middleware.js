@@ -2,8 +2,12 @@
 //
 // While SITE_PASSWORD is set in Cloudflare (Settings → Variables and secrets),
 // visitors must enter SITE_USERNAME and SITE_PASSWORD to see the site.
-// To open the site to everyone at launch: delete SITE_PASSWORD in Cloudflare
-// (or delete this file), then redeploy.
+// To open or lock the site, flip LOCKED below and push. (Deleting SITE_PASSWORD in Cloudflare
+// also opens it.)
+
+// Quick switch: false = site open to everyone; true = password lock on
+// (the lock also needs SITE_PASSWORD set in Cloudflare).
+const LOCKED = false;
 
 const encoder = new TextEncoder();
 
@@ -17,7 +21,7 @@ function same(a, b) {
 
 export async function onRequest({ request, env, next }) {
   const password = env.SITE_PASSWORD;
-  if (!password) return next(); // no password set: the site is open
+  if (!LOCKED || !password) return next(); // lock off or no password: the site is open
 
   const user = env.SITE_USERNAME || "aashgaming";
   const header = request.headers.get("Authorization") || "";

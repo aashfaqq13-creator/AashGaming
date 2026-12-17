@@ -447,6 +447,20 @@
   const $status = document.getElementById("g-status");
   const $body = document.getElementById("g-body");
   let cleanup = [];
+  const sfx = name => window.AG_SFX && window.AG_SFX.play(name);
+  const $sound = document.getElementById("g-sound");
+  if ($sound && window.AG_SFX) window.AG_SFX.bind($sound); else if ($sound) $sound.hidden = true;
+
+  // Quiz sounds: the quizzes mark answers with "ok" / "bad" / "shake" classes, so listen for those
+  new MutationObserver(list => {
+    let mark = null;
+    for (const m of list) {
+      const was = ` ${m.oldValue || ""} `, now = ` ${m.target.className} `;
+      for (const c of ["ok", "bad", "shake", "wrong"]) if (now.includes(` ${c} `) && !was.includes(` ${c} `)) mark = mark === "bad" || c !== "ok" ? "bad" : "good";
+    }
+    if (mark) sfx(mark);
+  }).observe(document.getElementById("g-body"), { subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+  document.getElementById("g-body").addEventListener("click", e => { if (e.target.closest("button:not(:disabled)") && !e.target.closest(".g-cv-wrap")) sfx("click"); });
 
   const fmtBest = (g, v) => `${v} ${g.unit}`;
   function showBests() {
@@ -477,9 +491,11 @@
       onStop(fn) { cleanup.push(fn); },
       countdown(sec, tick, end) {
         const until = Date.now() + sec * 1000;
+        let shown = -1;
         const loop = () => {
           const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
           tick(left);
+          if (left !== shown) { shown = left; if (left > 0 && left <= 5) sfx("tick"); }
           if (left === 0) { clearInterval(t); end(); }
         };
         const t = setInterval(loop, 250);
@@ -492,6 +508,7 @@
         let record = false;
         if (score != null && (prev == null || (g.best === "low" ? score < prev : score > prev))) { store.set(id, score); record = prev != null; }
         const best = store.get(id);
+        sfx(record || (score != null && prev == null) ? "win" : "over");
         $status.textContent = "Game over";
         const again = h("button", { class: "btn", type: "button", text: "Play again", onclick: () => start(id) });
         $body.replaceChildren(h("div", { class: "g-end" },

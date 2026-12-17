@@ -26,6 +26,7 @@ description: "Free 2D learning games to play in your browser: rockets, monsters,
           <h2 id="g-title"></h2>
         </div>
         <p class="g-status" id="g-status" aria-live="polite"></p>
+        <button class="btn ghost-light g-sound" type="button" id="g-sound" aria-pressed="true">🔊 Sound on</button>
       </div>
       <div class="g-body" id="g-body"></div>
     </div>
@@ -90,5 +91,6 @@ description: "Free 2D learning games to play in your browser: rockets, monsters,
   </div>
 </section>
 
+<script src="{{ '/js/sfx.js' | rel(page.url) }}" defer></script>
 <script src="{{ '/js/arcade.js' | rel(page.url) }}" defer></script>
 <script src="{{ '/js/games.js' | rel(page.url) }}" defer></script>

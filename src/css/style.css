@@ -523,6 +523,7 @@ button,input{font:inherit}
 .g-stage{background:var(--card);border-radius:16px;border-top:6px solid var(--c,var(--accent));padding:20px clamp(16px,3vw,32px) 32px;box-shadow:0 1px 0 var(--line);outline:none;scroll-margin-top:90px}
 .g-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:24px}
 .g-top h2{font-size:clamp(26px,3vw,32px)}
+.g-sound{padding:8px 14px;font-size:14px}
 .g-subject{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .g-status{margin:0 0 0 auto;font-weight:600;font-size:17px;color:var(--hl);font-variant-numeric:tabular-nums}
 .g-play-area,.g-end{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;max-width:720px;margin:0 auto}

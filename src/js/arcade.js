@@ -117,6 +117,10 @@
   // ---------- The engine: canvas, controls, loop, particles, start screen ----------
   const KEYS = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", a: "left", d: "right", w: "up", s: "down", " ": "action", x: "b1", c: "b2", z: "b3", Shift: "b4" };
 
+  // Sound effects (js/sfx.js): the engine plays them for its own events, so every game gets sound
+  const sfx = name => window.AG_SFX && window.AG_SFX.play(name);
+  const SAY = { "#7dffb0": "good", "#ffd36b": "coin", "#ff8fa3": "bad", "#ff4d6d": "bad" };
+
   function arcade(ctx, cfg) {
     const wrap = document.createElement("div"); wrap.className = "g-cv-wrap";
     const cv = document.createElement("canvas"); cv.className = "g-cv";
@@ -127,7 +131,7 @@
     wrap.append(cv);
 
     const A = { g, cv, dpr, stop: 0, shakeAmt: 0, t: 0, held: new Set(), hit: new Set(), ptr: { x: W / 2, y: H / 2, sx: 0, sy: 0, down: false, tap: false, release: false }, started: false, over: false, parts: [] };
-    const begin = () => { if (!A.started && !A.over) { A.started = true; cfg.start && cfg.start(); } };
+    const begin = () => { if (!A.started && !A.over) { A.started = true; sfx("start"); cfg.start && cfg.start(); } };
     const keyOf = e => KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
 
     ctx.on(window, "keydown", e => {
@@ -169,17 +173,20 @@
       wrap.append(pad);
     }
     ctx.body.append(wrap);
+    ctx.onStop(() => window.AG_SFX && window.AG_SFX.hum(null));
 
-    A.shake = a => { A.shakeAmt = Math.max(A.shakeAmt, a); };
+    A.shake = a => { A.shakeAmt = Math.max(A.shakeAmt, a); if (A.started) sfx(a >= 10 ? "boom" : a >= 5 ? "thud" : "hit"); };
     A.hitstop = t => { A.stop = Math.max(A.stop, t); };
     A.sparks = (x, y, color, n = 12, sp = 300, o = {}) => {
+      if (A.started) sfx("hit");
       for (let i = 0; i < n; i++) { const a = (o.dir != null ? o.dir + rnd(-(o.spread || 0.8), o.spread || 0.8) : rnd(0, TAU)), v = rnd(sp * 0.3, sp); A.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rnd(o.rmin || 1.5, o.rmax || 3.5), color, life: rnd(0.2, o.life || 0.5), max: o.life || 0.5, g: o.g ?? 500, add: true, grow: o.grow }); }
     };
     A.burst = (x, y, color, n = 14, sp = 200) => {
+      if (A.started) sfx("pop");
       for (let i = 0; i < n; i++) { const a = rnd(0, TAU), s = rnd(sp * 0.3, sp); A.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, r: rnd(2, 5), color, life: rnd(0.4, 0.8), max: 0.8, g: 400 }); }
     };
-    A.say = (text, x, y, color = "#fff", size = 22) => A.parts.push({ text, x: clamp(x, 120, W - 120), y, vx: 0, vy: -45, life: 1.5, max: 1.5, color, size });
-    A.end = (score, msg) => { if (A.over) return; A.over = true; ctx.after(1000, () => ctx.finish(score, msg)); };
+    A.say = (text, x, y, color = "#fff", size = 22) => (A.started && sfx(SAY[color] || "blip"), A.parts.push({ text, x: clamp(x, 120, W - 120), y, vx: 0, vy: -45, life: 1.5, max: 1.5, color, size }));
+    A.end = (score, msg) => { if (A.over) return; A.over = true; sfx("over"); ctx.after(1000, () => ctx.finish(score, msg)); };
 
     function intro() {
       g.fillStyle = "rgba(10,10,30,.74)"; g.fillRect(0, 0, W, H);
@@ -363,7 +370,7 @@
           if (A.ptr.down) ship.x += clamp(A.ptr.x - ship.x, -440 * dt, 440 * dt);
           ship.x = clamp(ship.x, 40, W - 40);
           fireT -= dt; bannerT -= dt;
-          if ((A.held.has("action") || A.ptr.down) && fireT <= 0) { shots.push({ x: ship.x, y: ship.y - 26 }); fireT = 0.28; }
+          if ((A.held.has("action") || A.ptr.down) && fireT <= 0) { shots.push({ x: ship.x, y: ship.y - 26 }); fireT = 0.28; sfx("laser"); }
           for (const s of shots) s.y -= 560 * dt;
           shots = shots.filter(s => s.y > -10 && !s.gone);
           for (const st of stars) { st.y += st.s * 20 * dt; if (st.y > H) st.y = 0; }
@@ -1988,7 +1995,7 @@
           for (const c of clouds) { c.x -= 60 * c.s * dt; if (c.x < -120) { c.x = W + 60; c.y = rnd(20, H - 40); } }
           if (fireT <= 0) {
             fireT = 0.15;
-            shots.push({ x: p.x + 34, y: p.y + 4, vy: 0 });
+            shots.push({ x: p.x + 34, y: p.y + 4, vy: 0 }); sfx("laser");
             if (triple > 0) { shots.push({ x: p.x + 30, y: p.y + 4, vy: -170 }); shots.push({ x: p.x + 30, y: p.y + 4, vy: 170 }); }
           }
           for (const s of shots) { s.x += 720 * dt; s.y += s.vy * dt; }
@@ -2223,7 +2230,7 @@
           if (target && fireT <= 0) {
             fireT = rapid > 0 ? 0.09 : 0.22;
             const a = Math.atan2(target.y - p.y, target.x - p.x);
-            bolts.push({ x: p.x + Math.cos(a) * 20, y: p.y + Math.sin(a) * 20, vx: Math.cos(a) * 620, vy: Math.sin(a) * 620 });
+            bolts.push({ x: p.x + Math.cos(a) * 20, y: p.y + Math.sin(a) * 20, vx: Math.cos(a) * 620, vy: Math.sin(a) * 620 }); sfx("zap");
           }
           for (const b of bolts) { b.x += b.vx * dt; b.y += b.vy * dt; }
           bolts = bolts.filter(b => !b.gone && b.x > -20 && b.x < W + 20 && b.y > -20 && b.y < H + 20);
@@ -2733,7 +2740,7 @@
         }
         bannerT = 2.2; stat();
       }
-      function startAtk(n) { P.atk = { n, p: 0, dur: n === 3 ? 0.4 : 0.27, hit: new Set() }; P.queue = false; }
+      function startAtk(n) { sfx("swish"); P.atk = { n, p: 0, dur: n === 3 ? 0.4 : 0.27, hit: new Set() }; P.queue = false; }
       const A = arcade(ctx, {
         title: "Shadow Blade",
         help: ["Move with ◀ ▶. Jump with ▲. Dash through attacks with ▼ (or Shift).", "Press Space to swing. Keep pressing for a 3-hit combo. The third hit is a heavy finisher.", "Enemies flash red before they strike. Dash away, then strike back!"],
@@ -2971,6 +2978,7 @@
           }
           raceT += dt;
           const pos = dist % TRACK, pseg = findSeg(pos + playerZ), pct = speed / MAX, dx = dt * 2.1 * pct;
+          window.AG_SFX && window.AG_SFX.hum(pct);
           let dir = (A.held.has("right") ? 1 : 0) - (A.held.has("left") ? 1 : 0);
           if (A.ptr.down) dir = A.ptr.x < W / 3 ? -1 : A.ptr.x > W * 2 / 3 ? 1 : 0;
           steer += (dir - steer) * Math.min(1, dt * 9);
@@ -3281,7 +3289,7 @@
       }
       function fire(f, o) {
         const hy = f.y - 30;
-        shots.push({ x: f.x + f.face * 34, y: hy, vx: f.face * 640, vy: clamp((o.y - f.y) * 1.2, -260, 260), r: 11, owner: f, col: f.pal.aura });
+        shots.push({ x: f.x + f.face * 34, y: hy, vx: f.face * 640, vy: clamp((o.y - f.y) * 1.2, -260, 260), r: 11, owner: f, col: f.pal.aura }); sfx("blast");
       }
       function act(f, o, it, dt) {
         f.cd -= dt; f.inv -= dt; f.comboT -= dt; if (f.comboT <= 0) f.combo = 0;
@@ -3315,7 +3323,7 @@
         const d = Math.hypot(o.x - f.x, o.y - f.y);
         if (it.punch && f.cd <= 0) {
           if (d > 120) { f.rushT = 0.22; const a = Math.atan2(o.y - f.y, o.x - f.x); f.vx = Math.cos(a) * 950; f.vy = Math.sin(a) * 950; f.cd = 0.35; A.sparks(f.x, f.y - 20, f.pal.aura, 6, 160, { g: 0, dir: Math.atan2(-f.vy, -f.vx), spread: 0.3 }); }
-          else { f.combo++; f.comboT = 0.7; const n = ((f.combo - 1) % 3) + 1; f.atk = { n, t: 0 }; f.cd = n === 3 ? 0.42 : 0.2; f.vx += f.face * 120; }
+          else { f.combo++; f.comboT = 0.7; const n = ((f.combo - 1) % 3) + 1; f.atk = { n, t: 0 }; f.cd = n === 3 ? 0.42 : 0.2; sfx("swish"); f.vx += f.face * 120; }
         }
         if (it.blast && f.cd <= 0 && f.ki >= 8) { f.ki -= 8; f.cd = 0.26; f.pose = "blast"; fire(f, o); }
         if (it.beam && f.ki >= 50 && !f.beam) { f.ki -= 50; f.beam = { phase: "charge", t: 0, len: 0 }; }
@@ -3727,7 +3735,7 @@
         const bx = t.x + Math.cos(t.tur) * 26 * t.s, by = t.y + Math.sin(t.tur) * 26 * t.s;
         if (cellAt(bx, by).v) return;
         shells.push({ x: bx, y: by, vx: Math.cos(t.tur) * 400, vy: Math.sin(t.tur) * 400, team: t === me ? 0 : 1, dmg: t.dmg, bounce: 1, life: 3 });
-        t.recoil = 1; t.fireT = t.fire;
+        t.recoil = 1; t.fireT = t.fire; sfx("cannon");
         A.sparks(bx, by, "#ffd36b", 6, 160, { g: 0, dir: t.tur, spread: 0.5 });
         A.parts.push({ x: bx, y: by, vx: 0, vy: 0, r: 10, color: "#ffe2a0", life: 0.08, max: 0.08, add: true, grow: 1 });
         if (t === me) A.shake(2.5);
@@ -4319,7 +4327,7 @@
           if ((A.held.has("action") || (mouseAim && A.ptr.down)) && P.fireT <= 0) {
             P.fireT = 0.12; P.muzzle = 1;
             const a = P.aim + rnd(-0.03, 0.03), mx = chest.x + Math.cos(P.aim) * 40, my = chest.y + Math.sin(P.aim) * 40;
-            bullets.push({ x: mx, y: my, vx: Math.cos(a) * 850, vy: Math.sin(a) * 850, life: 0.9 });
+            bullets.push({ x: mx, y: my, vx: Math.cos(a) * 850, vy: Math.sin(a) * 850, life: 0.9 }); sfx("shoot");
           }
           if (A.hit.has("b1") && P.gren > 0) { P.gren--; grenades.push({ x: chest.x, y: chest.y, vx: P.face * 330 + P.vx * 0.5, vy: -420, t: 1.2 }); }
           if (!boss) cam += (P.x - 260 - cam) * Math.min(1, dt * 4); else cam += (ARENA - cam) * Math.min(1, dt * 3);

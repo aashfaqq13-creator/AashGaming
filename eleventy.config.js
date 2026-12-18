@@ -54,6 +54,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/js");
   eleventyConfig.addPassthroughCopy("src/img");
   eleventyConfig.addPassthroughCopy("src/admin");
+  eleventyConfig.addPassthroughCopy("src/play");
+  eleventyConfig.ignores.add("src/play/**");
   eleventyConfig.ignores.add("src/admin/**");
 
   // Collections: newest first, drafts left out

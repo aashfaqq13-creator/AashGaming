@@ -167,7 +167,8 @@ footer{padding:7px max(2vw,12px);display:flex;flex-wrap:wrap;gap:4px 16px;color:
   </ul>
   <p><b>Sketchfab Standard licence</b> (modified for this game; brand names and logos removed): “2022 Yamaha R1” by Hari, “f1” by Mr_qv90, “Hyperconcept” by Allay Design, “PS1 GT1-Style Model - 1994 Kineto RM-X” by Aike, “LAMBORGHNI” by amir.saeed.anas, “MH-6 Little Bird Helicopter Animated” by OmegaRedZA, “Bell 222 X” by helijah (repainted), “Trotting Cat” by miyapCG, “Free Rogue Model” by notaskammer, “horror game Astronaut” by JCastillo, “a tank” by ahmadradwan8787, “T-Rex” by 20151009, “Robot” by Lagst, “Carpark” by zybau, and the stadium below.</p>
   <p><b>Public domain (CC0)</b>: thanks to <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a> for the Downtown City MegaKit, Medieval Village MegaKit, Ultimate Modular Men and Women, Universal Animation Library, Dinosaur Animated Pack, Ultimate Animated Animals, Ships, Train Pack and Ultimate Gun Pack, and to <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> for the Blaster Kit. Also from Sketchfab: <a href="https://sketchfab.com/3d-models/genos-kart-3d-model-6636efe41fcb44a28654b604503c9b92" target="_blank" rel="noopener">“Genos Kart”</a> by Stuffin3D.com, <a href="https://sketchfab.com/3d-models/arado-ar-234-blitz-140312-bb80afb646724288a5f1f74fe15443b3" target="_blank" rel="noopener">“Arado Ar 234 Blitz”</a> and <a href="https://sketchfab.com/3d-models/dassault-mirage-f1cr-604-24fd0c48b75c4a73a7d0982966158272" target="_blank" rel="noopener">“Dassault Mirage F1CR”</a> by mgg8. Stadium: <a href="https://sketchfab.com/3d-models/soccer-stadium-c404dc671e774f8dbef0f115f75a762d" target="_blank" rel="noopener">“Soccer stadium”</a> by Anton Krupnov (Sketchfab Standard licence).</p>
-  <p><b>Made for this game</b>: trees, plants, rocks, terrain, the city, sounds and the downtown towers are generated in code.</p>
+  <p><b>Added models</b>: “Shapespark low poly plants kit” by <a href="https://github.com/shapespark/shapespark-assets" target="_blank" rel="noopener">Shapespark</a> (CC0). “<a href="https://sketchfab.com/3d-models/mclaren-mp45-formula-1-3059d4532ecd48ca8da41e1cac971f22" target="_blank" rel="noopener">McLaren MP4/5</a>” by dark_igorek, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (modified: simplified, repainted, brand names removed).</p>
+  <p><b>Made for this game</b>: jungle and forest trees, rocks, terrain, the city, sounds and the downtown towers are generated in code.</p>
   <p><b>Software and fonts</b>: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT licence), the N8AO and postprocessing libraries, and the Anton and Barlow fonts (SIL Open Font Licence).</p>
   </details>
   <div id="avsec" hidden><b>Choose your avatar</b><div id="avwrap"><canvas id="avprev" aria-label="Avatar preview"></canvas><div id="avgrid"></div></div></div>
@@ -2034,12 +2035,13 @@ const TREELIB=(()=>{let L=null;
   return{broad:[broad(),broad(),broad()],bush:[bush(),bush()],pine:[pine(),pine()],palm:[palm(),palm(),palm()],fern:[fern(),fern()]}}
  return{get:()=>L||(L=build())}})();
 // plant a list of trees: items are [x, ground y, z, height, turn, leaf tint, tiltX, tiltZ]
-function plantTrees(kind,list,shadow=true){if(!list.length)return;const lib=TREELIB.get()[kind],dm=new THREE.Object3D(),tc=new THREE.Color(),tiles=new Map();
+const NATSWAP={};
+function plantTrees(kind,list,shadow=true,tag){if(!list.length)return;const rec=tag?(NATSWAP[tag]={list,m:[]}):null;const lib=TREELIB.get()[kind],dm=new THREE.Object3D(),tc=new THREE.Color(),tiles=new Map();
  list.forEach((t,i)=>{const key=(i%lib.length)+':'+Math.floor(t[0]/1400)+','+Math.floor(t[2]/1400);let a=tiles.get(key);if(!a)tiles.set(key,a=[]);a.push(t)});
  for(const[key,arr]of tiles){const V=lib[+key.split(':')[0]];
   for(const part of['bark','leaf']){const geo=V[part];if(!geo)continue;const im=new THREE.InstancedMesh(geo,part==='bark'?V.barkM:V.leafM,arr.length);
    arr.forEach((t,i)=>{dm.position.set(t[0],t[1],t[2]);dm.rotation.set(t[6]||0,t[4]||0,t[7]||0);dm.scale.setScalar(t[3]);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);if(part==='leaf')im.setColorAt(i,tc.set(t[5]||'#5f8f3e'))});
-   im.castShadow=shadow;im.receiveShadow=true;if(im.computeBoundingSphere)im.computeBoundingSphere();else im.frustumCulled=false;scene.add(im)}}}
+   im.castShadow=shadow;im.receiveShadow=true;if(im.computeBoundingSphere)im.computeBoundingSphere();else im.frustumCulled=false;scene.add(im);if(rec)rec.m.push(im)}}}
 function facade(F){const s=256,cells=[];
  // modern facades: F.k = curtain | ribbon | grid | fins. Glass is mirror-like, frames are matte
  const glassG=(g,x,y,w,h)=>{const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,F.g2||F.g);gr.addColorStop(1,F.g);g.fillStyle=gr;g.fillRect(x,y,w,h)};
@@ -2170,7 +2172,7 @@ function build3D(){
  facS.forEach((b,i)=>{if(b.p.length)gbMesh(b,FAC[i])});for(const c in roofS)gbMesh(roofS[c],roofM(c));
  const wallB=GB();boxInto(wallB,wallB,-14,-14,WS+14,0,0,10,999,0,999);boxInto(wallB,wallB,-14,0,0,WS,0,10,999,0,999);gbMesh(wallB,mat('#9a9ea2'));
  const dmy=new THREE.Object3D(),inst=(geo,m,n,fn,cast)=>{const im=new THREE.InstancedMesh(geo,m,n);for(let q=0;q<n;q++){fn(q);dmy.updateMatrix();im.setMatrixAt(q,dmy.matrix)}im.castShadow=!!cast;im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
- {const PC=['#6b9a48','#5f8f3e','#78a050','#567f38'];plantTrees('broad',trees.map((t,q)=>[t[0],1.6,t[1],(2*t[2]+14)*1.1,q*2.1,PC[q%4]]))}
+ {const PC=['#6b9a48','#5f8f3e','#78a050','#567f38'];plantTrees('broad',trees.map((t,q)=>[t[0],1.6,t[1],(2*t[2]+14)*1.1,q*2.1,PC[q%4]]),true,'park')}
  const ld=LD=lamps.map(([x,y])=>{const i=Math.floor(x/C),j=Math.floor(y/C),lx=x-i*C-RD,ly=y-j*C-RD;return[x,y,lx<10?-1:lx>B-10?1:0,ly<10?-1:ly>B-10?1:0]});
  PROC.push(inst(box(22,7,14),mat('#9ea4a9',{roughness:.5,metalness:.4}),towers.length,q=>{const t=towers[q];dmy.position.set(t[0],t[2]+3.5,t[1]);dmy.scale.set(1,1,1);dmy.rotation.set(0,0,0)},1));
  PROC.push(inst(new THREE.CylinderGeometry(4.5,4.5,1.2,16),mat('#3a3d41',{roughness:.4,metalness:.6}),towers.length*2,q=>{const t=towers[q>>1];dmy.position.set(t[0]+(q&1?5.5:-5.5),t[2]+7.4,t[1])},0));
@@ -2212,7 +2214,7 @@ function buildEast(){
   const pm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.7,1,30,6).translate(0,15,0),mat('#3b3f45',{metalness:.5,roughness:.5}),pts.length),hm=new THREE.InstancedMesh(new THREE.BoxGeometry(12,1.6,4).translate(5,30,0),new THREE.MeshStandardMaterial({color:'#2a2d31',emissive:'#fff1cf',emissiveIntensity:.9}),pts.length),d0=new THREE.Object3D();
   pts.forEach((q,i)=>{d0.position.set(q[0],EHT,q[1]);d0.rotation.set(0,-q[2],0);d0.updateMatrix();pm.setMatrixAt(i,d0.matrix);hm.setMatrixAt(i,d0.matrix)});scene.add(pm,hm)}
  // park
- {const T=[];for(let k=0;k<46;k++)T.push([9600+((k*197)%600),4250+((k*331)%580),.8+((k*7)%5)*.12]);plantTrees('broad',T.map((q,i)=>[q[0],EHT,q[1],36*q[2],i*1.9,['#6b9a48','#5f8f3e','#78a050'][i%3]]))}
+ {const T=[];for(let k=0;k<46;k++)T.push([9600+((k*197)%600),4250+((k*331)%580),.8+((k*7)%5)*.12]);plantTrees('broad',T.map((q,i)=>[q[0],EHT,q[1],36*q[2],i*1.9,['#6b9a48','#5f8f3e','#78a050'][i%3]]),true,'stad')}
  stadium3D();airport3D();
  {const x=ECX0-250,z=IC(7)-175,y=GT(x,z);vLabel('EASTPORT','#ffffff','#1f2a36',x,z,y+34,150,60,-PI/2);for(const o of[-60,60]){const p=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,34,6),mat('#555a60'));p.position.set(x+1,y+17,z+o);scene.add(p)}}
 }
@@ -2493,7 +2495,7 @@ function buildCountry(){
    inst(bl.geometry,bl.material,BL.length,q=>{dmy.position.set(...BL[q])},0)}
   // leafy trees (with some blossom) in gardens, on the street and in the square
   const LC=['#4f8a3a','#5d9a40','#3f7a32','#6aa548','#f2a6c4','#e9b84a'];
-  plantTrees('broad',TR.map((t,q)=>[t[0],gy(t[0],t[1]),t[1],36*t[2],q*1.7,['#6b9a48','#79a552','#5f8f3e','#86ad5c','#f0b0c8','#e2b04a'][q%7===5?4:q%11===3?5:q%4]]));
+  plantTrees('broad',TR.map((t,q)=>[t[0],gy(t[0],t[1]),t[1],36*t[2],q*1.7,['#6b9a48','#79a552','#5f8f3e','#86ad5c','#f0b0c8','#e2b04a'][q%7===5?4:q%11===3?5:q%4]]),true,'village');
  }
  for(const h of HOUSES){const cx=(h.x0+h.x1)/2,cy=(h.y0+h.y1)/2,g0=gy(cx,cy);
   if(h.kind==='church'){const wm=mat('#ece6da');const w=new THREE.Mesh(box(h.x1-h.x0,h.h,h.y1-h.y0),wm);w.position.set(cx,g0+h.h/2,cy);w.castShadow=w.receiveShadow=true;scene.add(w);
@@ -2608,7 +2610,7 @@ function buildCountry(){
 }
 // Kenney models (CC0): cars, buildings, blasters
 const MDL={car:{},city:{},ind:{},gun:[],crate:{},gunVar:[[],[],[],[],[]],misc:{}},MODELMATS=[];
-const CARMAP={sedan:['r_pack_sedan','r_pack_compact','r_pack_hatchback','r_pack_coupe','r_pack_wagon','r_pack_minivan','r_pack_suv'],taxi:['r_pack_sedan'],sports:['r_pack_sport','r_pack_coupe','r_hyper','r_kineto','r_detomaso','r_lambo','r_f1'],van:['r_pack_suv','r_pack_minivan','r_pack_offroad','r_pack_pickup'],police:['r_police'],kart:['r_kart'],tractor:['r_pack_pickup'],big:['r_pack_pickup','r_pack_offroad']};
+const CARMAP={sedan:['r_pack_sedan','r_pack_compact','r_pack_hatchback','r_pack_coupe','r_pack_wagon','r_pack_minivan','r_pack_suv'],taxi:['r_pack_sedan'],sports:['r_pack_sport','r_pack_coupe','r_hyper','r_kineto','r_detomaso','r_lambo','r_f1','r_mp'],van:['r_pack_suv','r_pack_minivan','r_pack_offroad','r_pack_pickup'],police:['r_police'],kart:['r_kart'],tractor:['r_pack_pickup'],big:['r_pack_pickup','r_pack_offroad']};
 const HELD=[3.2,6.5,11,12,1.8];
 const GUNS=[['blaster-b',7],['blaster-h',10],['blaster-f',14],['blaster-p',13],['grenade-a',4]];
 const BLV={'blaster-c':0,'blaster-i':0,'blaster-k':0,'blaster-o':0,'blaster-a':1,'blaster-g':1,'blaster-j':1,'blaster-m':1,'blaster-n':1,'blaster-q':1,'blaster-r':1,'blaster-d':2,'blaster-e':3,'grenade-b':4};
@@ -2620,13 +2622,13 @@ function gunModel(i){const src=MDL.gun[i],m=src.clone(),sz=src.userData.size,k=G
  const outer=new THREE.Group();outer.add(wrap);return outer}
 const KITS={city:['kits/city.glb','kits/city.glb'],ind:['kits/ind.glb','kits/ind.glb'],gun:['kits/gun.glb','kits/gun.glb']};
 // ---------- detailed vehicle models (the player's own files, slimmed down for the game) ----------
-const REALURL={police:'__',pack_compact:'__',pack_coupe:'__',pack_hatchback:'__',pack_minivan:'__',pack_offroad:'__',pack_pickup:'__',pack_sedan:'__',pack_sport:'__',pack_suv:'__',pack_wagon:'__',mig:'__',kart:'__',arado:'__',mirage:'__',tank:'__',yamaha:'__',f1:'__',hyper:'__',kineto:'__',detomaso:'__',lambo:'__',mh6:'__',bell:'__'},REAL={ok:0};
-const REALNAME={r_police:'police interceptor',r_pack_compact:'compact',r_pack_coupe:'coupe',r_pack_hatchback:'hatchback',r_pack_minivan:'minivan',r_pack_offroad:'off-roader',r_pack_pickup:'pickup truck',r_pack_sedan:'sedan',r_pack_sport:'sports car',r_pack_suv:'SUV',r_pack_wagon:'estate car',r_mig:'MiG-23 fighter jet',r_kart:'go-kart',r_arado:'Arado Ar 234 jet bomber',r_mirage:'Dassault Mirage F1 fighter jet',r_yamaha:'sports bike',r_f1:'open-wheel racer',r_hyper:'hypercar concept',r_kineto:'Kineto RM-X',r_detomaso:'retro supercar',r_lambo:'wedge supercar',r_mh6:'light helicopter',r_tank:'battle tank',r_bell:'twin-engine helicopter'};
+const REALURL={police:'__',pack_compact:'__',pack_coupe:'__',pack_hatchback:'__',pack_minivan:'__',pack_offroad:'__',pack_pickup:'__',pack_sedan:'__',pack_sport:'__',pack_suv:'__',pack_wagon:'__',mig:'__',kart:'__',arado:'__',mirage:'__',tank:'__',yamaha:'__',f1:'__',hyper:'__',kineto:'__',detomaso:'__',lambo:'__',mh6:'__',bell:'__',mp:'__'},REAL={ok:0};
+const REALNAME={r_police:'police interceptor',r_pack_compact:'compact',r_pack_coupe:'coupe',r_pack_hatchback:'hatchback',r_pack_minivan:'minivan',r_pack_offroad:'off-roader',r_pack_pickup:'pickup truck',r_pack_sedan:'sedan',r_pack_sport:'sports car',r_pack_suv:'SUV',r_pack_wagon:'estate car',r_mig:'MiG-23 fighter jet',r_kart:'go-kart',r_arado:'Arado Ar 234 jet bomber',r_mirage:'Dassault Mirage F1 fighter jet',r_yamaha:'sports bike',r_f1:'open-wheel racer',r_hyper:'hypercar concept',r_kineto:'Kineto RM-X',r_detomaso:'retro supercar',r_lambo:'wedge supercar',r_mh6:'light helicopter',r_tank:'battle tank',r_bell:'twin-engine helicopter',r_mp:'classic racer'};
 async function loadRealCars(get){const res=await Promise.all(Object.keys(REALURL).map(async n=>{let s=null;for(const u of[REALURL[n],'kits/cars/'+n+'.glb']){if(!u||u.startsWith('__'))continue;s=await get(u);if(s)break}return[n,s]}));
  const AIR=/^(mig|arado|mirage|mh6|bell)$/;
- let k=0;for(const[n,s]of res){if(!s)continue;s.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;for(const m of[].concat(o.material)){if(m.transparent&&!AIR.test(n)&&m.opacity>=.99){m.transparent=false;m.alphaTest=.5;m.depthWrite=true;continue}if(m.transparent){o.castShadow=false;o.userData.glass=1;m.depthWrite=false;if(!AIR.test(n)&&n!=='yamaha'&&!/light|lamp|bar|head|tail|basterd|glow/i.test(m.name)){m.color.set('#030405');m.opacity=Math.max(m.opacity,.9);m.roughness=.05;m.metalness=.5;m.map=null;m.needsUpdate=true}}}}});if(n==='lambo')cabinTint(s,.66);const w=new THREE.Group();w.add(s);MDL.car['r_'+n]=prepModel(w);k++}
+ let k=0;for(const[n,s]of res){if(!s)continue;s.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;for(const m of[].concat(o.material)){if(m.transparent&&!AIR.test(n)&&m.opacity>=.99){m.transparent=false;m.alphaTest=.5;m.depthWrite=true;continue}if(m.transparent){o.castShadow=false;o.userData.glass=1;m.depthWrite=false;if(!AIR.test(n)&&n!=='yamaha'&&n!=='mp'&&!/light|lamp|bar|head|tail|basterd|glow/i.test(m.name)){m.color.set('#030405');m.opacity=Math.max(m.opacity,.9);m.roughness=.05;m.metalness=.5;m.map=null;m.needsUpdate=true}}}}});if(n==='lambo')cabinTint(s,.66);const w=new THREE.Group();w.add(s);MDL.car['r_'+n]=prepModel(w);k++}
  if(!k){REAL.fail=1;for(const c of cars)if(c.m)dropEnt(c);return}REAL.ok=1;const has=a=>a.filter(n=>MDL.car[n]);
- const M={sedan:['r_pack_sedan','r_pack_compact','r_pack_hatchback','r_pack_coupe','r_pack_wagon','r_pack_minivan','r_pack_suv'],taxi:['r_pack_sedan'],sports:['r_pack_sport','r_pack_coupe','r_hyper','r_kineto','r_detomaso','r_lambo','r_f1'],
+ const M={sedan:['r_pack_sedan','r_pack_compact','r_pack_hatchback','r_pack_coupe','r_pack_wagon','r_pack_minivan','r_pack_suv'],taxi:['r_pack_sedan'],sports:['r_pack_sport','r_pack_coupe','r_hyper','r_kineto','r_detomaso','r_lambo','r_f1','r_mp'],
   van:['r_pack_suv','r_pack_minivan','r_pack_offroad','r_pack_pickup'],police:['r_police'],big:['r_pack_pickup','r_pack_offroad']};
  M.kart=['r_kart'];M.tank=['r_tank'];M.tractor=['r_pack_pickup','r_pack_offroad'];for(const t in M){const a=has(M[t]);if(a.length)CARMAP[t]=a}
  // cars already out on the road switch to the new models
@@ -2864,7 +2866,7 @@ const _rq=new THREE.Quaternion(),_ry=new THREE.Quaternion(),_rv=new THREE.Vector
 function riderFollow(c,m){const d=c.dEnt&&c.dEnt.m;if(!m||!d)return; // ride the vehicle's bob, waves, lean and pitch
  d.position.y+=m.position.y-(gy(c.x,c.y)+(c.z||0));_ry.setFromAxisAngle(_UP,m.rotation.y).invert();_rq.copy(m.quaternion).multiply(_ry);
  _rv.copy(d.position).sub(m.position).applyQuaternion(_rq);d.position.copy(m.position).add(_rv);d.quaternion.premultiply(_rq)}
-function seatDriver(c,e){const t=c.t,fx=Math.cos(c.a),fy=Math.sin(c.a),bk=c.bike||c.type==='bike'||c.type==='jetski',sx=t.fly?t.w*(c.type==='jet'?.42:c.type==='heli'?.12:.16):bk?-t.w*.1:-t.w*.05,sz=bk||t.fly||c.type==='kart'?0:t.h*.2;e.x=c.x+fx*sx+fy*sz;e.y=c.y+fy*sx-fx*sz;e.a=c.a;e.driving=true;e.bike=bk;e.yOff=(SHIPSEAT[c.type]!==undefined?SHIPSEAT[c.type]:t.fly?(c.type==='jet'?10:c.type==='heli'?1:.3):c.type==='yacht'?30.5:c.type==='jetski'?-.9:c.type==='boat'?1:c.type==='fishing'?4.4:c.type==='kart'?-3.6:bk?(MDL.car.r_yamaha?1.4:4.2):t.w>50?-.5:-2.6)+(c.z||0);e.st='drive';
+function seatDriver(c,e){const t=c.t,fx=Math.cos(c.a),fy=Math.sin(c.a),qd=c.mdl==='r_quad'&&!!MDL.car.r_quad,bk=c.bike||c.type==='bike'||c.type==='jetski'||qd,sx=qd?-t.w*.12:t.fly?t.w*(c.type==='jet'?.42:c.type==='heli'?.12:.16):bk?-t.w*.1:-t.w*.05,sz=bk||t.fly||c.type==='kart'?0:t.h*.2;e.x=c.x+fx*sx+fy*sz;e.y=c.y+fy*sx-fx*sz;e.a=c.a;e.driving=true;e.bike=bk;e.yOff=(SHIPSEAT[c.type]!==undefined?SHIPSEAT[c.type]:t.fly?(c.type==='jet'?10:c.type==='heli'?1:.3):c.type==='yacht'?30.5:c.type==='jetski'?-.9:c.type==='boat'?1:c.type==='fishing'?4.4:qd?1.2:c.type==='kart'?-3.6:bk?(MDL.car.r_yamaha?1.4:4.2):t.w>50?-.5:-2.6)+(c.z||0);e.st='drive';
  if(e.m&&e.m.userData.av!==avFor(e))dropEnt(e);personPose(track(e,personMesh),e,false,0)}
 function usePed(p,dead,wi){const want=PPL.ok;if(p.m&&!!p.m.userData.char!==want)dropEnt(p);if(p.m&&want&&p.m.userData.av!==avFor(p))dropEnt(p);const m=track(p,want?personMesh:pedMesh);(want?personPose:pose)(m,p,dead,wi)}
 // avatar picker
@@ -2915,7 +2917,7 @@ function bikeMesh(c){
  add(box(2,2,2.2),u.lr,-11,13.4,-2.4).userData.own=1;add(box(2,2,2.2),u.lb,-11,13.4,2.4).userData.own=1;add(box(2,2,2.2),u.lr,11.8,14.4,-3.8).userData.own=1;add(box(2,2,2.2),u.lb,11.8,14.4,3.8).userData.own=1;
  u.gr=add(GLOWPL,GREDM,0,2,0);u.gb=add(GLOWPL,GBLUM,0,2,0);u.gr.scale.setScalar(.6);u.gb.scale.setScalar(.6);
  u.beam=add(BEAMG,BEAMM,12,1.4,0);u.beam.scale.set(.8,1,.6);
- if(MDL.car.r_yamaha){const src=MDL.car.r_yamaha,md=src.clone(),sz=src.userData.size,k=28/sz.z;md.scale.setScalar(k);md.rotation.y=-PI/2;md.traverse(o=>{if(o.isMesh){o.castShadow=!o.userData.glass;o.receiveShadow=true}});u.gr.visible=u.gb.visible=false;const keep=new Set([...glows,...tglows,u.beam,u.gr,u.gb]);for(const o of g.children)if(o.isMesh&&!keep.has(o))o.visible=false;g.add(md);u.md=md}
+ if(MDL.car.r_yamaha){const bn=c.bmdl||(c.bmdl=c.type==='police'||!MDL.car.r_moto?'r_yamaha':R()<.5?'r_moto':'r_yamaha'),src=MDL.car[bn]||MDL.car.r_yamaha,md=src.clone(),sz=src.userData.size,k=28/sz.z;md.scale.setScalar(k);md.rotation.y=-PI/2;md.traverse(o=>{if(o.isMesh){o.castShadow=!o.userData.glass;o.receiveShadow=true}});u.gr.visible=u.gb.visible=false;const keep=new Set([...glows,...tglows,u.beam,u.gr,u.gb]);for(const o of g.children)if(o.isMesh&&!keep.has(o))o.visible=false;g.add(md);u.md=md}
  g.userData=u;return g}
 function yachtMesh(c){const{g,u,bm,add,hullOf}=craftBase(c),white=mat('#f5f5f2',{roughness:.3}),glass=mat('#10161d',{roughness:.08,metalness:.6}),teak=mat('#a47148',{roughness:.7}),chrome=mat('#c9ccd0',{roughness:.25,metalness:.8});
  add(hullOf(150,40,42,12).translate(0,12,0),white,0,-5,0,1);add(hullOf(147,40.8,41,2.2).translate(0,2.2,0),bm,0,.5,0);
@@ -3198,7 +3200,7 @@ function sweep(){for(const e of ents)if(e.m.userData.f!==FR){scene.remove(e.m);e
 const doorAng=t=>{const p=clamp(1-t/.8,0,1);return p<.3?1.1*(1-(1-p/.3)**3):p<.68?1.1:1.1*(1-((p-.68)/.32)**2)};
 const DGAP=new THREE.MeshStandardMaterial({color:'#17181c',roughness:.9}),DSEAT=new THREE.MeshStandardMaterial({color:'#3a3d44',roughness:.85});
 // front-left door of each model, in fractions of the car's length: front edge, rear edge, sill, window line, then the window frame: front foot, front top, rear top, height
-const DOORS={r_police:[.15,-.055,.045,.172,.15,.035,-.07,.256],r_pack_sedan:[.19,-.053,.06,.2,.15,.03,-.08,.296],r_pack_compact:[.223,-.074,.06,.26,.195,.1,-.1,.374],r_pack_hatchback:[.198,-.053,.067,.23,.17,.065,-.09,.322],r_pack_coupe:[.148,-.133,.042,.19,.13,.016,-.12,.29],r_pack_wagon:[.19,-.053,.067,.207,.14,.016,-.083,.29],r_pack_minivan:[.225,.032,.055,.245,.21,.125,.032,.353],r_pack_suv:[.164,-.057,.061,.25,.15,.07,-.062,.35],r_pack_offroad:[.1,-.133,.14,.28,.09,.055,-.133,.383],r_pack_pickup:[.164,-.01,.057,.222,.16,.1,-.012,.313],r_pack_sport:[.12,-.092,.05,.17,.12,.065,-.088,.236],r_lambo:[.15,-.1,.04,.165,.14,.05,-.06,.222],r_hyper:[.15,-.092,.03,.14,.14,.06,-.08,.198],r_kineto:[.18,-.1,.05,.195,.15,.045,-.09,.26],r_detomaso:[.15,-.08,.06,.17,.13,.06,-.06,.22]};
+const DOORS={r_police:[.15,-.055,.045,.172,.15,.035,-.07,.256],r_pack_sedan:[.19,-.053,.06,.2,.15,.03,-.08,.296],r_pack_compact:[.223,-.074,.06,.26,.195,.1,-.1,.374],r_pack_hatchback:[.198,-.053,.067,.23,.17,.065,-.09,.322],r_pack_coupe:[.148,-.133,.042,.19,.13,.016,-.12,.29],r_pack_wagon:[.19,-.053,.067,.207,.14,.016,-.083,.29],r_pack_minivan:[.225,.032,.055,.245,.21,.125,.032,.353],r_pack_suv:[.164,-.057,.061,.25,.15,.07,-.062,.35],r_pack_offroad:[.1,-.133,.14,.28,.09,.055,-.133,.383],r_pack_pickup:[.164,-.01,.057,.222,.16,.1,-.012,.313],r_pack_sport:[.12,-.092,.05,.17,.12,.065,-.088,.236],r_lambo:[.15,-.1,.04,.165,.14,.05,-.06,.222],r_hyper:[.15,-.092,.03,.14,.14,.06,-.08,.198],r_kineto:[.18,-.1,.05,.195,.15,.045,-.09,.26],r_detomaso:[.15,-.08,.06,.17,.13,.06,-.06,.22],r_gtr:[.14,-.15,.055,.205,.115,.01,-.13,.266],r_gt5:[.15,-.125,.06,.205,.1,0,-.115,.268]};
 const DCUT={};
 function doorCut(mn){if(DCUT[mn]!==undefined)return DCUT[mn];const D=DOORS[mn],src=MDL.car[mn];if(!src)return null;if(!D)return DCUT[mn]=null;
  const[xf,xr,yb,yw,uf,ut,rt,yt]=D,sz=src.userData.size,k=1/sz.z,zc=-sz.x*k*.25;src.updateMatrixWorld(true);const inv=src.matrixWorld.clone().invert(),M=new THREE.Matrix4(),v=new THREE.Vector3();
@@ -3631,8 +3633,35 @@ function ambUpd(){
  // wind when flying
  ambSet(AMB.wg.gain,c&&c.t.fly?clamp(alt/120,0,1)*.08*(.5+clamp(hyp(c.vx,c.vy)/400,0,1)):0,.3);ambSet(AMB.wf.frequency,250+R()*200,.2);
 }
-const DECO={list:[],mx:[]},DECOURL={carpark:['__','kits/carpark.glb'],robot:['__','kits/robot.glb'],trains:['__','kits/trains.glb']};
+const DECO={list:[],mx:[]},DECOURL={carpark:['__','kits/carpark.glb'],robot:['__','kits/robot.glb'],trains:['__','kits/trains.glb'],nature:['__','kits/plants.glb']};
+// country houses: flat, empty plots beside a road
+const VILLAS=[];
+function placeVillas(){let q=4242;const f=()=>{q=q*16807%2147483647;return(q-1)/2147483646};
+ for(let k=0;k<4000&&VILLAS.length<4;k++){const x=WS+500+f()*(WX0-WS-900),y=VY-1100+f()*2300,tn=f()<.5,w=tn?150:94,d=tn?94:150;if(Math.abs(x-VX)<720&&Math.abs(y-(VY+300))<680)continue;
+  const rd=roadInfo(x,y)[0];if(rd<w/2+d/2-20||rd>240||crD(x,y)<150||fieldAt(x,y)>=0||VILLAS.some(v=>hyp(v.x-x,v.y-y)<420))continue;
+  let lo=1e9,hi=-1e9,ok=1;for(const u of[-1,0,1])for(const v of[-1,0,1]){const px=x+u*w*.55,py=y+v*d*.55,h=GT(px,py);lo=Math.min(lo,h);hi=Math.max(hi,h);if(roadInfo(px,py)[0]<34)ok=0}if(!ok||hi-lo>7||lo<1)continue;
+  if(OB.some(o=>o.x0<x+w/2+40&&o.x1>x-w/2-40&&o.y0<y+d/2+40&&o.y1>y-d/2-40))continue;VILLAS.push({x,y,tn,h:lo,hi});OB.push({x0:x-w/2,y0:y-d/2,x1:x+w/2,y1:y+d/2,h:70,kind:'villa'})}}
+// real plants, trees, the villa and the beach figure
+function plantModels(N,name,list,shadow=true){const src=N[name];if(!src||!list.length)return 0;const tiles=new Map(),dm=new THREE.Object3D(),M=new THREE.Matrix4();for(const t of list){const k=Math.floor(t[0]/1400)+','+Math.floor(t[2]/1400);let a=tiles.get(k);if(!a)tiles.set(k,a=[]);a.push(t)}
+ src.updateMatrixWorld(true);for(const arr of tiles.values())src.traverse(o=>{if(!o.isMesh)return;const im=new THREE.InstancedMesh(o.geometry,o.material,arr.length);arr.forEach((t,i)=>{dm.position.set(t[0],t[1],t[2]);dm.rotation.set(0,t[4]||0,0);dm.scale.setScalar(t[3]);dm.updateMatrix();im.setMatrixAt(i,M.multiplyMatrices(dm.matrix,o.matrixWorld))});im.castShadow=shadow;im.receiveShadow=true;im.computeBoundingSphere();scene.add(im)});return list.length}
+function loadNature(gl){const N={};for(const ch of[...gl.scene.children])N[ch.name]=ch;gl.scene.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material)){m.envMapIntensity=.5;if(m.transparent&&!m.alphaTest){m.color.set('#0a0f14');m.opacity=.92;m.roughness=.08}}});
+ const KT=Object.keys(N).filter(n=>/^k_tree/.test(n)),WP=['wpoplar1','wpoplar2','wpoplar3','wpoplar4'],BR=['maple1','maple2','maple3','poplar1','poplar2','poplar4'],B={},put=(n,t)=>{(B[n]||(B[n]=[])).push(t)},S2=[];
+ for(const tag in NATSWAP){const e=NATSWAP[tag];for(const m of e.m){scene.remove(m);m.dispose()}
+  e.list.forEach((t,q)=>{const pink=t[5]==='#f0b0c8'||(tag==='park'&&q%11===4),big=!pink&&q%4===1,n0=pink?'sakura':big?(tag==='park'?WP[q%4]:BR[(q*7)%6]):null,n=n0&&N[n0]?n0:KT[(q*5)%KT.length];
+   put(n,[t[0],t[1]-.3,t[2],t[3]*(pink?.8:n==='poplar4'||/^poplar/.test(n)?1.35:big?1.15:1),t[4]]);S2.push([t[0],t[1],t[2],tag])})}
+ // undergrowth: bushes, tall grass and flowers around the park and village trees
+ S2.forEach((t,q)=>{const at=(d,a)=>{const x=t[0]+Math.cos(a)*d,y=t[2]+Math.sin(a)*d;if(t[3]!=='park'&&(solidAt(x,y)||roadInfo(x,y)[0]<34))return null;return[x,t[3]==='park'?1.6:gy(x,y),y]};
+  const add=(n,d,h,a)=>{const p=at(d,a);if(p)put(n,[p[0],p[1]-.1,p[2],h,a*3])};
+  if(q%2===0)add('k_bush0'+(1+q%5),13+q%5,6+q%4,q*2.4);add('k_grass0'+(1+q%3),9+q%6,5+q%3,q*1.7+1);add('k_grass0'+(1+(q+1)%3),15+q%7,4.5+q%2,q*1.1+3);if(q%3===1)add(q%2?'k_flowers02':'k_flowers04',12+q%4,4.6,q*2.9+2);if(q%9===4&&t[3]==='park')add('k_hedge01',22,8,q*1.3)});
+ // bare, crooked trees behind the church and on the high ground
+ for(const[x,y]of[[VX+190,VY-345],[VX+300,VY-350],[VX+335,VY-290],[VX+150,VY-300]])if(!solidAt(x,y)&&roadInfo(x,y)[0]>30)put('spooky',[x,gy(x,y)-.8,y,46+((x*7)%14),x]);
+ for(let k=0,n=0;k<400&&n<14;k++){const x=WS+700+((k*733)%(WX0-WS-1100)),y=500+((k*417)%(WS-1500)),h=GT(x,y);if(h<90||h>330||roadInfo(x,y)[0]<70)continue;n++;put('spooky',[x,h-1.2,y,44+(k%5)*5,k*1.9])}
+ let c=0;for(const n in B)c+=plantModels(N,n,B[n],!/^k_(grass|flowers)/.test(n));DECO.nature=c;
+ for(const v of VILLAS){const m=N.villa&&N.villa.clone();if(!m)break;const g=new THREE.Group();g.add(m);g.scale.setScalar(70);g.position.set(v.x,v.h-.2,v.y);g.rotation.y=v.tn?PI/2:0;m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});scene.add(g);
+  const pl=new THREE.Mesh(new THREE.BoxGeometry((v.tn?150:94)+10,14,(v.tn?94:150)+10),mat('#a9a295',{roughness:.95}));pl.position.set(v.x,v.hi-6.6,v.y);pl.receiveShadow=true;scene.add(pl);g.position.y=v.hi+.3}
+ for(const[sd,t,a]of[['W',1500,.4],['N',2600,2.2],['E',3000,4]]){if(!N.lady)break;const[x,y]=shoreSpot(sd,t),g=new THREE.Group();g.add(N.lady.clone());g.scale.setScalar(22.4);g.position.set(x,gy(x,y)-.1,y);g.rotation.y=a;g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});scene.add(g);DECO.list.push(g)}}
 async function loadDeco(){if(!window.PP||!PP.GLTFLoader)return;const ld=new PP.GLTFLoader(),get=async k=>{for(const u of DECOURL[k]){if(!u||u.startsWith('__'))continue;const g=await new Promise(r=>ld.load(u,r,undefined,()=>r(null)));if(g)return g}return null};
+ get('nature').then(g=>{if(g)try{loadNature(g)}catch(e){console.warn('nature',e)}});
  const tr=await get('trains');if(tr){MDL.train={};for(const ch of[...tr.scene.children])MDL.train[ch.name]=ch;}
  
  const cp=await get('carpark');if(cp){const s=cp.scene;s.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(s),sz=bb.getSize(new THREE.Vector3()),k=360/Math.max(sz.x,sz.z),c=bb.getCenter(new THREE.Vector3()),x=12950,y=4200;

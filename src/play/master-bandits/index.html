@@ -2735,7 +2735,7 @@ const REALURL={police:'__',pack_compact:'__',pack_coupe:'__',pack_hatchback:'__'
 const REALNAME={r_police:'police interceptor',r_pack_compact:'compact',r_pack_coupe:'coupe',r_pack_hatchback:'hatchback',r_pack_minivan:'minivan',r_pack_offroad:'off-roader',r_pack_pickup:'pickup truck',r_pack_sedan:'sedan',r_pack_sport:'sports car',r_pack_suv:'SUV',r_pack_wagon:'estate car',r_mig:'MiG-23 fighter jet',r_kart:'go-kart',r_arado:'Arado Ar 234 jet bomber',r_mirage:'Dassault Mirage F1 fighter jet',r_yamaha:'sports bike',r_f1:'open-wheel racer',r_hyper:'hypercar concept',r_kineto:'Kineto RM-X',r_detomaso:'retro supercar',r_lambo:'wedge supercar',r_mh6:'light helicopter',r_tank:'battle tank',r_bell:'twin-engine helicopter',r_mp:'classic racer'};
 async function loadRealCars(get){const res=await Promise.all(Object.keys(REALURL).map(async n=>{let s=null;for(const u of[REALURL[n],'kits/cars/'+n+'.glb']){if(!u||u.startsWith('__'))continue;s=await get(u);if(s)break}return[n,s]}));
  const AIR=/^(mig|arado|mirage|mh6|bell)$/;
- let k=0;for(const[n,s]of res){if(!s)continue;s.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;for(const m of[].concat(o.material)){if(m.transparent&&!AIR.test(n)&&m.opacity>=.99){m.transparent=false;m.alphaTest=.5;m.depthWrite=true;continue}if(m.transparent){o.castShadow=false;o.userData.glass=1;m.depthWrite=false;if(!AIR.test(n)&&n!=='yamaha'&&n!=='mp'&&!/light|lamp|bar|head|tail|basterd|glow/i.test(m.name)){m.color.set('#030405');m.opacity=Math.max(m.opacity,.9);m.roughness=.05;m.metalness=.5;m.map=null;m.needsUpdate=true}}}}});if(n==='lambo'){cabinTint(s,.66);wheelTint(s)}const w=new THREE.Group();w.add(s);MDL.car['r_'+n]=prepModel(w);k++}
+ let k=0;for(const[n,s]of res){if(!s)continue;s.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;for(const m of[].concat(o.material)){if(m.transparent&&!AIR.test(n)&&m.opacity>=.99){m.transparent=false;m.alphaTest=.5;m.depthWrite=true;continue}if(m.transparent){o.castShadow=false;o.userData.glass=1;m.depthWrite=false;if(!AIR.test(n)&&n!=='yamaha'&&n!=='mp'&&!/light|lamp|bar|head|tail|basterd|glow/i.test(m.name)){m.color.set('#030405');m.opacity=Math.max(m.opacity,.9);m.roughness=.05;m.metalness=.5;m.map=null;m.needsUpdate=true}}}}});if(n==='lambo'){cabinTint(s,.66);wheelTint(s)}if(AXLES[n])try{splitWheels(s,AXLES[n])}catch(e){console.warn('wheels',n,e)}const w=new THREE.Group();w.add(s);MDL.car['r_'+n]=prepModel(w);k++}
  if(!k){REAL.fail=1;for(const c of cars)if(c.m)dropEnt(c);return}REAL.ok=1;const has=a=>a.filter(n=>MDL.car[n]);
  const M={sedan:['r_pack_sedan','r_pack_compact','r_pack_hatchback','r_pack_coupe','r_pack_wagon','r_pack_minivan','r_pack_suv'],taxi:['r_pack_sedan'],sports:['r_pack_sport','r_pack_coupe','r_hyper','r_kineto','r_detomaso','r_lambo','r_f1','r_mp'],
   van:['r_pack_suv','r_pack_minivan','r_pack_offroad','r_pack_pickup'],police:['r_police'],big:['r_pack_pickup','r_pack_offroad']};
@@ -2743,6 +2743,20 @@ async function loadRealCars(get){const res=await Promise.all(Object.keys(REALURL
  // cars already out on the road switch to the new models
  for(const c of cars){const t=c.swat?'police':c.type;if(c.type==='jet'||c.type==='bomber'||c.type==='heli'||c.bike||c.type==='bike'||(M[t]&&!c.bike&&!c.boat)){if(c.mdl&&!MDL.car[c.mdl])c.mdl=null;if(c.m)dropEnt(c)}}
  doorPrep()}
+// the bikes and the kart come with their wheels fused into the body: cut out every piece centred on an axle, so it can turn
+// per model: [name, axle height, axle position along the model, wheel radius, side (0 = both)]
+const AXLES={yamaha:[['wheel_front',.323,-.7865,.3205,0],['wheel_rear',.349,.709,.347,0]],moto:[['wheel_front',2.8685,-7.389,2.868,0],['wheel_rear',2.8685,7.389,2.868,0]],
+ kart:[['wheel_front_l',.0935,.25,.0865,-1],['wheel_front_r',.0915,.2505,.0865,1],['wheel_rear_l',.093,-.313,.087,-1],['wheel_rear_r',.0945,-.315,.0865,1]]};
+function splitWheels(s,ax){s.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(s.matrixWorld).invert(),v=new THREE.Vector3(),L=[],G=ax.map(a=>{const g=new THREE.Group();g.name=a[0];g.position.set(0,a[1],a[2]);g.userData.r=a[3];return g});s.traverse(o=>{if(o.isMesh&&o.geometry.index)L.push(o)});
+ for(const o of L){const g=o.geometry,p=g.attributes.position,ix=g.index,n=p.count,M=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),par=new Int32Array(n).map((_,i)=>i),f=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i},seen=new Map(),B=new Map(),W=[],q=ax[0][3]*1e-3;
+  for(let i=0;i<n;i++){v.fromBufferAttribute(p,i).applyMatrix4(M);W.push(v.x,v.y,v.z);const k=Math.round(v.x/q)+','+Math.round(v.y/q)+','+Math.round(v.z/q);if(seen.has(k))par[f(i)]=f(seen.get(k));else seen.set(k,i)}
+  for(let i=0;i<ix.count;i+=3){const a=f(ix.getX(i));par[f(ix.getX(i+1))]=a;par[f(ix.getX(i+2))]=a}
+  for(let i=0;i<n;i++){const e=f(i);let b=B.get(e);if(!b)B.set(e,b=new THREE.Box3());b.expandByPoint(v.set(W[i*3],W[i*3+1],W[i*3+2]))}
+  const own=new Map();for(const[e,b]of B){const sy=b.max.y-b.min.y,sz=b.max.z-b.min.z,cy=(b.max.y+b.min.y)/2,cz=(b.max.z+b.min.z)/2,cx=(b.max.x+b.min.x)/2;ax.forEach((a,k)=>{const R0=a[3];if((!a[4]||cx*a[4]>0)&&Math.hypot(cy-a[1],cz-a[2])<R0*.07&&Math.max(sy,sz)<R0*2.12&&Math.abs(sy-sz)<Math.max(sy,sz)*.12+R0*.02)own.set(e,k)})}
+  if(!own.size)continue;const keep=[],cut=ax.map(()=>[]);for(let i=0;i<ix.count;i+=3){const k=own.get(f(ix.getX(i)));(k===undefined?keep:cut[k]).push(ix.getX(i),ix.getX(i+1),ix.getX(i+2))}
+  cut.forEach((I,k)=>{if(!I.length)return;const ng=new THREE.BufferGeometry();for(const a in g.attributes)ng.setAttribute(a,g.attributes[a]);ng.setIndex(I);const m=new THREE.Mesh(ng,o.material);m.userData=Object.assign({},o.userData);m.castShadow=o.castShadow;m.receiveShadow=true;
+   new THREE.Matrix4().makeTranslation(0,-ax[k][1],-ax[k][2]).multiply(M).decompose(m.position,m.quaternion,m.scale);G[k].add(m)});g.setIndex(keep)}
+ for(const g of G)if(g.children.length)s.add(g)}
 function wheelTint(s){ // dark tyres, bright spokes, dark gaps behind them
  s.traverse(o=>{if(!o.isMesh||!(/wheel/.test(o.name)||/wheel/.test(o.parent&&o.parent.name||'')))return;const g=o.geometry;g.computeBoundingBox();const b=g.boundingBox,z=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),A=['x','y','z'],ax=A.reduce((a,k)=>z[k]<z[a]?k:a,'x'),[u,v]=A.filter(k=>k!==ax),R0=z[u]/2,pa=g.attributes.position,col=new Float32Array(pa.count*3),q=new THREE.Vector3();
   for(let i=0;i<pa.count;i++){q.fromBufferAttribute(pa,i);const r=Math.hypot(q[u]-c[u],q[v]-c[v])/R0,d=Math.abs(q[ax]-c[ax])/(z[ax]/2),k=r>.74?.022:d>.45?.62:.05;col[i*3]=col[i*3+1]=col[i*3+2]=k}g.setAttribute('color',new THREE.BufferAttribute(col,3))})}
@@ -2906,7 +2920,7 @@ function personMesh(p){
  if(p.name){const s3=label(p.name,'#ffffff',26);s3.position.y=36;g.add(s3)}
  if(XA.ok&&av[0]==='X'&&!XA.src[av]&&!XA.wait[av])xLoad(av).then(ok=>{if(ok&&p.m)dropEnt(p)});
  const xa=XA.src[av]?attachX(inner,out,bones,av):null;
- g.userData={char:true,inner,root:out,hand:bones.WristR,headB:xa?xa.headT:bones.Head,guns,sit,sl,av,xa};return g}
+ g.userData={char:true,inner,root:out,hand:bones.WristR,headB:xa?xa.headT:bones.Head,guns,sit,sl,av,xa,bones};return g}
 function rigPrep(root,bones){if(!bones){bones={};root.traverse(o=>{if(o.isBone)bones[o.name]=o})}
  root.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)o.skeleton.pose()});root.updateMatrixWorld(true);
  for(const sd of['L','R']){const f=bones['Foot'+sd],l=bones['LowerLeg'+sd];if(f&&l&&f.parent!==l)l.attach(f)}root.updateMatrixWorld(true)}
@@ -2936,26 +2950,53 @@ function personPose(m,p,dead,wi){
   for(const n of want)if(!u.cur.has(n)){const a=u.mixer.clipAction(PPL.clip[n]);a.reset();a.enabled=true;a.setEffectiveWeight(1);
    if(n==='Death'||/^Punch/.test(n)){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}else a.setLoop(THREE.LoopRepeat,Infinity);a.fadeIn(n==='Death'?.1:.18).play();u.cur.set(n,a)}}
  for(const[n,a]of u.cur){if(/^Walk/.test(n))a.timeScale=clamp(v/50,.6,1.7);else if(/^Run/.test(n))a.timeScale=clamp(v/150,.75,1.5);else if(/^Sprint/.test(n))a.timeScale=clamp(v/215,.8,1.4);else if(n==='Swim')a.timeScale=clamp(v/70,.7,1.5);else a.timeScale=1}
+ // undo last frame's riding pose first: the mixer leaves bones alone when their animation value has not changed
+ if(u.held){for(const[b,q]of u.held)b.quaternion.copy(q);u.held=null}
  u.mixer.update(d);
  if(p.swim&&!dead&&!p.driving&&u.sit&&!PPL.ual){const S=u.sit,mv=swims(p,v),ph=T*(mv?5.5:2.4)+(p.step||0)*.1;
   if(mv){rotSit(S.UpperArmL,[['x',-(ph%TAU)]]);rotSit(S.UpperArmR,[['x',-((ph+PI)%TAU)]]);const k=Math.sin(ph*2.3)*.35;rotSit(S.UpperLegL,[['x',k]]);rotSit(S.UpperLegR,[['x',-k]])}
   else{const k=Math.sin(ph)*.45;rotSit(S.UpperArmL,[['x',-.8],['z',k]]);rotSit(S.UpperArmR,[['x',-.8],['z',-k]]);const q=Math.sin(ph*1.7)*.3;rotSit(S.UpperLegL,[['x',q]]);rotSit(S.UpperLegR,[['x',-q]])}}
- if(p.driving&&!(PPL.ual&&!p.bike)){const S=u.sit;rotSit(S.UpperLegL,[['x',-1.45]]);rotSit(S.UpperLegR,[['x',-1.45]]);rotSit(S.LowerLegL,[['x',1.4]]);rotSit(S.LowerLegR,[['x',1.4]]);rotSit(S.UpperArmL,[['x',-.95]]);rotSit(S.UpperArmR,[['x',-.95]]);rotSit(S.LowerArmL,[['x',-.45]]);rotSit(S.LowerArmR,[['x',-.45]])}
- m.position.set(p.x,gy(p.x,p.y)+(p.yOff||0)+(p!==P&&!p.swim?p.jz||0:0),p.y);m.rotation.set(0,-p.a,0);if(p.driving)m.scale.setScalar(.86);
+ if(p.driving&&!(PPL.ual&&!p.bike)&&!(p.hold&&p.hold.h)){const S=u.sit;rotSit(S.UpperLegL,[['x',-1.45]]);rotSit(S.UpperLegR,[['x',-1.45]]);rotSit(S.LowerLegL,[['x',1.4]]);rotSit(S.LowerLegR,[['x',1.4]]);rotSit(S.UpperArmL,[['x',-.95]]);rotSit(S.UpperArmR,[['x',-.95]]);rotSit(S.LowerArmL,[['x',-.45]]);rotSit(S.LowerArmR,[['x',-.45]])}
+ m.position.set(p.x,gy(p.x,p.y)+(p.yOff||0)+(p!==P&&!p.swim?p.jz||0:0),p.y);m.rotation.set(0,-p.a,0);if(p.driving)m.scale.setScalar(p.hold&&p.hold.sc||.86);
  if(p.swim&&!dead&&PPL.ual){const dv=p===P?P.dive||0:Math.max(0,(p.sw|0)-1),wl=p===P?P.wl:p.wl;m.rotation.order='XYZ';m.rotation.set(0,-p.a,0);const so=swims(p,v)?-.3:1;u.swo=(u.swo??so)+(so-(u.swo??so))*Math.min(1,d*4);m.position.y=wl-u.swo-(dv>2.2?dv+2:0)+Math.sin(T*2+(p.step||0))*.25}
  else if(p.swim&&!dead){const mv=swims(p,v),dv=p===P?P.dive||0:Math.max(0,(p.sw|0)-1),un=dv>2.2,tt=mv?(un?1.55:SWIMTILT):un?.55:.08;if(!(u.tilt>=0))u.tilt=tt;u.tilt+=(tt-u.tilt)*Math.min(1,d*4);
   m.rotation.order='YXZ';m.rotation.x=0;m.rotation.z=-u.tilt;const k=Math.min(1,u.tilt/SWIMTILT),wl=p===P?P.wl:p.wl;_v.set(0,10,0).applyEuler(m.rotation);
   const cy=wl-(un?dv+3:0)+SWY-(1-k)*(8+SWY)+(un?Math.sin(T*2)*.3:Math.sin(T*3+(p.step||0))*.3);m.position.set(p.x-_v.x,cy-_v.y,p.y-_v.z)}else{m.rotation.order='XYZ';m.rotation.z=0;u.tilt=0}
+ const hold=p.driving&&!dead&&p.hold;if(hold)ridePose(m,u,hold);
  for(let i=0;i<u.guns.length;i++){const gn=u.guns[i];if(gn)gn.visible=!dead&&!p.driving&&wi===i+1}
  const gn=!dead&&wi&&u.guns[wi-1];if(gn&&u.hand){m.updateMatrixWorld(true);u.hand.getWorldPosition(_v);u.inner.worldToLocal(_v);gn.position.copy(_v)}
- if(u.xa){xferPose(u.xa);const H=u.xa.handT;if(H&&u.hand&&gn){u.xa.holder.updateMatrixWorld(true);H.getWorldPosition(_v);if(u.xa.grip){H.parent.getWorldPosition(_xs);_v.addScaledVector(_xs.sub(_v),-u.xa.grip)}u.inner.worldToLocal(_v);if(gn)gn.position.copy(_v);}}
+ if(u.xa){xferPose(u.xa);if(hold){const B=u.xa.byN||(u.xa.byN=Object.fromEntries(u.xa.pairs.map(q=>[q.n,q.t])));u.xa.holder.updateMatrixWorld(true);rideLimbs(B,hold)}const H=u.xa.handT;if(H&&u.hand&&gn){u.xa.holder.updateMatrixWorld(true);H.getWorldPosition(_v);if(u.xa.grip){H.parent.getWorldPosition(_xs);_v.addScaledVector(_xs.sub(_v),-u.xa.grip)}u.inner.worldToLocal(_v);if(gn)gn.position.copy(_v);}}
 }
+// ---------- riding pose: hips on the saddle, hands on the grips, feet on the pegs ----------
+// measured on each model, in the model's own units. g = grip [side, height, along], p = ankle over the peg, h = hip joint [height, along], lean = how far the body tips forward, dir = which way the model's nose points
+const SADDLE={r_yamaha:{g:[.33,.93,-.4],p:[.2,.45,.27],h:[.95,.27],lean:.72,dir:-1,sc:.95},r_moto:{g:[2.5,9,-4.15],p:[2.2,3.5,2.6],h:[8.35,2],lean:.7,dir:-1,sc:.95},
+ r_quad:{g:[.35,1.1,.24],p:[.3,.42,.14],h:[.95,-.22],lean:.42,dir:1,sc:.95},r_kart:{g:[.075,.29,.18],lean:.3,dir:1}};
+const _i1=new THREE.Vector3(),_i2=new THREE.Vector3(),_i3=new THREE.Vector3(),_i4=new THREE.Vector3(),_i5=new THREE.Vector3(),_i6=new THREE.Vector3(),_iq=new THREE.Quaternion(),_ip=new THREE.Quaternion(),_iw=new THREE.Quaternion();
+// turn a bone by a rotation given in world space
+function turnW(b,q){b.getWorldQuaternion(_iw);b.parent.getWorldQuaternion(_ip).invert();b.quaternion.copy(_ip.multiply(_iw.premultiply(q)));b.updateMatrixWorld(true)}
+// bend a two-bone limb so that its end reaches the target, with the joint pushed towards the pole direction
+function reach(a,b,c,tg,pole){a.getWorldPosition(_i1);b.getWorldPosition(_i2);c.getWorldPosition(_i3);const l1=_i1.distanceTo(_i2),l2=_i2.distanceTo(_i3);_i4.subVectors(tg,_i1);const d=clamp(_i4.length(),Math.abs(l1-l2)+.05,(l1+l2)*.985);_i4.normalize();
+ const k=clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1);_i5.copy(pole).addScaledVector(_i4,-pole.dot(_i4)).normalize();_i5.multiplyScalar(Math.sqrt(1-k*k)*l1).addScaledVector(_i4,k*l1);
+ turnW(a,_iq.setFromUnitVectors(_i2.sub(_i1).normalize(),_i5.normalize()));b.getWorldPosition(_i2);c.getWorldPosition(_i3);turnW(b,_iq.setFromUnitVectors(_i3.sub(_i2).normalize(),_i6.copy(_i1).addScaledVector(_i4,d).sub(_i2).normalize()))}
+const _hT=new THREE.Vector3(),_hP=new THREE.Vector3(),_hq=new THREE.Quaternion(),_hF=new THREE.Vector3(),_hR=new THREE.Vector3();
+function rideLimbs(B,H){for(const s of['L','R']){const sd=s==='L'?-1:1,ua=B['UpperArm'+s],la=B['LowerArm'+s],w=B['Wrist'+s];
+  if(ua&&la&&w){H.at(_hT,H.g[0]*sd,H.g[1],H.g[2]);_hT.addScaledVector(_hF,-.9);_hP.copy(_hR).multiplyScalar(sd*.75).addScaledVector(_UP,-.7).addScaledVector(_hF,-.15);reach(ua,la,w,_hT,_hP)}
+  if(!H.p)continue;const ul=B['UpperLeg'+s],ll=B['LowerLeg'+s],f=B['Foot'+s];if(!ul||!ll||!f)continue;f.getWorldQuaternion(_hq);H.at(_hT,H.p[0]*sd,H.p[1],H.p[2]);_hP.copy(_hF).addScaledVector(_UP,.5).addScaledVector(_hR,sd*.12);reach(ul,ll,f,_hT,_hP);
+  f.parent.getWorldQuaternion(_ip).invert();f.quaternion.copy(_ip.multiply(_hq));f.updateMatrixWorld(true)}}
+function ridePose(m,u,H){const B=u.bones;_hF.set(Math.cos(H.a),0,Math.sin(H.a));_hR.set(-_hF.z,0,_hF.x);m.updateMatrixWorld(true);if(!B||!B.Hips)return;u.held=[];for(const n of XORD)if(B[n])u.held.push([B[n],B[n].quaternion.clone()]);
+ if(!H.h&&H.lean){const ax=_i1.crossVectors(_UP,_hF).normalize().clone();for(const[n,k]of[['Abdomen',.55],['Torso',.45],['Neck',-.4],['Head',-.4]])if(B[n])turnW(B[n],_iq.setFromAxisAngle(ax,H.lean*k))}
+ if(H.h){const ax=_i1.crossVectors(_UP,_hF).normalize().clone(),L=H.lean,ft=['L','R'].map(s=>B['Foot'+s]&&B['Foot'+s].getWorldQuaternion(new THREE.Quaternion()));
+  for(const[n,k]of[['Hips',.45],['Abdomen',.3],['Torso',.25],['Neck',-.4],['Head',-.42]])if(B[n])turnW(B[n],_iq.setFromAxisAngle(ax,L*k));
+  B.Hips.getWorldPosition(_hP);H.at(_hT,0,H.h[0],H.h[1]);m.position.add(_hT.sub(_hP));m.updateMatrixWorld(true);['L','R'].forEach((s,i)=>{const f=B['Foot'+s];if(!f||!ft[i])return;f.parent.getWorldQuaternion(_ip).invert();f.quaternion.copy(_ip.multiply(ft[i]));f.updateMatrixWorld(true)})}
+ rideLimbs(B,H)}
 const openSeat=c=>!!c.bike||/^(bike|kart|jetski|boat|fishing|yacht|galleon|viking|sailboat)$/.test(c.type);
 const _rq=new THREE.Quaternion(),_ry=new THREE.Quaternion(),_rv=new THREE.Vector3(),_UP=new THREE.Vector3(0,1,0);
 function riderFollow(c,m){const d=c.dEnt&&c.dEnt.m;if(!m||!d)return; // ride the vehicle's bob, waves, lean and pitch
  d.position.y+=m.position.y-(gy(c.x,c.y)+(c.z||0));_ry.setFromAxisAngle(_UP,m.rotation.y).invert();_rq.copy(m.quaternion).multiply(_ry);
  _rv.copy(d.position).sub(m.position).applyQuaternion(_rq);d.position.copy(m.position).add(_rv);d.quaternion.premultiply(_rq)}
-function seatDriver(c,e){const t=c.t,fx=Math.cos(c.a),fy=Math.sin(c.a),qd=c.mdl==='r_quad'&&!!MDL.car.r_quad,bk=c.bike||c.type==='bike'||c.type==='jetski'||qd,sx=qd?-t.w*.12:t.fly?t.w*(c.type==='jet'?.42:c.type==='heli'?.12:.16):bk?-t.w*.1:-t.w*.05,sz=bk||t.fly||c.type==='kart'?0:t.h*.2;e.x=c.x+fx*sx+fy*sz;e.y=c.y+fy*sx-fx*sz;e.a=c.a;e.driving=true;e.bike=bk;e.yOff=(SHIPSEAT[c.type]!==undefined?SHIPSEAT[c.type]:t.fly?(c.type==='jet'?13.4:c.type==='heli'?2.6:3.5):c.type==='yacht'?30.5:c.type==='jetski'?1.9:c.type==='boat'?5:c.type==='fishing'?4.4:qd?1.2:c.type==='kart'?-3.6:bk?(MDL.car.r_yamaha?1.4:4.2):t.w>50?-.5:-2.6)+(c.z||0);e.st='drive';
+function seatDriver(c,e){const t=c.t,fx=Math.cos(c.a),fy=Math.sin(c.a),qd=c.mdl==='r_quad'&&!!MDL.car.r_quad,bk=c.bike||c.type==='bike'||c.type==='jetski'||qd,sx=qd?-t.w*.12:t.fly?t.w*(c.type==='jet'?.42:c.type==='heli'?.12:.16):bk?-t.w*.1:-t.w*.05,sz=bk||t.fly||c.type==='kart'?0:t.h*.2;e.x=c.x+fx*sx+fy*sz;e.y=c.y+fy*sx-fx*sz;e.a=c.a;e.driving=true;e.bike=bk;
+ {const md=c.m&&c.m.userData.md,R0=md&&PPL.ok&&SADDLE[c.bike||c.type==='bike'?(MDL.car[c.bmdl]?c.bmdl:'r_yamaha'):c.mdl];if(R0){const H=e.hold||(e.hold={}),k=md.scale.x,ca=Math.cos(c.a),sa=Math.sin(c.a),y0=gy(c.x,c.y)+(c.z||0);Object.assign(H,{h:null,p:null,sc:0},R0);H.a=c.a;H.at=(o,s,h,l)=>{const f=l*R0.dir*k,q=s*k;return o.set(c.x+ca*f-sa*q,y0+h*k,c.y+sa*f+ca*q)}}else e.hold=null}
+ e.yOff=(SHIPSEAT[c.type]!==undefined?SHIPSEAT[c.type]:t.fly?(c.type==='jet'?13.4:c.type==='heli'?2.6:3.5):c.type==='yacht'?30.5:c.type==='jetski'?1.9:c.type==='boat'?5:c.type==='fishing'?4.4:qd?1.2:c.type==='kart'?-3.6:bk?(MDL.car.r_yamaha?1.4:4.2):t.w>50?-.5:-2.6)+(c.z||0);e.st='drive';
  if(e.m&&e.m.userData.av!==avFor(e))dropEnt(e);personPose(track(e,personMesh),e,false,0)}
 function usePed(p,dead,wi){const want=PPL.ok;if(p.m&&!!p.m.userData.char!==want)dropEnt(p);if(p.m&&want&&p.m.userData.av!==avFor(p))dropEnt(p);const m=track(p,want?personMesh:pedMesh);(want?personPose:pose)(m,p,dead,wi)}
 // avatar picker
@@ -3006,7 +3047,7 @@ function bikeMesh(c){
  add(box(2,2,2.2),u.lr,-11,13.4,-2.4).userData.own=1;add(box(2,2,2.2),u.lb,-11,13.4,2.4).userData.own=1;add(box(2,2,2.2),u.lr,11.8,14.4,-3.8).userData.own=1;add(box(2,2,2.2),u.lb,11.8,14.4,3.8).userData.own=1;
  u.gr=add(GLOWPL,GREDM,0,2,0);u.gb=add(GLOWPL,GBLUM,0,2,0);u.gr.scale.setScalar(.6);u.gb.scale.setScalar(.6);
  u.beam=add(BEAMG,BEAMM,12,1.4,0);u.beam.scale.set(.8,1,.6);
- if(MDL.car.r_yamaha){const bn=c.bmdl||(c.bmdl=c.type==='police'||!MDL.car.r_moto?'r_yamaha':R()<.5?'r_moto':'r_yamaha'),src=MDL.car[bn]||MDL.car.r_yamaha,md=src.clone(),sz=src.userData.size,k=28/sz.z;md.scale.setScalar(k);md.rotation.y=-PI/2;md.traverse(o=>{if(o.isMesh){o.castShadow=!o.userData.glass;o.receiveShadow=true}});u.gr.visible=u.gb.visible=false;const keep=new Set([...glows,...tglows,u.beam,u.gr,u.gb]);for(const o of g.children)if(o.isMesh&&!keep.has(o))o.visible=false;g.add(md);u.md=md}
+ if(MDL.car.r_yamaha){const bn=c.bmdl||(c.bmdl=c.type==='police'||!MDL.car.r_moto?'r_yamaha':R()<.5?'r_moto':'r_yamaha'),src=MDL.car[bn]||MDL.car.r_yamaha,md=src.clone(),sz=src.userData.size,k=28/sz.z;md.scale.setScalar(k);md.rotation.y=-PI/2;md.traverse(o=>{if(o.isMesh){o.castShadow=!o.userData.glass;o.receiveShadow=true}});u.gr.visible=u.gb.visible=false;const keep=new Set([...glows,...tglows,u.beam,u.gr,u.gb]);for(const o of g.children)if(o.isMesh&&!keep.has(o))o.visible=false;g.add(md);u.md=md;u.wheels=[];md.traverse(o=>{if(/^wheel/.test(o.name)){o.userData.k=-k;u.wheels.push(o)}})}
  g.userData=u;return g}
 function yachtMesh(c){const{g,u,bm,add,hullOf}=craftBase(c),white=mat('#f5f5f2',{roughness:.3}),glass=mat('#10161d',{roughness:.08,metalness:.6}),teak=mat('#a47148',{roughness:.7}),chrome=mat('#c9ccd0',{roughness:.25,metalness:.8});
  add(hullOf(150,40,42,12).translate(0,12,0),white,0,-5,0,1);add(hullOf(147,40.8,41,2.2).translate(0,2.2,0),bm,0,.5,0);
@@ -3325,7 +3366,7 @@ function sync3D(){
   if(c.boat){const sp=hyp(c.vx,c.vy),f=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);const wv=boatWave(c);m.position.y=-1.4+wv[0]+Math.sin(T*1.7+c.x*.013)*.45*Math.min(1,54/c.t.w)+Math.min(1.4,sp*.004);m.rotation.z=wv[1]+c.bp*2+Math.sin(T*1.2+c.y*.01)*.035+clamp(f/420,-.05,.13);m.rotation.x=wv[2]+c.br*(c.type==='jetski'?.75:3)+Math.sin(T*1.45+c.x*.02)*(c.type==='jetski'?.025:.045);u.wake.visible=sp>30;{const k=c.t.w/54/m.scale.x;u.wake.scale.set((.4+sp/220)*k,1,(.6+sp/500)*Math.max(.6,k))}u.wake.material.opacity=Math.min(.75,sp/300)}
   if(u.fw)for(const w of u.fw)w.rotation.y=-c.stv*.42;
   if(c.dead&&!u.dead){u.dead=1;u.bm.color.set('#1b1918');u.bm.metalness=0;u.bm.roughness=1;u.lights.forEach(o=>o.visible=false);if(u.md)u.md.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.set('#2a2523');o.userData.own=1}})}
-  if(u.wheels&&!c.dead){const f=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);for(const wl of u.wheels)wl.rotation.x+=f*.016/(c.t.h*.2)}
+  if(u.wheels&&!c.dead){const f=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);for(const wl of u.wheels){const r=wl.userData.r;wl.rotation.x+=f/60/(r?r*(wl.userData.k||u.md.scale.x):c.t.h*.2)}}
   else if(!c.dead&&u.col!==c.col){u.col=c.col;u.bm.color.set(c.col)}
   if(u.door){if(c.doorT>0){c.doorT-=1/60;u.door.visible=true;u.door.rotation.y=-doorAng(c.doorT)}else if(u.door.visible)u.door.visible=false}
   else if(u.dcut&&(c.doorT>0||u.rigOn))doorUpd(c,u,m);

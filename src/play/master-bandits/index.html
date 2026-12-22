@@ -111,10 +111,11 @@ footer{padding:7px max(2vw,12px);display:flex;flex-wrap:wrap;gap:4px 16px;color:
 #fishui .fb i{display:block;height:100%;width:0;border-radius:5px}#fsPro{background:#4fb3ff}#fsTen{background:#3fb56b}
 #fishui .fb b{position:absolute;left:85%;top:0;bottom:0;width:2px;background:#e34b3d}#fsK{margin-top:8px;font-size:13px;opacity:.85}#tGun{right:30px;bottom:116px}#tCam{right:116px;bottom:104px}
 .touch #mm{left:auto;right:14px;bottom:auto;top:146px;width:150px;height:96px}
-@media(max-width:600px){header p,footer,#bGfx,#bTime{display:none}#money{font-size:26px}.bar{width:120px}#job{max-width:58%}}
+@media(max-width:900px){header{gap:7px}header p{display:none}header h1{font-size:19px;white-space:nowrap;margin-right:auto}header button{padding:7px 9px;font-size:13px;white-space:nowrap}}
+@media(max-width:600px){header p,footer,#bGfx,#bTime,#bLook{display:none}#money{font-size:26px}.bar{width:120px}#job{max-width:58%}}
 @media(prefers-reduced-motion:reduce){#stars.flash i.on{animation:none}#toast,#big{transition:none}}
 </style></head><body>
-<header><h1>Master Bandits <span>Online</span></h1><p>Online open-city game: races, stunt jumps and chases.</p><button id="bTime" type="button">Time: day</button><button id="bGfx" type="button">Graphics: high</button><button id="bSnd" type="button">Sound on</button><button id="bPause" type="button">Pause</button></header>
+<header><h1>Master Bandits <span>Online</span></h1><p>Online open-city game: races, stunt jumps and chases.</p><button id="bLook" type="button">Look: classic</button><button id="bTime" type="button">Time: day</button><button id="bGfx" type="button">Graphics: high</button><button id="bSnd" type="button">Sound on</button><button id="bPause" type="button">Pause</button></header>
 <div id="wrap">
  <canvas id="g" aria-label="Game view"></canvas>
  <canvas id="ov"></canvas><div id="vig"></div>
@@ -150,7 +151,7 @@ footer{padding:7px max(2vw,12px);display:flex;flex-wrap:wrap;gap:4px 16px;color:
    <dt><kbd>Q</kbd> or <kbd>1</kbd>–<kbd>6</kbd></dt><dd>Switch weapon (6 is grenades: click to throw)</dd>
    <dt><kbd>Shift</kbd> <kbd>H</kbd> <kbd>P</kbd></dt><dd>Sprint, horn, pause (Esc also pauses)</dd>
    <dt><kbd>Y</kbd></dt><dd>Phone: GPS maps, contacts, messages, jobs, settings and cheats. The purple line on your minimap is the route.</dd>
-   <dt><kbd>N</kbd> <kbd>G</kbd> <kbd>R</kbd></dt><dd>Day or night; graphics quality high or low; rain on or off</dd>
+   <dt><kbd>N</kbd> <kbd>G</kbd> <kbd>R</kbd></dt><dd>Day or night; graphics quality high or low; weather (it changes at random unless you pick one)</dd>
    <dt><kbd>C</kbd> <kbd>V</kbd></dt><dd>Third person, close third person, first person or high camera (<kbd>K</kbd> also works, even when flying); mouse look on or off (off: aim with the cursor, turn with <kbd>Z</kbd> <kbd>X</kbd>)</dd>
   </dl>
   <p><b>On AashGaming</b> the city is single-player. Missions, races, stunt jumps, fishing and the police all work as normal.</p>
@@ -288,7 +289,7 @@ const hsh=(i,j)=>{let h=(Math.imul(i,374761393)+Math.imul(j,668265263))|0;h=Math
 const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=hsh(i,j),b=hsh(i+1,j),c=hsh(i,j+1),d=hsh(i+1,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
 const sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // ---------- Ember Isle: a jungle island south of the coast, with a volcano, mountains, rivers and ponds ----------
-const ISL={x:6550,y:9150,rx:2450,ry:1700},VOLC={x:ISL.x+1050,y:ISL.y-250,r:920,top:480,cr:118},BR={x:6550,w:30,y0:4986,y1:7500,h0:2,h1:2,hm:34};
+const ISL={x:6550,y:9150,rx:2450,ry:1700},VOLC={x:ISL.x+1050,y:ISL.y-250,r:920,top:480,cr:118},BR={x:6550,w:56,y0:4986,y1:7500,h0:2,h1:2,hm:34};
 const ISLM=[[ISL.x-1200,ISL.y+320,760,600,340],[ISL.x-780,ISL.y+1050,520,360,210],[ISL.x-1650,ISL.y-420,480,420,200],[ISL.x+900,ISL.y+950,420,300,160],[ISL.x-700,ISL.y-1000,380,280,130]];
 const inIsle=(x,y)=>y>ISL.y-ISL.ry*1.4&&y<ISL.y+ISL.ry*1.4&&x>ISL.x-ISL.rx*1.4&&x<ISL.x+ISL.rx*1.4;
 const isR=(x,y)=>hyp((x-ISL.x)/ISL.rx,(y-ISL.y)/ISL.ry)+(vn(x/320+3,y/320)-.5)*.2+(vn(x/110,y/110+5)-.5)*.05;
@@ -402,7 +403,7 @@ const isleWet=(x,y)=>{const q=rivNear(x,y);if(q&&q[0]<IRW+8)return 1;for(const p
 BR.h0=(()=>{const q=roadInfo(BR.x,BR.y0-10);return CROADS.rdH(q[1],q[2],q[3])+.35})();BR.h1=Math.max(1.6,baseH(BR.x,BR.y1)-.3);
 const BRP=[];for(let y=SEA+120;y<BR.y1-160;y+=170)BRP.push(y);
 const BRY=[BR.y0+(BR.y1-BR.y0)*.36,BR.y0+(BR.y1-BR.y0)*.66];
-function brPillarPush(e,r){if(Math.abs(e.x-BR.x)>BR.w+r+12||e.y<BR.y0||e.y>BR.y1)return null;for(const py of BRP.concat(BRY))for(const sd of[-1,1]){const px=BR.x+sd*(BRY.includes(py)?BR.w+6:20),dx=e.x-px,dy=e.y-py,d=hyp(dx,dy),rr2=r+(BRY.includes(py)?10:6);if(d<rr2){const nx=d?dx/d:1,ny=d?dy/d:0;e.x=px+nx*rr2;e.y=py+ny*rr2;return{nx,ny}}}return null}
+function brPillarPush(e,r){if(Math.abs(e.x-BR.x)>BR.w+r+12||e.y<BR.y0||e.y>BR.y1)return null;for(const py of BRP.concat(BRY))for(const sd of[-1,1]){const px=BR.x+sd*(BRY.includes(py)?BR.w+6:BR.w*.66),dx=e.x-px,dy=e.y-py,d=hyp(dx,dy),rr2=r+(BRY.includes(py)?10:6);if(d<rr2){const nx=d?dx/d:1,ny=d?dy/d:0;e.x=px+nx*rr2;e.y=py+ny*rr2;return{nx,ny}}}return null}
 // trees on the island you bump into (filled when the jungle is planted)
 const ITG=new Map(),ITC=60;
 function islePush(e,r){
@@ -1463,7 +1464,7 @@ addEventListener('keydown',e=>{
  else if(e.code==='KeyY'){phoneOpen(!PH.open)}
  else if(e.code==='KeyG')setQ(!Q.hi);
  else if(e.code==='KeyN')setTime(!DAY);
- else if(e.code==='KeyR'){Q.rainOn=!Q.rainOn;toast(Q.rainOn?'Rain on':'Rain off')}
+ else if(e.code==='KeyR'){wxNext();toast('Weather: '+wxName())}
  else if(e.code==='KeyK'||e.code==='KeyC'&&!(P.car&&P.car.t.fly))camNext()
  else if(e.code==='KeyV'){if(mlook){mlook=false;if(locked){skipPause=true;document.exitPointerLock()}toast('Mouse grab off. The mouse still turns the camera; Z and X turn it too')}else{mlook=true;toast('Mouse grab on. Click the game to grab the mouse')}}
  else if(e.code==='KeyB')toggleMap();
@@ -1532,7 +1533,9 @@ function phoneRender(){
    h('Side jobs');phBtn(list,'Ask Dispatch for work',()=>{phoneOpen(false);startJob();addMsg('Dispatch','New job: '+job.title+'. '+job.obj)})}
   else phBtn(list,'Quit',()=>{if(job.k==='story')storyFail('You walked away.');else if(job.k==='race'||job.k==='chal')actFail('You walked away.');else jobFail('You walked away.');phoneOpen(false)},'warn');
   if(job&&objPt())phBtn(list,'Route GPS to the job',()=>{WAY=null;toast('GPS follows your job');phoneOpen(false)})}
- else if(PH.scr==='settings'){phBtn(list,SCN.on?'Look: scenic':'Look: classic',()=>{scenic(!SCN.on);phoneRender()});phBtn(list,'Scenic drive on Isle Bridge',()=>{phoneOpen(false);scenicDrive()});phBtn(list,'Sound: '+(muted?'off':'on'),()=>{aInit();setMute(!muted);phoneRender()});phBtn(list,'Time: '+(DAY?'day':'night'),()=>{setTime(!DAY);phoneRender()});phBtn(list,'Graphics: '+(Q.hi?'high':'low'),()=>{setQ(!Q.hi);phoneRender()});phBtn(list,'Rain: '+(Q.rainOn?'on':'off'),()=>{Q.rainOn=!Q.rainOn;phoneRender()});phBtn(list,'Camera: '+CAMN[cam.mode].toLowerCase(),()=>{camNext();phoneRender()})}
+ else if(PH.scr==='settings'){const hd=t=>{const h=document.createElement('h4');h.textContent=t;h.style.cssText='margin:6px 0 0;font-size:13px;color:var(--mut)';list.append(h)},re=f=>()=>{f();phoneRender()};
+  hd('Modes');phBtn(list,'Look: '+(SCN.on?'scenic':'classic'),re(()=>scenic(!SCN.on)));phBtn(list,'Time: '+(DAY?'day':'night'),re(()=>setTime(!DAY)));phBtn(list,'Weather: '+wxName(),re(wxNext));phBtn(list,'Graphics: '+(Q.hi?'high':'low'),re(()=>setQ(!Q.hi)));phBtn(list,'Camera: '+CAMN[cam.mode].toLowerCase(),re(camNext));
+  hd('More');phBtn(list,'Sound: '+(muted?'off':'on'),re(()=>{aInit();setMute(!muted)}));phBtn(list,'Scenic drive on Isle Bridge',()=>{phoneOpen(false);scenicDrive()})}
  else if(PH.scr==='cheats'){phBtn(list,'Full health and armour',()=>{P.hp=100;P.ar=100;toast('Cheat: health and armour')});phBtn(list,'All weapons',()=>{P.ammo=[1/0,200,400,60,10,10];toast('Cheat: weapons')});phBtn(list,'Lose wanted level',()=>{heat=0;stars=0;evade=0;toast('Cheat: wanted level cleared')});phBtn(list,'Spawn a sports car',()=>{const fx=Math.cos(P.a),fy=Math.sin(P.a);const c=mkCar('sports',P.x+fx*40,P.y+fy*40,P.a);c.mdl=pick(CARMAP.sports);phoneOpen(false);toast('Cheat: sports car')})}
 }
 $('phBack').addEventListener('click',()=>{if(PH.scr==='home')phoneOpen(false);else{PH.scr='home';phoneRender()}});
@@ -1777,7 +1780,7 @@ const camera=new THREE.PerspectiveCamera(58,1,2,5200);
 const hemi=new THREE.HemisphereLight('#8f9fd0','#2e2a30',1.25);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#c9a0a8',1.1);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-460,right:460,top:460,bottom:-460,near:10,far:2400});sun.shadow.bias=-.0006;sun.shadow.normalBias=.8;scene.add(sun,sun.target);
 const flashL=new THREE.PointLight('#ffa040',0,480,0),fireL=new THREE.PointLight('#ff8030',0,280,0);scene.add(flashL,fireL);
-const Q={hi:true,rainOn:true},PROC=[];let composer=null,bloomP=null,gradeP=null,aoP=null,rpP=null,DTKINT=[],DAY=false,STARS=null,MOON=null,SHOPM=null,LAMPM=null,GROUNDM=null;const NEONM=[],SUNO=new THREE.Vector3(-520,560,300);
+const Q={hi:true},PROC=[];let composer=null,bloomP=null,gradeP=null,aoP=null,rpP=null,DTKINT=[],DAY=false,STARS=null,MOON=null,SHOPM=null,LAMPM=null,GROUNDM=null;const NEONM=[],SUNO=new THREE.Vector3(-520,560,300);
 if(window.PP){const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4});composer=new PP.EffectComposer(renderer,rt);composer.addPass(new PP.RenderPass(scene,camera));composer.addPass(bloomP=new PP.UnrealBloomPass(new THREE.Vector2(256,256),.6,.5,.9));
  if(PP.ShaderPass)composer.addPass(gradeP=new PP.ShaderPass({uniforms:{tDiffuse:{value:null},sat:{value:1.1},con:{value:1.05},warm:{value:.02},vig:{value:.4}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -1802,30 +1805,62 @@ let LD=[],llT=-1,TLB=null,PWB=null,tlT=-1;const TLS=[],_tm=new THREE.Matrix4(),_
 function lightsUpd(force){if(!TLB||(!force&&T-tlT<.2&&tlT>=0))return;tlT=T;for(let q=0;q<TLS.length;q++){const t=TLS[q],st=lightAt(t.i,t.j,t.d),dy=st==='r'?3.4:st==='y'?0:-3.4;_tm.makeTranslation(t.x+t.fx*2,gy(t.x,t.y)+33+dy,t.y+t.fy*2);TLB.setMatrixAt(q,_tm);if(st==='r')_tc.setRGB(3,.25,.15);else if(st==='y')_tc.setRGB(3,1.6,.1);else _tc.setRGB(.2,3,.8);TLB.setColorAt(q,_tc)}TLB.instanceMatrix.needsUpdate=true;if(TLB.instanceColor)TLB.instanceColor.needsUpdate=true;
  if(PWB){for(let q=0;q<TLS.length;q++){const t=TLS[q],walk=lightAt(t.i,t.j,t.d)==='g';_tm.makeTranslation(t.x,gy(t.x,t.y)+18,t.y);_tm.scale(new THREE.Vector3(1,.55,1));PWB.setMatrixAt(q,_tm);if(walk)_tc.setRGB(1.6,2.6,1.9);else _tc.setRGB(2.8,.7,.1);PWB.setColorAt(q,_tc)}PWB.instanceMatrix.needsUpdate=true;if(PWB.instanceColor)PWB.instanceColor.needsUpdate=true}}
 const RN=1600,rainA=new Float32Array(RN*6),rainG=new THREE.BufferGeometry();rainG.setAttribute('position',new THREE.BufferAttribute(rainA,3));
-const rainL=new THREE.LineSegments(rainG,new THREE.LineBasicMaterial({color:'#a9bfe0',transparent:true,opacity:.3,depthWrite:false}));rainL.frustumCulled=false;scene.add(rainL);
+const rainL=new THREE.LineSegments(rainG,new THREE.LineBasicMaterial({color:'#b9cbe6',transparent:true,opacity:.42,depthWrite:false}));rainL.frustumCulled=false;scene.add(rainL);
 const drops=Array.from({length:RN},()=>[rr(-380,380),rr(0,280),rr(-380,380),rr(.8,1.25)]);
-function rainUp(dt){rainL.visible=Q.hi&&Q.rainOn;if(!rainL.visible)return;const cx=camera.position.x,cz=camera.position.z;
- for(let k=0;k<RN;k++){const d=drops[k];d[1]-=dt*560*d[3];if(d[1]<0){d[1]+=280;d[0]=rr(-380,380);d[2]=rr(-380,380)}
-  let x=d[0]+cx,z=d[2]+cz;rainA.set([x,d[1],z,x+2,d[1]-15*d[3],z+1],k*6)}
- rainG.attributes.position.needsUpdate=true}
+function rainUp(dt){rainL.visible=WTH.rain>.03&&!UW;if(!rainL.visible)return;const cx=camera.position.x,cz=camera.position.z,n=Math.round((Q.hi?RN:500)*WTH.rain),b=Math.max(0,camera.position.y-120);
+ for(let k=0;k<n;k++){const d=drops[k];d[1]-=dt*560*d[3];if(d[1]<0){d[1]+=280;d[0]=rr(-380,380);d[2]=rr(-380,380)}
+  const x=d[0]+cx,z=d[2]+cz;rainA.set([x,b+d[1],z,x+2,b+d[1]-15*d[3],z+1],k*6)}
+ rainG.setDrawRange(0,n*2);rainG.attributes.position.needsUpdate=true}
 function lampLights(){if(T-llT<.3&&llT>=0)return;llT=T;const near=[];for(const l of LD){const d=hyp(l[0]-cam.x,l[1]-cam.y);if(d<520)near.push([d,l])}near.sort((a,b)=>a[0]-b[0]);
  LL.forEach((L2,k)=>{const n=near[k];if(n&&Q.hi&&!DAY){const l=n[1];L2.position.set(l[0]+l[2]*8,34,l[1]+l[3]*8);L2.intensity=.7}else L2.intensity=0})}
+// Weather: picked at random every three minutes from the clock, so friends in the same city get the same sky.
+// g greyness, dk darkness, cl extra cloud, si/hi sun and sky light, fn/ff how far you can see
+const WK={clear:{w:5,g:0,dk:1,cl:0,si:1,hi:1,fn:1,ff:1,rain:0,wet:0,n:'Clear sky'},cloudy:{w:4,g:.25,dk:1,cl:.55,si:.8,hi:1,fn:.8,ff:.85,rain:0,wet:0,n:'Clouds are rolling in'},
+ overcast:{w:3,g:.75,dk:.95,cl:1,si:.42,hi:.95,fn:.5,ff:.65,rain:0,wet:.1,n:'Overcast'},rain:{w:3,g:.9,dk:.82,cl:1.1,si:.25,hi:.85,fn:.3,ff:.48,rain:.65,wet:1,n:'Rain'},
+ storm:{w:2,g:1,dk:.55,cl:1.25,si:.14,hi:.68,fn:.2,ff:.4,rain:1,wet:1,n:'Thunderstorm'},fog:{w:2,g:.92,dk:1,cl:.6,si:.3,hi:1,fn:.04,ff:.2,rain:0,wet:.4,n:'Fog is settling in'}};
+const WTH={sel:'random',k:'clear',base:null,C:null,F:null,to:null,t:1,env:0,rain:0,wet:0,wd:-1,fl:0,nx:9,roads:[]},WXC=['top','mid','hor','sun','fog','cc','hs','hg','sc'],WXN=['cl','fn','ff','hi','si','ex','bs','bt','sat','con','wm','vg','gl','disc','star'];
+const wxP=S=>{const o={star:1};for(const k of WXC)o[k]=new THREE.Color(S[k]);for(const k of WXN)if(S[k]!==undefined)o[k]=S[k];return o};
+const wxMix=(a,b,t)=>{const o={};for(const k of WXC)o[k]=a[k].clone().lerp(b[k],t);for(const k of WXN)o[k]=a[k]+(b[k]-a[k])*t;return o};
+const WXG={1:{top:'#7d8a97',mid:'#99a5af',hor:'#c3c9cc',fog:'#c3c9cc',cc:'#ccd1d5',sun:'#e8e4da',hs:'#d2dae2',sc:'#e6eaee'},0:{top:'#0a0d17',mid:'#151924',hor:'#22242e',fog:'#22242e',cc:'#1c1f2a',sun:'#3a3036',hs:'#8f9fd0',sc:'#b9b0c0'}};
+const wxHash=n=>{let h=Math.imul(n^0x5bd1e995,0x27d4eb2d);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;h=Math.imul(h,0x297a2d39);return((h^h>>>15)>>>0)/4294967296};
+function wxPick(){const raw=n=>{let v=wxHash(n)*19;for(const k in WK)if((v-=WK[k].w)<0)return k;return'clear'},n=Math.floor(Date.now()/180000);return raw(n)}
+const WXO=['random',...Object.keys(WK)],wxName=()=>WTH.sel==='random'?'random ('+WTH.k+')':WTH.sel;
+function wxNext(){WTH.sel=WXO[(WXO.indexOf(WTH.sel)+1)%WXO.length];const k=WTH.sel==='random'?wxPick():WTH.sel;if(k!==WTH.k)wxGo(k)}
+function wxTarget(){const K=WK[WTH.k],d=DAY?1:0,G=WXG[d],D=K.dk;let S=WTH.base;
+ // the scenic look starts out hazy, so a clear sky there opens it up
+ if(d&&SCN.on&&K.g<.5)S=wxMix(S,WTH.dayS,K.g?.22:.5);const o=wxMix(S,S,0);
+ for(const k in G)o[k].lerp(_tc.set(G[k]),K.g*(d&&SCN.on?.7:1));if(D<1)for(const k of['top','mid','hor','fog','cc'])o[k].multiplyScalar(d?D:(1+D)/2);
+ o.cl=Math.min(1.8,o.cl+K.cl);o.si*=K.si;o.hi*=K.hi;o.fn*=K.fn;o.ff=Math.max(d?900:480,o.ff*(d?K.ff:Math.sqrt(K.ff)));o.disc*=1-Math.min(1,K.g*1.6);o.gl*=1-K.g*.7;o.sat*=1-K.g*.1;o.star=1-K.g;return o}
+function wxApply(){const S=WTH.C,u=skyU;u.top.value.copy(S.top);u.mid.value.copy(S.mid);u.hor.value.copy(S.hor);u.sun.value.copy(S.sun);u.cc.value.copy(S.cc);u.glow.value=S.gl;u.disc.value=S.disc;u.cl.value=S.cl;
+ if(gradeP){const g=gradeP.uniforms;g.sat.value=S.sat;g.con.value=S.con;g.warm.value=S.wm;g.vig.value=S.vg}
+ scene.fog.color.copy(S.fog);scene.fog.near=S.fn;scene.fog.far=S.ff;scene.background.copy(S.fog);
+ hemi.color.copy(S.hs);hemi.groundColor.copy(S.hg);hemi.intensity=S.hi+WTH.fl*1.6;sun.color.copy(S.sc);sun.intensity=S.si;renderer.toneMappingExposure=S.ex*(1+WTH.fl*.35);
+ if(bloomP){bloomP.strength=S.bs;bloomP.threshold=S.bt}if(STARS)STARS.material.opacity=.8*S.star;if(MOON)MOON.material.opacity=.12+.88*S.star}
+function wxEnv(){const old=scene.environment;scene.environment=PMG.fromScene(ES,.03).texture;if(old)old.dispose()}
+function wxGo(k,snap){WTH.k=k;WTH.F=WTH.C;WTH.to=wxTarget();WTH.t=snap?1:0;WTH.env=0;if(snap){WTH.C=WTH.to;WTH.rain=WK[k].rain;WTH.wet=WK[k].wet}}
+const wxCalm=matchMedia('(prefers-reduced-motion:reduce)');
+function thunder(v){if(!AC||muted)return;try{const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;s.loop=true;f.type='lowpass';f.frequency.setValueAtTime(420,t);f.frequency.exponentialRampToValueAtTime(70,t+3);s.connect(f);f.connect(g);g.connect(AC.destination);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55*v,t+.07);g.gain.exponentialRampToValueAtTime(.16*v,t+.6);g.gain.exponentialRampToValueAtTime(.3*v,t+.95);g.gain.exponentialRampToValueAtTime(.001,t+3.4);s.start(t);s.stop(t+3.5)}catch(e){}}
+function wxUpd(dt){if(!WTH.C)return;const K=WK[WTH.k];
+ if(WTH.sel==='random'){const k=wxPick();if(k!==WTH.k){wxGo(k);if(run&&!paused)toast(WK[k].n)}}
+ if(WTH.t<1){WTH.t=Math.min(1,WTH.t+dt/14);WTH.C=wxMix(WTH.F,WTH.to,sst(0,1,WTH.t));if(!UW)wxApply();const e=Math.floor(WTH.t*3);if(e>WTH.env){WTH.env=e;wxEnv()}}
+ const go=(a,b,up,dn)=>a<b?Math.min(b,a+dt/up):Math.max(b,a-dt/dn);if(WTH.t>.35||K.rain<WTH.rain)WTH.rain=go(WTH.rain,K.rain,9,6);WTH.wet=go(WTH.wet,K.wet,18,70);
+ if(Math.abs(WTH.wet-WTH.wd)>.01){WTH.wd=WTH.wet;const w=WTH.wet;SCU.uWet.value=.55+.45*w;if(GROUNDM&&DAY){GROUNDM.roughness=.85-.5*w;GROUNDM.envMapIntensity=.5+.6*w}if(GROUNDM)GROUNDM.color.setScalar(DAY?1-.3*w:1);for(const m of WTH.roads){m.roughness=.88-.5*w;m.color.setScalar(1-.3*w)}}
+ if(WTH.fl>0){WTH.fl=Math.max(0,WTH.fl-dt*2.6);if(!UW)wxApply()}
+ if(WTH.k==='storm'&&WTH.rain>.6&&run&&!paused&&(WTH.nx-=dt)<=0){WTH.nx=rr(8,22);const v=rr(.45,1);if(!wxCalm.matches)WTH.fl=v;setTimeout(()=>thunder(v),rr(500,2600))}}
 // Scenic look: overcast light, sea haze, wet roads and glossy paint. Optional; the normal look is untouched when it's off
 const SCN={refl:[],on:false,road:[],extra:null,save:new Map(),
  S:{top:'#66798c',mid:'#8fa4b6',hor:'#dcdcd2',sun:'#ffe0b4',fog:'#c0cacc',fn:120,ff:3300,hs:'#dbe4ec',hg:'#6a6a62',hi:1.75,cl:1.35,cc:'#e3e8ea',sat:1.02,con:1.13,wm:.025,vg:.45,sc:'#ffe2b8',si:1.75,ex:.84,bs:.24,bt:.92,win:.1,shop:.4,neon:1.2,lamp:.4,glow:0,o:[-420,430,900],gl:.75,disc:0}};
 function setTime(day,quiet){DAY=day;
- const S=day&&SCN.on?SCN.S:day?{top:'#2c6fd0',mid:'#80b6ea',hor:'#d3dfea',sun:'#ffd29a',fog:'#d3dfea',fn:900,ff:4800,hs:'#d6e4ff',hg:'#8a7a62',hi:2.2,cl:.55,cc:'#ffffff',sat:1.08,con:1.06,wm:.03,vg:.35,sc:'#fff0d8',si:3.0,ex:.9,bs:.2,bt:1.05,win:.07,shop:.3,neon:1.1,lamp:0,glow:0,o:[-560,860,400],gl:.5,disc:1}
-  :{top:'#05081a',mid:'#1a2140',hor:'#2c2a3c',sun:'#d0602e',fog:'#2c2a3c',cl:.4,cc:'#3b4058',sat:1.05,con:1.04,wm:-.02,vg:.5,fn:260,ff:1500,hs:'#8f9fd0',hg:'#2e2a30',hi:1.25,sc:'#c9a0a8',si:1.1,ex:1.05,bs:.6,bt:.9,win:.72,shop:1.6,neon:3.4,lamp:1.3,glow:.5,o:[-520,560,300],gl:1,disc:0};
- skyU.top.value.set(S.top);skyU.mid.value.set(S.mid);skyU.hor.value.set(S.hor);skyU.sun.value.set(S.sun);skyU.glow.value=S.gl;skyU.disc.value=S.disc;skyU.cl.value=S.cl;skyU.cc.value.set(S.cc);if(gradeP){const u=gradeP.uniforms;u.sat.value=S.sat;u.con.value=S.con;u.warm.value=S.wm;u.vig.value=S.vg}aoTune();
+ const DS={top:'#2c6fd0',mid:'#80b6ea',hor:'#d3dfea',sun:'#ffd29a',fog:'#d3dfea',fn:900,ff:4800,hs:'#d6e4ff',hg:'#8a7a62',hi:2.2,cl:.55,cc:'#ffffff',sat:1.08,con:1.06,wm:.03,vg:.35,sc:'#fff0d8',si:3.0,ex:.9,bs:.2,bt:1.05,win:.07,shop:.3,neon:1.1,lamp:0,glow:0,o:[-560,860,400],gl:.5,disc:1},
+  S=day?SCN.on?SCN.S:DS:{top:'#05081a',mid:'#1a2140',hor:'#2c2a3c',sun:'#d0602e',fog:'#2c2a3c',cl:.4,cc:'#3b4058',sat:1.05,con:1.04,wm:-.02,vg:.5,fn:260,ff:1500,hs:'#8f9fd0',hg:'#2e2a30',hi:1.25,sc:'#c9a0a8',si:1.1,ex:1.05,bs:.6,bt:.9,win:.72,shop:1.6,neon:3.4,lamp:1.3,glow:.5,o:[-520,560,300],gl:1,disc:0};
+ WTH.dayS=wxP(DS);WTH.base=wxP(S);WTH.to=WTH.C=wxTarget();WTH.t=1;wxApply();aoTune();
  SUNO.set(...S.o);skyU.sd.value.copy(SUNO).normalize();
- scene.fog.color.set(S.fog);scene.fog.near=S.fn;scene.fog.far=S.ff;scene.background.set(S.fog);
- hemi.color.set(S.hs);hemi.groundColor.set(S.hg);hemi.intensity=S.hi;sun.color.set(S.sc);sun.intensity=S.si;renderer.toneMappingExposure=S.ex;
- if(bloomP){bloomP.strength=S.bs;bloomP.threshold=S.bt}
  FAC.forEach((m,i)=>m.emissiveIntensity=i===4?(day?.25:1.15):S.win);
  for(const m of MODELMATS){if(!m.emissiveMap&&m.map){m.emissiveMap=m.map;m.emissive.set('#ffffff');m.needsUpdate=true}m.emissiveIntensity=day?0:.16}
  if(SHOPM)SHOPM.emissiveIntensity=S.shop;for(const m of DTKINT)m.emissiveIntensity=day?0:.85;NEONM.forEach(m=>m.emissiveIntensity=S.neon);if(LAMPM)LAMPM.emissiveIntensity=S.lamp;GLOWM.opacity=S.glow;GLOWM.visible=!day;
- if(GROUNDM){GROUNDM.roughnessMap=day?null:GROUNDM.userData.rm;GROUNDM.roughness=day?.85:1;GROUNDM.envMapIntensity=day?.5:1.6;GROUNDM.needsUpdate=true}if(STARS)STARS.visible=!day;if(MOON)MOON.visible=!day;Q.rainOn=!day;llT=-1;
- for(const m of ESB)m.color.copy(m.userData.c).multiplyScalar(day?1:.18);if(scene.environment)scene.environment.dispose();scene.environment=PMG.fromScene(ES,.03).texture;
+ if(GROUNDM){GROUNDM.roughnessMap=day?null:GROUNDM.userData.rm;GROUNDM.roughness=day?.85:1;GROUNDM.envMapIntensity=day?.5:1.6;GROUNDM.needsUpdate=true}if(STARS)STARS.visible=!day;if(MOON)MOON.visible=!day;llT=-1;WTH.wd=-1;
+ for(const m of ESB)m.color.copy(m.userData.c).multiplyScalar(day?1:.18);wxEnv();
  $('bTime').textContent='Time: '+(day?'day':'night');if(!quiet)toast(day?'Daytime':'Night time');
 }
 function setQ(hi,quiet){Q.hi=hi;sun.castShadow=hi;$('bGfx').textContent='Graphics: '+(hi?'high':'low');if(!quiet)toast(hi?'High graphics':'Low graphics')}
@@ -2282,12 +2317,12 @@ function buildIsle(){
  for(let y=BR.y0;y<=BR.y1+.1;y+=st){const h=brD(y)+.35,b=dp.length/3;dp.push(BR.x-BR.w,h,y,BR.x+BR.w,h,y);du.push(0,(y-BR.y0)/120,1,(y-BR.y0)/120);if(b)di.push(b-2,b,b-1,b-1,b,b+1);
   const c=sp.length/3;for(const sd of[-1,1])sp.push(BR.x+sd*(BR.w+1.5),h+4.2,y,BR.x+sd*(BR.w+1.5),h-5,y);if(c)for(const o of[0,2])si.push(c-4+o,c+o,c-3+o,c-3+o,c+o,c+1+o)}
  {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(dp,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(du,2));g.setIndex(di);g.computeVertexNormals();
-  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:rT,roughness:.9}));m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
+  const m=new THREE.Mesh(g,WTH.roads[WTH.roads.length]=new THREE.MeshStandardMaterial({map:rT,roughness:.9}));m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
  {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));g.setIndex(si);g.computeVertexNormals();
   const m=new THREE.Mesh(g,mat('#b9b6ae',{side:THREE.DoubleSide}));m.castShadow=true;m.frustumCulled=false;scene.add(m)}
  {const ug=[],ui=[];for(let y=BR.y0;y<=BR.y1+.1;y+=st){const h=brD(y)-4.6,b=ug.length/3;ug.push(BR.x-BR.w-1.5,h,y,BR.x+BR.w+1.5,h,y);if(b)ui.push(b-2,b-1,b,b-1,b+1,b)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ug,3));g.setIndex(ui);g.computeVertexNormals();const m=new THREE.Mesh(g,mat('#8f8c85',{side:THREE.DoubleSide}));m.frustumCulled=false;scene.add(m)}
- const cm=mat('#c9c5bc'),pl=[];for(const py of BRP){const top=brD(py)-4.5;for(const sd of[-1,1]){const gb=Math.min(-2,GT(BR.x+sd*20,py,1)),h=top-gb,c=new THREE.Mesh(new THREE.CylinderGeometry(4,5,h,10),cm);c.position.set(BR.x+sd*20,gb+h/2,py);scene.add(c)}
+ const cm=mat('#c9c5bc'),pl=[];for(const py of BRP){const top=brD(py)-4.5;for(const sd of[-1,1]){const gb=Math.min(-2,GT(BR.x+sd*BR.w*.66,py,1)),h=top-gb,c=new THREE.Mesh(new THREE.CylinderGeometry(4,5,h,10),cm);c.position.set(BR.x+sd*BR.w*.66,gb+h/2,py);scene.add(c)}
   const bm=new THREE.Mesh(box(BR.w*2+8,4,8),cm);bm.position.set(BR.x,top-2,py);scene.add(bm)}
  const pyl=mat('#e3e0d8'),lines=[];for(const py of BRY){const dk=brD(py),gb=Math.min(-2,GT(BR.x,py,1)),H=dk+132-gb;
   for(const sd of[-1,1]){const t=new THREE.Mesh(box(9,H,12),pyl);t.position.set(BR.x+sd*(BR.w+6),gb+H/2,py);t.castShadow=true;scene.add(t)}
@@ -2371,7 +2406,7 @@ function buildCountry(){
   for(let k=0;k<=n;k++){const t=k/n,cx=r.x0+dx*t,cy=r.y0+dy*t,base=rp.length/3;for(const sd of[-1,1]){const x=cx+nx*r.w*sd,y=cy+ny*r.w*sd;rp.push(x,CROADS.rdH(r,cx,cy)+.35,y);ru.push(sd<0?0:1,t*L2/120)}
    if(k<n)ri.push(base,base+2,base+1,base+1,base+2,base+3)}}
  {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(rp,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(ru,2));g.setIndex(ri);g.computeVertexNormals();
-  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:rT,roughness:.85,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
+  const m=new THREE.Mesh(g,WTH.roads[WTH.roads.length]=new THREE.MeshStandardMaterial({map:rT,roughness:.85,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
  const dmy=new THREE.Object3D(),inst=(geo,m,n,fn,cast=1,colr)=>{if(!n)return;const im=new THREE.InstancedMesh(geo,m,n);for(let q=0;q<n;q++){dmy.position.set(0,0,0);dmy.rotation.set(0,0,0);dmy.scale.set(1,1,1);fn(q);dmy.updateMatrix();im.setMatrixAt(q,dmy.matrix);if(colr)im.setColorAt(q,col.set(colr(q)))}im.castShadow=!!cast;im.receiveShadow=true;im.frustumCulled=false;scene.add(im);return im};
  // the creek: flowing water, stones and reeds along the banks, stone bridges
  {const P2=[],U2=[],I2=[],y0=CK0+190;let v=0,px=null,py=null;for(let y=y0;y<=Math.min(CK1,WS+305);y+=8){const x=CKX(y),s=CKD(y),l=Math.sqrt(1+s*s),nx=1/l,ny=-s/l,hw=6+27*sst(y0,y0+110,y),wl=ckWl(y);if(px!==null)v+=hyp(x-px,y-py)/66;px=x;py=y;const b=P2.length/3;P2.push(x-nx*hw,wl,y-ny*hw,x+nx*hw,wl,y+ny*hw);U2.push(0,v,1,v);if(b)I2.push(b-2,b,b-1,b-1,b,b+1)}
@@ -3538,6 +3573,8 @@ function ambInit(){
  const on2=ambNs(),oh=ambFl('bandpass',2600,.5);AMB.og2=ambGain(0,LP);on2.connect(oh);oh.connect(AMB.og2);
  // crowd murmur bed under the individual voices
  const mn=ambNs(),mb=ambFl('bandpass',520,1.4);AMB.mg=ambGain(0,LP);mn.connect(mb);mb.connect(AMB.mg);
+ // rain: a soft hiss
+ const rn=ambNs(),rf=ambFl('bandpass',3200,.35);AMB.rg=ambGain(0,LP);rn.connect(rf);rf.connect(AMB.rg);
  // wind at altitude
  const wn=ambNs(),wf=ambFl('bandpass',350,.5);AMB.wg=ambGain(0,LP);AMB.wf=wf;wn.connect(wf);wf.connect(AMB.wg);
 }
@@ -3590,7 +3627,8 @@ function ambUpd(){
   for(const o of cars)if(o!==c&&!o.dead){const d=hyp(o.x-x,o.y-y),v=hyp(o.vx,o.vy);if(d<420&&v>20&&d-v*.3<cd){cd=d-v*.3;cc=o}}
   AMB.crowd=clamp(pc/4,0,1);AMB.trc=cc;
   const an=areaName(x,y),urban=/City|Eastport/.test(an);let park=0;if(urban)for(const bk of blocks)if(bk.t==='park'&&x>bk.x-120&&x<bk.x+B+120&&y>bk.y-120&&y<bk.y+B+120)park=1;
-  AMB.bird=DAY?(urban?(park?.7:.14):.85):0}
+  AMB.bird=DAY?(urban?(park?.7:.14):.85)*(1-WTH.rain):0}
+ ambSet(AMB.rg.gain,under?0:WTH.rain*(c?.045:.075),.5);
  // player's vehicle
  const E=AMB.eng;
  if(TRAIN.ride){engDrive(E,'train',clamp(Math.abs(TRAIN.v||0)/240,0,1),0,.09)}
@@ -3710,9 +3748,9 @@ function scenic(on,quiet){SCN.on=on;if(on)scnBuild();if(SCN.extra)SCN.extra.visi
   if(SCN.dirt)scnSet(SCN.dirt,{color:'#8f8a86',roughness:.5,envMapIntensity:.7});
   for(const s2 of[SEAG,SEAF])if(s2)scnSet(s2.material,{color:'#3f5f66',envMapIntensity:.95,roughness:.3})}
  else{for(const[m,k]of SCN.save)for(const n in k)if(m[n]&&m[n].isColor)m[n].copy(k[n]);else m[n]=k[n];SCN.save.clear()}
- setTime(DAY,true);if(!quiet)toast(on?'Scenic look on':'Classic look')}
+ setTime(DAY,true);$('bLook').textContent='Look: '+(on?'scenic':'classic');if(!quiet)toast(on?'Scenic look on':'Classic look')}
 function scenicDrive(){if(P.dead>0||RIDE)return;scenic(true,true);setTime(true,true);let c=P.car&&!P.car.t.fly&&!P.car.boat?P.car:null;if(!c){if(P.car){P.car.drv=0;P.car=null}c=mkCar('sports',0,0,0);c.mdl=['r_detomaso','r_pack_coupe','r_gtr'].find(n=>MDL.car[n])||null;c.keep=1;c.drv=1;P.car=c}
- c.x=BR.x+14;c.y=BR.y0+70;c.a=PI/2;c.vx=c.vy=0;c.z=0;P.x=cam.x=c.x;P.y=cam.y=c.y;P.swim=false;P.para=0;cam.yaw=PI/2;cam.mode='close';cam.pv=0;toast('Scenic drive: Isle Bridge. Turn the look off in Phone, Settings')}
+ c.x=BR.x+28;c.y=BR.y0+70;c.a=PI/2;c.vx=c.vy=0;c.z=0;P.x=cam.x=c.x;P.y=cam.y=c.y;P.swim=false;P.para=0;cam.yaw=PI/2;cam.mode='close';cam.pv=0;toast('Scenic drive: Isle Bridge. Change the look at the top of the screen, or in Phone, Settings')}
 // country houses: flat, empty plots beside a road
 const VILLAS=[];
 function placeVillas(){let q=4242;const f=()=>{q=q*16807%2147483647;return(q-1)/2147483646};
@@ -3753,7 +3791,7 @@ function render(){try{ambUpd()}catch(e){}
  FR++;sync3D();swimFx();fish3D();sharks3D();paraFx();train3D();animals3D();dinos3D();deco3D();volc3D();markers3D();fx3D();lightsUpd();heli3D();
  const sx=Math.round(cam.x/64)*64,sz=Math.round(cam.y/64)*64;const sgy=gy(sx,sz);sun.position.set(sx+SUNO.x,SUNO.y+sgy,sz+SUNO.z);sun.target.position.set(sx,sgy,sz);
  const now=performance.now(),rdt=Math.min(.05,(now-(render.t||now))/1000);render.t=now;
- sky.position.copy(camera.position);skyU.tm.value=T;TLU.value=T;WAVEU.value=T;if(SEAG){const sx=Math.round(camera.position.x/20)*20,sz=Math.round(camera.position.z/20)*20;SEAG.position.x=SEAF.position.x=sx;SEAG.position.z=SEAF.position.z=sz}rainUp(rdt);{const tt=now/1000;for(const f of ANIM)f(tt,rdt)}lampLights();
+ sky.position.copy(camera.position);skyU.tm.value=T;TLU.value=T;WAVEU.value=T;if(SEAG){const sx=Math.round(camera.position.x/20)*20,sz=Math.round(camera.position.z/20)*20;SEAG.position.x=SEAF.position.x=sx;SEAG.position.z=SEAF.position.z=sz}wxUpd(rdt);rainUp(rdt);{const tt=now/1000;for(const f of ANIM)f(tt,rdt)}lampLights();
  if(P.car&&!P.car.dead&&Q.hi&&!DAY){const c=P.car,fx=Math.cos(c.a),fy=Math.sin(c.a);hlS.position.set(c.x+fx*22,12,c.y+fy*22);hlS.target.position.set(c.x+fx*220,0,c.y+fy*220);hlS.intensity=2.4}else hlS.intensity=0;
  if(SCN.on)scnMirror();
  if(composer&&Q.hi)composer.render();else renderer.render(scene,camera);
@@ -3864,7 +3902,7 @@ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();big('GRAPHICS RESE
 const ro=new ResizeObserver(resize);ro.observe(wrap);resize();
 
 function init(){
- build3D();buildCountry();buildEast();buildRail();buildIsle();setTime(true,1);loadModels();
+ build3D();buildCountry();buildEast();buildRail();buildIsle();WTH.k=wxPick();WTH.rain=WK[WTH.k].rain;WTH.wet=WK[WTH.k].wet;setTime(true,1);loadModels();
  
  const c0=corners(blk(4,4))[0];P.x=c0[0];P.y=c0[1];cam.x=P.x;cam.y=P.y;
  for(const b of blocks)for(const s of b.stalls)if(R()<.38){const top=s[1]<b.y+B/2,c=mkCar(pick(['sedan','sedan','sedan','van','sports','taxi','kart','van']),s[0]+17,s[1]+22,top?-PI/2:PI/2);c.lot=1}
@@ -3890,6 +3928,7 @@ $('resume').addEventListener('click',()=>setPause(false));
 $('restart').addEventListener('click',()=>{if(job){cleanJob();job=null}P.money=250;REC={};saveRec();save();setPause(false);toast('Cash and records reset')});
 $('talk').addEventListener('click',nextTalk);
 $('bPause').addEventListener('click',e=>{e.currentTarget.blur();setPause(!paused)});
+$('bLook').addEventListener('click',e=>{e.currentTarget.blur();scenic(!SCN.on)});
 $('bTime').addEventListener('click',e=>{e.currentTarget.blur();setTime(!DAY)});
 $('bGfx').addEventListener('click',e=>{e.currentTarget.blur();setQ(!Q.hi)});
 $('bSnd').addEventListener('click',e=>{e.currentTarget.blur();aInit();setMute(!muted)});

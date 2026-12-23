@@ -1877,10 +1877,10 @@ if(window.PP){const rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform sampler2D tDiffuse;uniform float sat,con,warm,vig,spd,tone;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec3 v=max(c.rgb,0.);if(spd>.01){vec2 q=vUv-vec2(.5,.47);float e=smoothstep(.16,.62,length(q))*spd*.05;if(e>.0004){for(int i=1;i<7;i++)v+=max(texture2D(tDiffuse,vUv-q*e*float(i)/3.).rgb,0.);v/=7.;}}float l=dot(v,vec3(.2126,.7152,.0722));v=max(mix(vec3(l),v,sat),0.);v=pow(v/.18,vec3(con))*.18;v*=vec3(1.+warm,1.,1.-warm);{float z=smoothstep(.0,.55,l);v*=mix(vec3(1.),mix(vec3(.95,1.01,1.04),vec3(1.05,1.01,.94),z),tone);v+=vec3(.0035,.0055,.007)*tone*(1.-z);}vec2 d=vUv-.5;v*=1.-vig*dot(d,d)*1.5;gl_FragColor=vec4(v,c.a);}'}));
  composer.addPass(new PP.OutputPass())}
-async function loadAO(){if(!composer)return;try{const m=await import('https://cdn.jsdelivr.net/npm/n8ao@1.8.1/dist/N8AO.js');
+async function loadAO(){if(!composer)return;GPREP.pend++;try{const m=await import('https://cdn.jsdelivr.net/npm/n8ao@1.8.1/dist/N8AO.js');
  const a=new m.N8AOPass(scene,camera,Math.max(1,cw||1),Math.max(1,ch||1));a.beautyRenderTarget.samples=4;
  Object.assign(a.configuration,{aoSamples:8,denoiseSamples:4,denoiseIterations:1,denoiseRadius:10,aoRadius:40,distanceFalloff:4,intensity:4,gammaCorrection:false,halfRes:true,depthAwareUpsampling:true});
- rpP=composer.passes[0];composer.passes[0]=aoP=a;aoTune();resize()}catch(e){console.warn('Ambient occlusion unavailable',e)}}
+ rpP=composer.passes[0];composer.passes[0]=aoP=a;aoTune();resize()}catch(e){console.warn('Ambient occlusion unavailable',e)}GPREP.pend--}
 function aoTune(){if(!aoP)return;aoP.configuration.intensity=DAY?4:2.5}
 const skyU={tm:{value:0},cl:{value:.5},cc:{value:new THREE.Color('#ffffff')},top:{value:new THREE.Color('#05081a')},mid:{value:new THREE.Color('#1a2140')},hor:{value:new THREE.Color('#2c2a3c')},sun:{value:new THREE.Color('#d0602e')},sd:{value:new THREE.Vector3(-.82,.06,.56).normalize()},glow:{value:1},disc:{value:0}};
 const skyMat=new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
@@ -1968,7 +1968,8 @@ function todFull(){TOD.h=todHour();TOD.n=TOD.ln=todN(TOD.h);const day=DAY=TOD.n<
 function todGround(){const d=!(TOD.n>.96);TOD.dry=d;if(GROUNDM){GROUNDM.roughnessMap=d?null:GROUNDM.userData.rm;GROUNDM.roughness=d?.85:1;GROUNDM.envMapIntensity=d?.5:1.6;GROUNDM.needsUpdate=true}WTH.wd=-1}
 // redraws the current time of day; asking for the other half of the day moves the clock there (10:00 or 22:00)
 function setTime(day,quiet){TOD.h=todHour();if((todN(TOD.h)<.5)!==!!day)TOD.off+=(day?10:22)-TOD.h;WTH.t=1;todFull();TOD.ct=-1;if(!quiet)toast((day?'Daytime':'Night time')+', '+todText())}
-function setQ(hi,quiet){Q.hi=hi;sun.castShadow=hi;$('bGfx').textContent='Graphics: '+(hi?'high':'low');if(!quiet)toast(hi?'High graphics':'Low graphics')}
+function setQ(hi,quiet){hi=!!hi;if(GPREP.go&&!GPREP.qr[hi]){if(GPREP.qb)return;GPREP.qb=1;if(!quiet)toast('Getting '+(hi?'high':'low')+' graphics ready…');const done=()=>{GPREP.qr[hi]=1;GPREP.qb=0;setQ(hi,quiet)};warmQ(hi).then(done,done);return}
+ Q.hi=hi;sun.castShadow=hi;$('bGfx').textContent='Graphics: '+(hi?'high':'low');if(!quiet)toast(hi?'High graphics':'Low graphics')}
 const TX=(c,flip)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.flipY=!!flip;t.anisotropy=8;return t};
 // animated water: a tileable wave normal map, scrolled in two directions
 const ANIM=[],WN=(()=>{const s=256,c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d'),im=g.createImageData(s,s),H=new Float32Array(s*s),W=[];
@@ -2934,7 +2935,7 @@ async function loadSeven(){if(!window.PP||!PP.GLTFLoader||!PPL.ok)return;
  if(c){for(const ch of[...c.children]){c.remove(ch);if(!/^C_\d\d$/.test(ch.name))continue;PPL.src[ch.name]=ch;(CFEM.test(ch.name)?CIT.f:CIT.m).push(ch.name)}
   // everyone already out on the street changes with them
   for(const p of peds.concat(cars.map(q=>q.dEnt).filter(Boolean)))if(p.avr){p.av=null;p.avr=0;if(p.m)dropEnt(p)}}
- setTimeout(async()=>{const g=await svGet('spartan');if(!g)return;const w=new THREE.Group();w.add(g);MDL.ship.Spartan=prepModel(w);for(const q of cars)if(q.type==='coaster'&&q.m)dropEnt(q)},6000)}
+ setTimeout(async()=>{const g=await svGet('spartan');if(!g)return;const w=new THREE.Group();w.add(g);const sp=prepModel(w);await warmObj(sp);MDL.ship.Spartan=sp;for(const q of cars)if(q.type==='coaster'&&q.m)dropEnt(q)},6000)}
 // the citizens have no finger bones, so their animations skip the fingers
 function citClip(u,n){const c=PPL.clip[n];if(u.av[0]!=='C')return c;let q=CIT.clip.get(c);if(!q)CIT.clip.set(c,q=new THREE.AnimationClip(c.name,c.duration,c.tracks.filter(t=>!/^(Index|Middle|Ring|Pinky|Thumb|PT)/.test(t.name))));return q}
 // where a helmet sits on this person's head: measured once, while they still stand upright
@@ -2965,7 +2966,7 @@ const XA={src:{},ok:0,wait:{}},xKey=n=>n.replace(/_\d+$/,'');
 // only the avatar in use is downloaded; the rest arrive when someone picks them
 const xLoad=k=>XA.wait[k]||(XA.wait[k]=(async()=>{const e=XAV.find(a=>a[0]===k);if(!e)return false;const f=e[2],ld=new PP.GLTFLoader();let g=null;
  for(const u of[XURL[f],'kits/av_src/'+f+'.glb']){if(!u||u.startsWith('__'))continue;g=await new Promise(r=>ld.load(u,r,undefined,()=>r(null)));if(g)break}if(!g)return false;
- g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});XA.src[k]={scene:g.scene,f};return true})());
+ g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});await warmObj(g.scene);XA.src[k]={scene:g.scene,f};return true})());
 async function loadXAvatars(){let k;do{k=MYAV;await xLoad(k)}while(k!==MYAV);XA.ok=1;avatarUI();if(P.m)dropEnt(P);if(P.car&&P.car.dEnt&&P.car.dEnt.m)dropEnt(P.car.dEnt)}
 const xP=o=>o.getWorldPosition(new THREE.Vector3()),xQ=o=>o.getWorldQuaternion(new THREE.Quaternion());
 function attachX(holder,out,cb,key){const S=XA.src[key];if(!S)return null;const map=XMAP[S.f],t=PP.SkeletonUtils.clone(S.scene),tb={};
@@ -4516,7 +4517,7 @@ function scnBuild(){if(SCN.extra)return;const G=SCN.extra=new THREE.Group();scen
   for(let k=0;k<750;k++){const x=SCN.x0+q()*(SCN.x1-SCN.x0),y=ry-W-9-q()*q()*70;if(!ok(x)||roadInfo(x,y,1)[0]<7||solidAt(x,y))continue;const n=q()<.06?'k_bush0'+(1+(q()*5|0)):q()<.12?(q()<.5?'k_flowers02':'k_flowers04'):'k_grass0'+(1+(q()*3|0));(B[n]||(B[n]=[])).push([x,gy(x,y)-.15,y,n[2]==='b'?6+q()*5:3.6+q()*3.4,q()*TAU])}
   for(const n in B){DECO.N[n].traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.envMapIntensity=1.1;o.material.color.set('#ffffff').multiplyScalar(1.45)}});plantModels(DECO.N,n,B[n],n[2]==='b')}for(const o of scene.children.slice(sc0))gr.add(o)}
  // things worth seeing in the wet road
- scnL(sky);for(const l of[hemi,sun,flashL,fireL,...LL])l.layers.enable(3);
+ scnL(sky);for(const l of[hemi,sun,flashL,fireL,VOL.light,...LL])if(l)l.layers.enable(3);
  const bb=new THREE.Box3(),skip=new Set([SCN.gnd,SEAG,SEAF,...SCN.road]);scene.updateMatrixWorld(true);scene.traverse(o=>{if(!(o.isMesh||o.isLineSegments)||!o.geometry||skip.has(o)||o.isSkinnedMesh||o.userData.ps)return;const m=[].concat(o.material)[0];if(!m||m.isShaderMaterial||m.transparent&&!m.alphaTest)return;
   if(o.isInstancedMesh){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox,e=o.instanceMatrix.array;const hh=(b.max.y-b.min.y)*Math.hypot(e[4],e[5],e[6]);if(hh<9)return;if(e[14]>BR.y1+200)return;if(!o.boundingSphere)o.computeBoundingSphere();const w=o.boundingSphere.clone().applyMatrix4(o.matrixWorld);SCN.refl.push([o,w.center.x,w.center.z,w.radius]);return}
   if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);if(bb.max.y-bb.min.y<9||bb.min.z>BR.y1+200||m.vertexColors&&bb.max.x-bb.min.x>900)return;SCN.refl.push([o,(bb.min.x+bb.max.x)/2,(bb.min.z+bb.max.z)/2,hyp(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2])});if(VOL.lamps)VOL.lamps.layers.enable(3)}
@@ -4601,8 +4602,8 @@ function render(){try{ambUpd()}catch(e){}
  psTick();psAir(rdt);sky.position.copy(camera.position);skyU.tm.value=T;TLU.value=T;WAVEU.value=T;if(SEAG){const sx=Math.round(camera.position.x/20)*20,sz=Math.round(camera.position.z/20)*20;SEAG.position.x=SEAF.position.x=sx;SEAG.position.z=SEAF.position.z=sz}todTick();wxUpd(rdt);rainUp(rdt);{const tt=now/1000;for(const f of ANIM)f(tt,rdt)}lampLights();
  LFU.value.set(scene.fog.near,scene.fog.far);headUpd();
  if(P.car&&!P.car.dead&&Q.hi&&!DAY&&!P.car.t.fly&&!(P.car.m&&P.car.m.userData.nol)){const c=P.car,fx=Math.cos(c.a),fy=Math.sin(c.a),g0=gy(c.x,c.y)+(c.z||0);hlS.position.set(c.x+fx*22,g0+10,c.y+fy*22);hlS.target.position.set(c.x+fx*220,g0,c.y+fy*220);hlS.intensity=1}else hlS.intensity=0;
- if(SCN.on)scnMirror();
- if(composer&&Q.hi)composer.render();else renderer.render(scene,camera);
+ if(warmDraw()){if(SCN.on)scnMirror();
+ if(composer&&Q.hi)composer.render();else renderer.render(scene,camera)}
  if(run&&!paused){render.n=(render.n||0)+1;render.acc=(render.acc||0)+rdt;if(aoP&&rpP&&composer.passes[0]===aoP&&Q.hi){render.an=(render.an||0)+1;render.aa=(render.aa||0)+rdt;if(render.an===120){if(render.aa/120>1/40){composer.passes[0]=rpP;render.n=0;render.acc=0}render.an=0;render.aa=0}}if(render.n===180&&Q.hi&&render.acc/180>1/28){setQ(false,1);toast('Switched to low graphics to keep it smooth. Press G for high')}}
  pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm);
  overlay();drawMM();drawBig();
@@ -4709,6 +4710,54 @@ function resize(){dpr=Math.min(2,window.devicePixelRatio||1);cw=wrap.clientWidth
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();big('GRAPHICS RESET','The graphics card dropped the 3D view. Reloading the city…','#f2c230');setTimeout(()=>location.reload(),2500)},false);
 const ro=new ResizeObserver(resize);ro.observe(wrap);resize();
 
+// ---------- getting the graphics ready while the start page is up ----------
+// The graphics driver has to translate every kind of surface once, on the first visit. Asked for early and all together it does
+// that on its own threads; asked for while drawing it would hold the game still for half a minute.
+const GPREP={ok:0,go:0,q:[],seen:new Set(),t0:performance.now(),last:-1e9,idle:0,drawn:0,pend:0,loads:0,dm:new Map(),pr:new Map(),shown:0,dq:[],tx:[],ts:new Set(),all:[],qr:{},qb:0,sm:0,lt:0};
+if(window.PP&&PP.GLTFLoader&&!PP.GLTFLoader.prototype._w){const L=PP.GLTFLoader.prototype,l0=L.load;L._w=1;L.load=function(u,a,b,c){GPREP.pend++;GPREP.loads++;let one=0;const end=()=>{if(!one){one=1;GPREP.pend--;GPREP.idle=performance.now()}};l0.call(this,u,g=>{const go=()=>{try{a&&a(g)}finally{setTimeout(end,0)}};if(GPREP.ok&&g&&g.scene)warmObj(g.scene).then(go,go);else go()},b,e=>{try{c&&c(e)}finally{end()}})}}
+const wRT=()=>composer&&Q.hi?composer.renderTarget1:null;
+// the shadow pass draws with its own plain material; make the same kinds here so they are ready too
+function wDepth(o,m){const sd=m.shadowSide!=null?m.shadowSide:m.side===THREE.DoubleSide?2:m.side===THREE.BackSide?0:1,a=m.alphaTest>0,k=[sd,a?1:0,m.map?1:0,m.alphaMap?1:0].join();let d=GPREP.dm.get(k);if(!d){d=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:sd});d.alphaTest=m.alphaTest;d.map=m.map;d.alphaMap=m.alphaMap;GPREP.dm.set(k,d)}return d}
+function warmAdd(o){if(!o.material||o.isLight||!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return;const g=o.geometry,A=g&&g.attributes||{};const kind=(o.isInstancedMesh?'i':'')+(o.instanceColor?'c':'')+(o.isSkinnedMesh?'s':'')+(o.isPoints?'p':o.isLine?'l':o.isSprite?'r':'m')+(A.color?A.color.itemSize:'')+(A.tangent?'t':'')+(A.normal?'':'x')+(g&&g.morphAttributes&&g.morphAttributes.position?'h':'');
+ for(const m of[].concat(o.material)){if(!m||m.visible===false)continue;const k=m.uuid+kind+['map','normalMap','aoMap','emissiveMap','roughnessMap','metalnessMap','alphaMap','envMap','vertexColors','transparent','flatShading'].map(q=>m[q]?1:0).join('')+(m.alphaTest>0?'a':'')+m.side+(Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey')?m.customProgramCacheKey():'');if(GPREP.seen.has(k))continue;GPREP.seen.add(k);GPREP.q.push([o,m]);GPREP.all.push([o,m]);for(const n in m){const t=m[n];if(t&&t.isTexture&&!GPREP.ts.has(t)&&!t.isRenderTargetTexture&&t.image&&t.version>0){GPREP.ts.add(t);GPREP.tx.push(t)}}
+  if(o.castShadow&&!m.transparent&&!o.customDepthMaterial){const d=wDepth(o,m),j=d.uuid+kind;if(!GPREP.seen.has(j)){GPREP.seen.add(j);GPREP.dq.push([o,d])}}}}
+function warmScan(root){root.traverse(warmAdd)}
+// things that are not in the world yet but will be the moment you play
+function warmProtos(){for(const k of['car','gun','crate','misc','ship'])for(const n in MDL[k]||{}){const o=MDL[k][n];if(o&&o.traverse)warmScan(o)}for(const v of MDL.gunVar)for(const o of v)if(o&&o.traverse)warmScan(o);
+ for(const n in PPL.src)warmScan(PPL.src[n]);for(const n in XA.src)warmScan(XA.src[n].scene);if(HELM.src)warmScan(HELM.src);
+ if(!GPREP.lm){GPREP.lm=new THREE.Group();const g=lampGeo([[0,0,0,1]]);for(const m of[LMPM[0],LMPM[1],LMPM[2]||(LMPM[2]=lampMat('#ff1408',.55,.05))])GPREP.lm.add(new THREE.Mesh(g,m));
+  for(const p of['clearcoat','plain']){const m=new THREE.MeshStandardMaterial({color:'#888'}),b=new THREE.Mesh(UBOX,m);b.castShadow=true;GPREP.lm.add(b)}for(const m of[HL,TL,DGAP,DSEAT,GLASS,TIRE,BLK])if(m&&m.isMaterial){const b=new THREE.Mesh(UBOX,m);b.castShadow=true;GPREP.lm.add(b)}}warmScan(GPREP.lm)}
+// hand a batch to the driver; this only asks, it does not wait
+function wCompile(L,target,rt){const list=L.map(([o,m])=>Object.create(o,{material:{value:m,writable:true}})),fake={traverse(f){list.forEach(f)},traverseVisible(){}},old=renderer.getRenderTarget();renderer.setRenderTarget(rt);try{renderer.compile(fake,camera,target)}catch(e){console.warn('prepare',e)}renderer.setRenderTarget(old)}
+function warmPush(n){if(GPREP.q.length){wCompile(GPREP.q.splice(0,n),scene,wRT());return}
+ // shadows are drawn without fog, into a picture of their own
+ if(GPREP.dq.length){const f=scene.fog;scene.fog=null;wCompile(GPREP.dq.splice(0,n),scene,GPREP.srt||(GPREP.srt=new THREE.WebGLRenderTarget(1,1)));scene.fog=f}}
+// glow, colour, soft shading and output: every pass keeps its materials in its own fields
+function warmPost(){if(GPREP.post||!composer)return;GPREP.post=1;const M=new Set(),sn=new Set(),walk=(v,d)=>{if(!v||typeof v!=='object'||sn.has(v)||d>3)return;sn.add(v);if(v.isMaterial){M.add(v);return}if(v._mesh&&v._mesh.material)walk(v._mesh.material,d);if(Array.isArray(v)){for(const x of v)walk(x,d);return}if(v.isObject3D||v.isTexture||v.isWebGLRenderTarget||v.isMatrix4||v===renderer||v===composer||ArrayBuffer.isView(v))return;for(const k in v)try{walk(v[k],d+1)}catch(e){}};
+ for(const p of composer.passes){if(p.constructor===PP.RenderPass)continue;if(p.constructor===PP.OutputPass&&p._toneMapping===null&&renderer.toneMapping===THREE.ACESFilmicToneMapping){p._outputColorSpace=renderer.outputColorSpace;p._toneMapping=renderer.toneMapping;p.material.defines={SRGB_TRANSFER:'',ACES_FILMIC_TONE_MAPPING:''};p.material.needsUpdate=true}walk(p,0)}
+ const g=new THREE.PlaneGeometry(2,2),e=new THREE.Scene();wCompile([...M].map(m=>[new THREE.Mesh(g,m),m]),e,GPREP.srt||(GPREP.srt=new THREE.WebGLRenderTarget(1,1)))}
+// everything a newly loaded thing needs, ready before it is shown
+const warmObj=async(o,ms=9000)=>{warmScan(o);if(!GPREP.ok)return;const t=performance.now();while(GPREP.q.length||GPREP.dq.length){warmPush(4);await new Promise(r=>setTimeout(r,0))}while(performance.now()-t<ms&&renderer.info.programs.some(p=>!p.isReady()))await new Promise(r=>setTimeout(r,40))};
+function warmTick(){const W=GPREP,now=performance.now(),el=now-W.t0;
+ if(W.go){// keep preparing whatever still arrives while you play, a little at a time
+  if(now-W.last>450){W.last=now;const n=W.q.length+W.dq.length;warmScan(scene);warmProtos();if(W.q.length+W.dq.length>n)W.idle=now}
+  const t=performance.now();while((W.q.length||W.dq.length)&&performance.now()-t<5)warmPush(3);while(W.tx.length&&performance.now()-t<6){const x=W.tx.shift();try{renderer.initTexture(x)}catch(e){}}
+  if(!W.pend&&!W.q.length&&!W.dq.length&&!W.tx.length&&now-W.idle>8000)clearInterval(W.iv);return}
+ if(!W.ok){if(!scene.environment&&el<4000)return;
+  if(now-W.last>350){W.last=now;const n=W.q.length;warmScan(scene);warmProtos();if(W.q.length>n)W.idle=now}
+  const t=performance.now();while((W.q.length||W.dq.length)&&performance.now()-t<12)warmPush(5);
+  while(W.tx.length&&performance.now()-t<22){const x=W.tx.shift();try{renderer.initTexture(x)}catch(e){}}
+  const P=renderer.info.programs;let r=0,use=0;for(const p of P){if(W.pr.get(p)){r++;continue}if(performance.now()-t<24&&p.isReady()){try{p.getUniforms();p.getAttributes()}catch(e){}W.pr.set(p,1);r++}}
+  const late=el>32000&&REAL.ok&&PPL.ok,loading=!late&&(W.pend>0||el<25000&&(!(REAL.ok||REAL.fail)||!PPL.ok||(SCN.want&&!SCN.extra))),busy=W.q.length||W.dq.length||W.tx.length||r<P.length;if(!loading&&!W.q.length&&!W.post){warmPost();W.idle=now}
+  W.pc=Math.max(W.pc||0,Math.min(97,Math.round((loading?0:32)+(loading?Math.min(32,32*(1-W.pend/Math.max(6,W.loads))):0)+(P.length?65*r/Math.max(P.length+W.q.length,loading?150:1):0))));
+  const g=$('go');if(!run&&W.pc!==W.shown){W.shown=W.pc;g.textContent=(loading&&W.pc<33?'Loading the city… ':'Getting the graphics ready… ')+W.pc+'%'}
+  if((!loading&&!busy&&(late||now-W.idle>900))||el>75000){W.ok=1;W.t1=now;W.tOk=el|0;$('go').textContent='Almost there… 99%'}return}
+ // the first pictures are drawn behind the start page, so whatever is left is done before you press the button
+ const gap=now-W.lt;W.lt=now;W.sm=W.drawn>=3&&gap<130?W.sm+1:0;if(W.sm>=8||(W.drawn>=3&&now-W.t1>12000)){W.go=1;W.qr[Q.hi]=1;W.tGo=el|0;const g=$('go');g.disabled=false;g.textContent='Start playing'}}
+const warmDraw=()=>{if(!GPREP.ok)return false;GPREP.drawn++;return true};
+// high and low graphics use different versions of every surface: prepare the other set while you play on, then switch
+async function warmQ(hi){const sh=sun.castShadow,L=GPREP.all,n0=renderer.info.programs.length;for(let i=0;i<L.length;i+=40){const o=L.slice(i,i+40);sun.castShadow=hi;wCompile(o,scene,hi&&composer?composer.renderTarget1:null);sun.castShadow=sh;await new Promise(r=>setTimeout(r,45))}
+ const t=performance.now();while(performance.now()-t<40000&&renderer.info.programs.some(p=>!p.isReady()))await new Promise(r=>setTimeout(r,60))}
 function init(){
  build3D();buildCountry();buildPass();psMist();buildRoads();buildEast();buildRail();buildIsle();WTH.k=wxPick();WTH.rain=WK[WTH.k].rain;WTH.wet=WK[WTH.k].wet;setTime(todN(todHour())<.5,1);loadModels();scnStart();
  
@@ -4746,7 +4795,7 @@ $('bSnd').addEventListener('click',e=>{e.currentTarget.blur();aInit();setMute(!m
 let last=performance.now();
 function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;if(!paused)try{update(dt)}catch(e){console.error(e)}render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-$('go').disabled=false;$('go').textContent='Start playing';
+GPREP.iv=setInterval(()=>{try{warmTick()}catch(e){console.error('prepare',e);GPREP.ok=1}},30);
 };
 </script>
 <script type="module">

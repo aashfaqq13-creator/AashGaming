@@ -18,7 +18,7 @@ export function pavementMaterial() {
         c*=.8+n*.42; }
       else { c=vec3(.46,.45,.43)*(.75+.35*n3); c*=mix(1.,.55,smoothstep(.485,.495,abs(fract(vU.x)-.5))*nr); c*=mix(.6,1.,smoothstep(.3,.6,vU.y)); }
       diffuseColor.rgb=c*mix(1.,.6,uWet); gR=mix(gR,.32,uWet*.8); float pd=smoothstep(.56,.7,n+n2*.12)*uWet*step(.5,vNw.y); gR=mix(gR,.06,pd); gG=max(pd,uWet*.3); gN=normalize(mix(gN,normalize(vNw),pd)); }`,
-    fRough: 'roughnessFactor=gR;', fNorm: 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);', fEmit: 'totalEmissiveRadiance+=diffuseColor.rgb*nightLight(vWp);', fEnd: '{ float ps=max(gG*uWet,.26*uNight); if(ps>.02&&vNw.y>.5) gl_FragColor.a=1.+ps; }' });
+    fRough: 'roughnessFactor=gR;', fNorm: 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);', fEmit: 'totalEmissiveRadiance+=diffuseColor.rgb*nightLight(vWp);', fEnd: '{ float ps=max(gG*uWet,.26*uNight); ps*=1.-gSnC; if(ps>.02&&vNw.y>.5) gl_FragColor.a=1.+ps; }' });
 }
 
 /* ---------- the city ---------- */

@@ -17,7 +17,8 @@ export const Q = { name: 'high', ...QUALITY.high };
 const F = (...v) => new Float32Array(v);
 export const U = {
   uSun: { value: F(0, 1, 0) }, uSunCol: { value: F(1, 1, 1) }, uFogSun: { value: F(1, .8, .5) }, uFogP: { value: F(.00016, .006, .8, 0) },
-  uTime: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 }, uNight: { value: 0 }, uWind: { value: F(1, .3) },
+  uTime: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 }, uNight: { value: 0 }, uWind: { value: F(1, 0, 0, 0) }, // sway, leaves in the air, lean x and z
+  uSno: { value: F(0, 0, 0, 0) }, uStars: { value: 0 }, uBow: { value: 0 }, uStorm: { value: 0 }, uBolt: { value: new T.Vector4() }, uCl: { value: F(0, 0) }, uHaze: { value: F(0, .0065) }, // snow on the ground, stars, rainbow, rough sea, lightning, clouds drifting, fog in front of the sky
   uZen: { value: new T.Color() }, uHor: { value: new T.Color() }, uGlow: { value: new T.Color() }, uCloudL: { value: new T.Color() }, uCloudD: { value: new T.Color() }, uCover: { value: .45 },
   uNoise: { value: null }, uHp: { value: new T.Vector4() }, uHd: { value: new T.Vector3(0, 0, 1) }, uCar: { value: new T.Vector3() }, uRy: { value: F(0, 0, 0, 0) }, uDi: { value: 0 }, // uRy: changing noise, soft shadows on, how many shadow maps are in use
 };
@@ -78,6 +79,26 @@ T.ShaderChunk.envmap_physical_pars_fragment = '#ifdef LIVE_REFL\nuniform sampler
   return envMapColor.rgb * envMapIntensity;`);
 export function live(mat, k = 1.25) { mat.defines = { ...mat.defines, LIVE_REFL: k.toFixed(3) }; const f = mat.onBeforeCompile, key = mat.customProgramCacheKey?.() ?? ''; mat.onBeforeCompile = s => { f?.(s); s.uniforms.uCube = LIVE.uCube; s.uniforms.uCubeK = LIVE.uCubeK; }; mat.customProgramCacheKey = () => key + '|live'; return mat; }
 
+// Snow settles on everything that faces up. Each material can say how much it takes with gSnK (tyre tracks take less); NO_SNOW leaves it out
+const snowUni = s => { s.uniforms.uSno = U.uSno; s.uniforms.uSnN = U.uNoise; };
+T.Material.prototype.onBeforeCompile = snowUni;
+T.ShaderChunk.lights_physical_pars_fragment = '#ifndef NO_SNOW\nuniform vec4 uSno; uniform sampler2D uSnN;\n#endif\nfloat gSnK=1., gSnC=0.;\n' + T.ShaderChunk.lights_physical_pars_fragment;
+T.ShaderChunk.clearcoat_normal_fragment_begin = `#ifndef NO_SNOW
+if(uSno.x>.002){ vec3 sW=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz; float su=(vec4(normal,0.)*viewMatrix).y; float sn=texture2D(uSnN,sW.xz*.047+sW.y*.03).r*.62+texture2D(uSnN,sW.xz*.33+sW.y*.21).g*.38; 
+  #ifdef FAST_SHADE
+  su=mix(.5,.92,smoothstep(-.3,.5,su));
+  #else
+  su=smoothstep(.16,.62,su);
+  #endif
+  float sc=uSno.x*gSnK*su; gSnC=smoothstep(sn*.85-.06,sn*.85+.2,sc)*step(.004,sc);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.555,.65)*(.72+sn*.52),gSnC); roughnessFactor=mix(roughnessFactor,.78,gSnC); metalnessFactor*=1.-gSnC;
+  #ifndef FAST_SHADE
+  normal=normalize(mix(normal,nonPerturbedNormal,gSnC*.8));
+  #endif
+}
+#endif
+` + T.ShaderChunk.clearcoat_normal_fragment_begin;
+
 // Headlights and city glow on the ground: brighter than physics allows, so night driving is fun
 export const LIGHT_GLSL = `uniform vec4 uHp; uniform vec3 uHd; uniform float uNight;
 vec3 nightLight(vec3 w){ vec3 c=vec3(0.); if(uHp.w>.01){ vec3 d=w-uHp.xyz; float L=length(d); d/=max(L,.01); float a=dot(normalize(d.xz+1e-5),normalize(uHd.xz)); float f=smoothstep(.86,.985,a)*smoothstep(.5,5.,L)*exp(-L*L/3400.)*(.55+.45*smoothstep(60.,8.,L)); c+=vec3(1.,.93,.8)*f*uHp.w*1.9; }
@@ -88,7 +109,7 @@ export const GLOW = { blending: T.CustomBlending, blendEquation: T.AddEquation, 
 // Add our own code to a built-in material
 export function patch(mat, o) {
   mat.onBeforeCompile = s => {
-    for (const k in o.uniforms) s.uniforms[k] = o.uniforms[k];
+    snowUni(s); for (const k in o.uniforms) s.uniforms[k] = o.uniforms[k];
     if (o.vHead) s.vertexShader = o.vHead + '\n' + s.vertexShader;
     if (o.vPos) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + o.vPos);
     if (o.vNorm) s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + o.vNorm);
@@ -138,19 +159,24 @@ export const SKY_GLSL = `
 uniform vec3 uZen,uHor,uGlow,uSunCol,uCloudL,uCloudD; uniform float uCover,uNight,uTime; uniform sampler2D uNoise;
 vec3 skyBase(vec3 d, vec3 sunD){ float h=max(d.y,0.); vec3 c=mix(uHor,uZen,1.-exp(-h*3.4)); float m=max(dot(d,sunD),0.);
   c+=uGlow*(pow(m,5.)*.35+pow(m,48.)*.55)*(1.-.55*h); return c; }`;
-const SKY_FRAG = `precision highp float; varying vec3 vD; uniform vec3 uSun; uniform float uDisk,uBoost; ${SKY_GLSL}
+const SKY_FRAG = `precision highp float; varying vec3 vD; uniform vec3 uSun; uniform float uDisk,uBoost,uStars,uBow,uStorm; uniform vec4 uBolt; uniform vec2 uCl,uHaze; uniform vec3 uFogC; ${SKY_GLSL}
 float cl(vec2 p){ float a=texture2D(uNoise,p*.11).r, b=texture2D(uNoise,p*.34+.3).r, c=texture2D(uNoise,p*1.1).g; return a*.62+b*.26+c*.12; }
 float hash(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 void main(){ vec3 d=normalize(vD); vec3 c=skyBase(d,uSun); float m=max(dot(d,uSun),0.);
-  if(uNight>.02&&d.y>0.){ vec3 g=floor(d*210.); float s=step(.9972,hash(g)); vec3 f=fract(d*210.)-.5; c+=s*smoothstep(.5,.0,length(f))*uNight*vec3(.75,.85,1.)*smoothstep(0.,.25,d.y)*(.6+.4*sin(uTime*2.+hash(g+3.)*40.)); }
-  c+=uSunCol*uDisk*smoothstep(.99965,.99985,m)*18.;
-  if(d.y>.005){ vec2 p=d.xz/(d.y+.09)*.9+vec2(uTime*.0035,uTime*.0012); float n=cl(p); float th=mix(.72,.36,uCover); float a=smoothstep(th,th+.2,n)*smoothstep(.01,.16,d.y);
-    float l=cl(p+uSun.xz*.32); float sh=clamp((n-l)*3.4+.55,0.,1.); vec3 cc=mix(uCloudD,uCloudL,sh); cc+=uSunCol*pow(m,10.)*.5*(1.-a*.7); c=mix(c,cc,a*.93); }
+  if(uStars>.02&&d.y>0.){ vec3 g=floor(d*210.); float s=step(.9972,hash(g)); vec3 f=fract(d*210.)-.5; c+=s*smoothstep(.5,.0,length(f))*uStars*vec3(.75,.85,1.)*smoothstep(0.,.25,d.y)*(.6+.4*sin(uTime*2.+hash(g+3.)*40.)); }
+  if(uStars>.01&&m>.999){ vec3 rx=normalize(cross(vec3(0.,1.,0.),uSun)), uy=cross(uSun,rx); vec2 q=vec2(dot(d,rx),dot(d,uy))/.027; float r2=dot(q,q); if(r2<1.){ float li=max(dot(vec3(q,sqrt(1.-r2)),vec3(.62,.2,.76)),0.); c=mix(c,vec3(.93,.96,1.)*(.012+li*.62)*(.3+texture2D(uNoise,q*.23+.41).r*1.15)*max(uDisk,.3),smoothstep(1.,.9,r2)*uStars); } }
+  c+=uSunCol*uDisk*smoothstep(.99965,.99985,m)*18.*step(uStars,.01);
+  if(d.y>.005){ vec2 p=d.xz/(d.y+.09)*.9+uCl; float n=cl(p); float th=mix(.72,.36,uCover); float a=smoothstep(th,th+.2,n)*smoothstep(.01,.16,d.y);
+    float l=cl(p+uSun.xz*.32); float sh=clamp((n-l)*3.4+.55,0.,1.); vec3 cc=mix(uCloudD,uCloudL,sh); cc+=uSunCol*pow(m,10.)*.5*(1.-a*.7);
+    if(uStorm>.05){ float big=texture2D(uNoise,p*.045+uCl*.4).r, low=texture2D(uNoise,p*.21-uCl*1.7).g; cc*=mix(1.,.38+big*.95+low*.28,uStorm); a=mix(a,1.,uStorm*.75*smoothstep(.0,.2,d.y)); } c=mix(c,cc,a*.93);
+    if(uBolt.w>0.) c+=vec3(.62,.72,1.)*uBolt.w*(pow(max(dot(d,uBolt.xyz),0.),12.)*.75+.1)*(.1+n*n*2.2); }
   else c=mix(c,uHor*.8,smoothstep(.005,-.1,d.y));
+  if(uHaze.x>0.){ float hz=1.-exp(-uHaze.x*exp(-max(cameraPosition.y,0.)*uHaze.y)/(uHaze.y*max(d.y,.004))); c=mix(c,uFogC,hz); }
+  if(uBow>.01&&d.y>-.03){ float an=acos(clamp(dot(d,-uSun),-1.,1.))*57.2958; vec3 t1=(vec3(an)-vec3(42.1,41.1,40.2))/vec3(.75,.7,.7), t2=(vec3(an)-vec3(50.3,51.6,52.8))/vec3(1.,.9,.9); c+=(exp(-t1*t1)*.5+exp(-t2*t2)*.13+vec3(.05)*smoothstep(40.5,38.,an))*uBow*(uHor*.75+.1)*smoothstep(-.03,.06,d.y); }
   if(uBoost>1.5){ float q=dot(c,vec3(.3,.5,.2)); c=mix(vec3(q)*vec3(1.05,1.,.93),c,.48); } gl_FragColor=vec4(c*uBoost,1.); }`;
 let sky, envScene, pmrem, envRT, envSky;
 function makeSky() {
-  const mat = () => new T.ShaderMaterial({ uniforms: { ...U, uDisk: { value: 1 }, uBoost: { value: 1.25 } }, side: T.BackSide, depthWrite: false, depthTest: true, fog: false,
+  const mat = () => new T.ShaderMaterial({ uniforms: { ...U, uFogC: { value: scene.fog.color }, uDisk: { value: 1 }, uBoost: { value: 1.25 } }, side: T.BackSide, depthWrite: false, depthTest: true, fog: false,
     vertexShader: 'varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position=p.xyww; }', fragmentShader: SKY_FRAG });
   sky = new T.Mesh(new T.SphereGeometry(100, 48, 32), mat()); sky.frustumCulled = false; sky.renderOrder = 900; scene.add(sky);
   // small scene that car paint, glass and puddles reflect
@@ -176,7 +202,8 @@ const KEYS = [ // hour, zenith, horizon, sun colour, sun power, glow, cloud ligh
   [21,   '#070c1a', '#16223f', '#8fb0ff', .62, '#1a2745', '#1e293c', '#0b111d', .34, 1.7],
   [24,   '#060b18', '#131f38', '#8fb0ff', .62, '#18253f', '#1b2536', '#0a0f19', .34, 1.7],
 ].map(k => k.map((v, i) => typeof v === 'string' ? new T.Color(v) : v));
-export const env = { hour: 9.4, rain: 0, wet: 0, cover: .42, exposure: 1, night: 0, sunDir: new T.Vector3(0, 1, 0), dayLen: 24 * 60, lightning: 0, city: 0 };
+// rain, snow falling 0-1. white: snow lying. haze: extra fog. dark: storm light. gloom: how much lamps are needed by day. flash: lightning
+export const env = { hour: 9.4, rain: 0, wet: 0, snow: 0, white: 0, haze: 0, dark: 0, gloom: 0, flash: 0, bow: 0, murk: 0, cover: .42, exposure: 1, night: 0, sunDir: new T.Vector3(0, 1, 0), dayLen: 24 * 60, lightning: 0, city: 0 };
 const c1 = new T.Color(), gray = new T.Color();
 let envHour = -9, envWet = -9;
 export function updateSky(force) {
@@ -184,17 +211,17 @@ export function updateSky(force) {
   const day = h > 5.2 && h < 19.3, u = day ? (h - 5.2) / 14.1 : ((h + 24 - 19.3) % 24) / 9.9, el = Math.sin(u * Math.PI) * (day ? 1.02 : .8) + (day ? .035 : .25), az = lerp(-1.9, 1.9, u) + .35;
   env.sunDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el) * .9 + .1).normalize(); // sun crosses the south, as it does in Japan
   U.uSun.value.set([env.sunDir.x, env.sunDir.y, env.sunDir.z]);
-  const g = env.rain * .85 + clamp((env.cover - .6) * 1.2, 0, .4); env.night = 1 - smooth(5.1, 6.4, h) + smooth(18.5, 19.7, h); U.uNight.value = env.night * (1 - g * .9);
+  const dk = env.dark, g = clamp(Math.max(env.rain * .85, env.snow * .8, env.haze * 90, dk) + clamp((env.cover - .6) * 1.2, 0, .4), 0, 1); env.murk = clamp(Math.max(env.rain, env.snow, env.haze * 130), 0, 1); env.gloom = clamp(Math.max(dk * .95, env.rain * .5, env.haze * 70, env.snow * .4), 0, 1); env.night = 1 - smooth(5.1, 6.4, h) + smooth(18.5, 19.7, h); U.uNight.value = Math.max(env.night, smooth(.25, .75, env.gloom) * .6); U.uStars.value = env.night * (1 - g); U.uSno.value[0] = env.white;
   mix(1, U.uZen.value); mix(2, U.uHor.value); mix(5, U.uGlow.value).multiplyScalar(1 - g * .85); mix(6, U.uCloudL.value); mix(7, U.uCloudD.value);
-  const lum = .2126 * U.uHor.value.r + .7152 * U.uHor.value.g + .0722 * U.uHor.value.b; gray.setRGB(lum * .86, lum * .92, lum); U.uZen.value.lerp(c1.copy(gray).multiplyScalar(.62), g); U.uHor.value.lerp(gray, g); U.uCloudL.value.lerp(c1.copy(gray).multiplyScalar(.95), g * .9); U.uCloudD.value.lerp(c1.copy(gray).multiplyScalar(.5), g * .8);
-  mix(3, sun.color); const pw = num(4) * (1 - g * .86); sun.intensity = pw;
+  const lum = .2126 * U.uHor.value.r + .7152 * U.uHor.value.g + .0722 * U.uHor.value.b; const sh = (1 - dk * (.82 - .42 * env.night)) * (1 + env.snow * .14 * (1 - dk)); gray.setRGB(lum * .86 * sh, lum * .92 * sh * (1 + dk * .05), lum * sh * (1 - dk * .1)); U.uZen.value.lerp(c1.copy(gray).multiplyScalar(.62), g); U.uHor.value.lerp(gray, g); U.uCloudL.value.lerp(c1.copy(gray).multiplyScalar(.95), g * .9); U.uCloudD.value.lerp(c1.copy(gray).multiplyScalar(.5), g * .8);
+  mix(3, sun.color); const pw = num(4) * (1 - g * .9); sun.intensity = pw;
   U.uSunCol.value.set([sun.color.r * pw * .3, sun.color.g * pw * .3, sun.color.b * pw * .3]); U.uCover.value = clamp(env.cover + env.rain * .5, 0, 1);
   scene.fog.color.copy(U.uHor.value).lerp(U.uZen.value, .22); const fs = c1.copy(U.uHor.value).lerp(U.uGlow.value, .55); U.uFogSun.value.set([fs.r, fs.g, fs.b]);
-  U.uFogP.value.set([lerp(.00017, .00075, env.rain) * (1 + (1 - smooth(6, 9, h) + smooth(17, 19, h)) * .35), .0065, .62 * (1 - g), 0]);
-  U.uRain.value = env.rain; U.uWet.value = env.wet; env.exposure = num(9) * (1 + g * .18);
-  if (force || Math.abs(h - envHour) > .12 || Math.abs(env.rain - envWet) > .12) { envHour = h; envWet = env.rain; envSky.material.uniforms.uBoost.value = lerp(2.5, 7, env.night); envGround.material.color.copy(U.uHor.value).multiplyScalar(.5).lerp(c1.set('#6a6654'), .35 * num(8)); envRing.material.color.copy(U.uHor.value).multiplyScalar(.3);
+  const fk = lerp(.0065, .017, clamp(env.haze * 150, 0, 1) * (1 - env.snow)), hz = env.haze * Math.exp(Math.min(130, Math.max(0, camera.position.y)) * fk); U.uFogP.value.set([lerp(.00017, .00075, env.rain) * (1 + (1 - smooth(6, 9, h) + smooth(17, 19, h)) * .35) + hz, fk, .62 * (1 - g), 0]); U.uHaze.value.set([hz + env.rain * .0003, fk]); sky.material.uniforms.uDisk.value = 1 - env.snow;
+  U.uRain.value = env.rain; U.uWet.value = env.wet; env.exposure = num(9) * (1 + g * .18) * (1 - env.white * .17 * (1 - env.night));
+  const mood = env.rain + env.snow * .6 + env.white + env.haze * 110 + dk; if (force || Math.abs(h - envHour) > .12 || Math.abs(mood - envWet) > .12) { envHour = h; envWet = mood; envSky.material.uniforms.uBoost.value = lerp(2.5, 7, env.night); envGround.material.color.copy(U.uHor.value).multiplyScalar(.5).lerp(c1.set('#6a6654'), .35 * num(8)).lerp(c1.copy(U.uHor.value).multiplyScalar(.95), env.white * .85); envRing.material.color.copy(U.uHor.value).multiplyScalar(.3);
     const old = envRT; envRT = pmrem.fromScene(envScene, 0, .1, 200); scene.environment = envRT.texture; if (old) old.dispose(); }
-  hemi.intensity = .5 * num(8) + env.night * (.45 + env.city * .7); hemi.color.copy(U.uZen.value).lerp(U.uHor.value, .8).lerp(c1.setRGB(.34, .42, .66), env.night * .8).lerp(c1.setRGB(1, .68, .5), env.night * env.city * .65); hemi.groundColor.copy(U.uHor.value).multiplyScalar(.35);
+  hemi.intensity = .5 * num(8) + env.night * (.45 + env.city * .7); hemi.color.copy(U.uZen.value).lerp(U.uHor.value, .8).lerp(c1.setRGB(.34, .42, .66), env.night * .8).lerp(c1.setRGB(1, .68, .5), env.night * env.city * .65); hemi.groundColor.copy(U.uHor.value).multiplyScalar(lerp(.35, .85, env.white)); if (env.flash > .01) { hemi.intensity += env.flash * 1.1; hemi.color.lerp(c1.setRGB(.72, .82, 1), Math.min(1, env.flash) * .8); }
 }
 
 // Move the shadow maps with the player, in whole texels so shadows never shimmer

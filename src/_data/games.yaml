@@ -1,8 +1,9 @@
 # Games on the Games page. Each "id" must match a game in src/js/arcade.js (arcade)
 # or src/js/games.js (quiz). Change the title, blurb, subject, icon or colour freely.
 
-# Featured game, shown first. "url" opens its own page instead of the in-page player
+# Featured games, shown first. "url" opens its own page instead of the in-page player
 featured:
+  - { id: redline-island, url: "play/redline-island/", img: "/img/redline-island.jpg", title: Redline Island, icon: "🏎️", subject: Open-world driving, time: 8 races, color: "#7a1f3d", blurb: "My own open-world driving festival. Race through cherry blossom, neon streets and mountain passes, drift, jump, hit speed cameras and build a garage of 13 cars. Rain, night and day included." }
   - { id: master-bandits, url: "play/master-bandits/", img: "/img/master-bandits.jpg", title: Master Bandits Online, icon: "💰", subject: Open-world crime, time: 6 missions, color: "#2a2416", blurb: "My own 3D open-city game. Steal cars, pull off heists, race, hit stunt jumps, fly jets and lose the cops across a whole city, with dinosaurs out in the wilds." }
 
 # Pure action games, just for fun

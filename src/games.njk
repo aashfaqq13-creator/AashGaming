@@ -32,7 +32,7 @@ description: "Free 2D learning games to play in your browser: rockets, monsters,
     </div>
 
     <div id="g-hub">
-      <div class="head"><div><h2>Featured</h2><p class="g-sub">My own open-world game, built for AashGaming. Best on a PC with a keyboard and mouse.</p></div></div>
+      <div class="head"><div><h2>Featured</h2><p class="g-sub">My own open-world games, built for AashGaming. Best on a PC with a keyboard, mouse or gamepad.</p></div></div>
       <div class="g-grid g-feat">
         {%- for g in games.featured %}
         <a class="g-card big feat{{ ' solo' if g.url }}" {% if g.url %}href="{{ ('/' + g.url) | rel(page.url) }}"{% else %}href="#{{ g.id }}" data-game="{{ g.id }}"{% endif %} style="--c:{{ g.color }}{% if g.img %};--img:url('{{ g.img }}'){% endif %}">

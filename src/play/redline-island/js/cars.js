@@ -6,9 +6,10 @@ import { clamp, lerp, smooth, damp, TAU } from './util.js';
 import { scene, U, patch, live, env, Q, readyModel, GLOW } from './gfx.js';
 import { LAMPS } from './lamps.js';
 import { dirty, newDirt } from './dirt.js';
+import { newDents, dentShadow, MANY, FEW } from './dents.js';
 import { ground, gInfo, land, roadAt } from './world.js';
 import { splatA } from './world.js';
-import { SIZE, HALF, WASH } from './map.js';
+import { SIZE, HALF, WASH, CITY } from './map.js';
 import { rampHeight, smash } from './props.js';
 import { smashTree } from './flora.js';
 import { collide } from './solid.js';
@@ -55,16 +56,16 @@ export function loadModel(file) {
 // Headlights and tail lights come on by themselves when it gets dark: at dusk, at night, and in rain, storms and fog
 export const lampsOn = () => Math.max(smooth(.04, .14, env.night), smooth(.2, .34, env.gloom));
 // Lit shapes for the lamps a model does not have (see lamps.js). They add light only, so nothing shows while they are off
-const lampMat = red => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, ...GLOW, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: { k: { value: 0 } }, vertexShader: 'varying float vD; void main(){ vec4 v=modelViewMatrix*vec4(position,1.); v.xyz*=1.-.02/max(-v.z,1.); vD=-v.z; gl_Position=projectionMatrix*v; }', fragmentShader: `uniform float k; void main(){ gl_FragColor=vec4(${red ? 'vec3(1.,.012,.006)' : 'vec3(1.,.96,.88)'}*k,1.); }` });
-function lampMesh(L, red) {
+const lampMat = (red, out) => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, ...GLOW, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, uniforms: { k: { value: 0 }, o: out }, vertexShader: 'uniform vec4 o; varying float vD, vO; void main(){ vO=1.-' + (red ? '(position.x>0.?o.z:o.w)' : '(position.x>0.?o.x:o.y)') + '; vec4 v=modelViewMatrix*vec4(position,1.); v.xyz*=1.-.02/max(-v.z,1.); vD=-v.z; gl_Position=projectionMatrix*v; }', fragmentShader: `uniform float k; varying float vO; void main(){ if(vO<.5) discard; gl_FragColor=vec4(${red ? 'vec3(1.,.012,.006)' : 'vec3(1.,.96,.88)'}*k,1.); }` });
+function lampMesh(L, red, out) {
   const p = [], ix = []; for (const m of [1, -1]) for (const [t, ...a] of L) { const s = p.length / 3; if (t === 'o') { const [x, y, z, r, sx, sy] = a; p.push(x * m, y, z); for (let i = 0; i < 20; i++) { const c = Math.cos(i / 20 * TAU) * r, d = Math.sin(i / 20 * TAU) * r; p.push((x + c) * m, y + d, z + c * sx + d * sy); ix.push(s, s + 1 + i, s + 1 + (i + 1) % 20); } } else { for (let i = 0; i < a.length; i += 3) p.push(a[i] * m, a[i + 1], a[i + 2]); for (let i = 0; i + 3 < a.length / 3; i += 2) ix.push(s + i, s + i + 1, s + i + 2, s + i + 1, s + i + 3, s + i + 2); } }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); const q = new T.Mesh(g, lampMat(red)); q.renderOrder = 940; q.userData.src = 'strip'; return q;
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); const q = new T.Mesh(g, lampMat(red, out)); q.renderOrder = 940; q.userData.src = 'strip'; return q;
 }
 // Points spread evenly over a lamp, so its glow follows the whole shape. P: middles of its triangles on one side, [area, x, y, z]
 function spread(P, n) { if (!P.length) return []; const o = [P.reduce((a, b) => b[1] > a[1] ? b : a)]; while (o.length < n) { let best = null, bd = .075; for (const q of P) { const d = Math.min(...o.map(r => Math.hypot(q[1] - r[1], q[2] - r[2], q[3] - r[3]))); if (d > bd) { bd = d; best = q; } } if (!best) break; o.push(best); } return o.flatMap(([, x, y, z]) => x < .06 ? [[0, y, z]] : [[x, y, z], [-x, y, z]]); }
 function fitLamps(u, file, parts) {
   const id = CARS.find(q => file.startsWith(q.file))?.id, L = LAMPS[id] || {}, mid = a => { const P = []; if (a[0] === 'o') P.push(a.slice(1, 4)); else for (let i = 1; i < a.length; i += 6) P.push([0, 1, 2].map(k => (a[i + k] + a[i + 3 + k]) / 2)); return P; }; u.strips = {};
-  for (const k of ['W', 'R']) if (L[k]) { const m = lampMesh(L[k], k === 'R'); u.body.add(m); u.strips[k] = m.material.uniforms.k; const P = L[k].flatMap(mid); if (k === 'W') u.head = [0, 1, 2].map(i => P.reduce((s, q) => s + q[i], 0) / P.length); else { u.tail = [0, 1, 2].map(i => P.reduce((s, q) => s + q[i], 0) / P.length); parts.lampR = P.map(q => [1, ...q]); } }
+  for (const k of ['W', 'R']) if (L[k]) { const m = lampMesh(L[k], k === 'R', u.dents.out); u.body.add(m); u.strips[k] = m.material.uniforms.k; const P = L[k].flatMap(mid); if (k === 'W') u.head = [0, 1, 2].map(i => P.reduce((s, q) => s + q[i], 0) / P.length); else { u.tail = [0, 1, 2].map(i => P.reduce((s, q) => s + q[i], 0) / P.length); parts.lampR = P.map(q => [1, ...q]); } }
   u.tailDots = spread(parts.lampR, 8); u.lampR = []; u.lampW = []; u.body.traverse(m => { if (!m.isMesh) return; const n = m.userData.src; if (n === 'lampR') { u.lampR.push(m.material); m.material.color.multiplyScalar(.45); m.material.emissive.setRGB(1, .012, .006); } if (n === 'lampW') { u.lampW.push(m.material); m.material.emissive.setRGB(1, .96, .88); } });
 }
 // brk: how hard it brakes. Brightness allows for the camera opening up at night, so red stays red
@@ -94,12 +95,12 @@ export async function buildCar(file, len, key, color, hero = false) {
     else { m.applyMatrix4(o.matrixWorld); body.add(m); } }
   for (const [n, M, m] of holds) { const p = pivots[n]; if (!p) { m.applyMatrix4(M); body.add(m); continue; } M.elements[12] -= p.x; M.elements[13] -= p.y; M.elements[14] -= p.z; m.applyMatrix4(M); p.steer.add(m); } // brakes steer but never spin
   const open = CARS.some(q => q.open && file.startsWith(q.file)); for (const p of wheels) { p.y = p.r; p.steer.position.y = p.r; wheelBack(p, hero, open); } // every tyre just touches the road
-  const dirt = newDirt(), hubs = new Map(); for (const p of wheels) { hubs.set(p.spin, p); hubs.set(p.steer, p); }
-  for (const [m, mat, glass] of all) { const p = hubs.get(m.parent); dirty(mat, hero ? 'hero' + (mat.isMeshPhysicalMaterial ? 'P' : 'S') : 'rival', m.matrix, dirt, p && p.steer.position, glass, hero, `gl_FragColor.a=${hero ? '0.' : '.12'};`); live(mat); } // the .12 is a label: rivals mostly keep pace with you, so they stay sharp too
+  const dirt = newDirt(), dents = newDents(hero ? MANY : FEW), hubs = new Map(); for (const p of wheels) { hubs.set(p.spin, p); hubs.set(p.steer, p); }
+  for (const [m, mat, glass] of all) { const p = hubs.get(m.parent); dirty(mat, hero ? 'hero' + (mat.isMeshPhysicalMaterial ? 'P' : 'S') : 'rival', m.matrix, dirt, p && p.steer.position, glass, hero, `gl_FragColor.a=${hero ? '0.' : '.12'};`, dents, /^lamp[WR]$|optic|LGT/i.test(m.userData.src)); live(mat); if (hero && !p) dentShadow(m, dents); } // the .12 is a label: rivals mostly keep pace with you, so they stay sharp too
   const w = (box.max.x - box.min.x) * k, h = (box.max.y - box.min.y) * k; { const f = wheels.find(p => p.front), r = wheels.find(p => !p.front); dirt.b.value.set(w / 2, h, len / 2, 0); if (f && r) dirt.w.value.set(f.z, r.z, r.r, 0); } // where the lights really are, so the glow sits on them
   const parts = {}, lamp = n => { const L = parts[n] = [], A = new T.Vector3(), Q = new T.Vector3(), D = new T.Vector3(); body.traverse(m => { if (!m.isMesh || m.userData.src !== n) return; const p = m.geometry.attributes.position, ix = m.geometry.index; for (let i = 0; i < ix.count; i += 3) { A.fromBufferAttribute(p, ix.getX(i)).applyMatrix4(m.matrix); Q.fromBufferAttribute(p, ix.getX(i + 1)).applyMatrix4(m.matrix); D.fromBufferAttribute(p, ix.getX(i + 2)).applyMatrix4(m.matrix); const c = [Math.abs(A.x + Q.x + D.x) / 3, (A.y + Q.y + D.y) / 3, (A.z + Q.z + D.z) / 3]; L.push([Q.sub(A).cross(D.sub(A)).length(), ...c]); } }); if (!L.length) return null; const mx = Math.max(...L.map(q => q[1])), o = L.filter(q => q[1] > mx * .55), s = o.reduce((t, q) => t + q[0], 0) || 1; return [1, 2, 3].map(k => o.reduce((t, q) => t + q[0] * q[k], 0) / s); };
   let hood = h * .5; if (hero) { hood = 0; const v = new T.Vector3(); body.traverse(m => { if (!m.isMesh || m.userData.src === 'clear') return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrix); if (Math.abs(v.x) < .4 && Math.abs(v.z - len * .22) < len * .05 && v.y > hood) hood = v.y; } }); }
-  Object.assign(root.userData, { body, wheels, dirt, len, w, h, hood, paintMats, tail: lamp('lampR'), head: lamp('lampW') }); fitLamps(root.userData, file, parts); setLamps(root.userData); setPaint(root, color); await readyModel(root); return root;
+  Object.assign(root.userData, { body, wheels, dirt, dents, len, w, h, hood, paintMats, tail: lamp('lampR'), head: lamp('lampW') }); fitLamps(root.userData, file, parts); setLamps(root.userData); setPaint(root, color); await readyModel(root); return root;
 }
 // Put a driver with a helmet into an open car
 export async function seatCrew(root, spec, crew, hero = false) {
@@ -109,7 +110,7 @@ export async function seatCrew(root, spec, crew, hero = false) {
   if (wheel) { const dark = new T.MeshStandardMaterial({ color: 0x24262b, roughness: .4 }); dark.defines = { ...dark.defines, NO_SNOW: '' }; if (hero) patch(dark, { key: 'heroS', uniforms: {}, fEnd: 'gl_FragColor.a=0.;' }); const w = new T.Group(); for (const [a, b, c, px] of [[.2, .13, .03, 0], [.035, .17, .045, .13], [.035, .17, .045, -.13]]) { const m = new T.Mesh(new T.BoxGeometry(a, b, c), dark); m.position.x = px; w.add(m); } w.position.set(0, -.2, .47); w.rotation.x = -.45; g.add(w); }
   g.position.set(x * k, y * k, z * k); if (u.crew) u.body.remove(u.crew); u.body.add(g); u.crew = g; u.helmet = helmet;
 }
-export function setPaint(root, color) { for (const m of root.userData.paintMats) { const { src, key, fix } = m.userData; if (key.mat) m.color.set(color); else { m.map = respray(src, key, color, fix); m.color.set(0xffffff); } m.needsUpdate = true; } }
+export function setPaint(root, color) { root.userData.color = color; for (const m of root.userData.paintMats) { const { src, key, fix } = m.userData; if (key.mat) m.color.set(color); else { m.map = respray(src, key, color, fix); m.color.set(0xffffff); } m.needsUpdate = true; } }
 const wheelOrder = root => ['front-l', 'front-r', 'rear-l', 'rear-r'].map(k => { const [f, s] = k.split('-'); return root.userData.wheels.find(w => w.front === (f === 'front') && w.left === (s === 'l')); });
 
 /* ---------- physics ---------- */
@@ -122,7 +123,9 @@ export function surfaceAt(x, z, y) { // what the tyres are standing on
 }
 const beneath = { road: null, i: 0, t: 0, lat: 0, y: 0, edge: 1e9, s: 0 };
 // Roads are drawn a few centimetres above the ground the wheels feel. This is how much, so tyres stand on the road and not in it
-export function liftAt(x, z) { for (const q of WASH) if (Math.abs(x - q.x) < 7 && Math.abs(z - q.z) < 7) return .03; roadAt(x, z, beneath); if (beneath.road && beneath.edge < .6) return beneath.road.lift || 0; if (Math.abs(z - strip.z) < strip.hw && x > strip.x0 && x < strip.x1) return .05; return z > 1698 && z < 1773 && x > -440 && x < 900 ? .03 : 0; }
+// the city's footpaths stand 16 cm above the ground, and the lawns in its parks a little more
+function kerbAt(x, z) { const { X, Z, half } = CITY; if (x < X[0] || x > X[4] || z < Z[0] || z > Z[4]) return 0; let a = 3, b = 3; while (x < X[a]) a--; while (z < Z[b]) b--; const e = Math.min(x - X[a] - half(a), X[a + 1] - half(a + 1) - x, z - Z[b] - half(b), Z[b + 1] - half(b + 1) - z); return e < 0 ? 0 : (a === 1 && b === 2 || a === 3 && b === 0) && e > 4.5 ? .26 : .16; }
+export function liftAt(x, z) { const kerb = kerbAt(x, z); if (kerb) return kerb; for (const q of WASH) if (Math.abs(x - q.x) < 7 && Math.abs(z - q.z) < 7) return .03; roadAt(x, z, beneath); if (beneath.road && beneath.edge < .6) return beneath.road.lift || 0; if (Math.abs(z - strip.z) < strip.hw && x > strip.x0 && x < strip.x1) return .05; return z > 1698 && z < 1773 && x > -440 && x < 900 ? .03 : 0; }
 export const groundAt = (x, z, y) => Math.max(ground(x, z, y), rampHeight(x, z));
 const torque = t => t < .12 ? .55 + t * 2 : t < .72 ? .79 + .21 * Math.sin((t - .12) / .6 * Math.PI / 2) : 1 - .3 * ((t - .72) / .28) ** 2;
 
@@ -172,9 +175,9 @@ export class Vehicle {
     this.x += nx * dep; this.z += nz * dep; const cr = px * nz - pz * nx, vpx = this.vx + this.r * pz, vpz = this.vz - this.r * px; let vn = vpx * nx + vpz * nz, vt = vpx * -nz + vpz * nx; if (other) { vn -= other.vx * nx + other.vz * nz; vt -= other.vx * -nz + other.vz * nx; } if (vn >= 0) return 0; const im = 1 / this.mass, ii = 1 / (this.I * 1.6), j = -(1 + rest) * vn / (im + cr * cr * ii + (other ? 1 / other.mass : 0)), jt = clamp(-vt * this.mass * .4, -fric * j, fric * j), Jx = nx * j - nz * jt, Jz = nz * j + nx * jt; this.vx += Jx * im; this.vz += Jz * im; this.r += -(px * Jz - pz * Jx) * ii * .55; if (other) other.kick(-Jx / other.mass, -Jz / other.mass); return -vn; }
   solid() {
     const sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), R = this.hw; for (const o of [this.hl - R, 0, -(this.hl - R)]) { const px = sn * o, pz = cs * o; collide(this.x + px, this.z + pz, R, this.y, (nx, nz, d, t) => { if (t.brk) { if (this.speed > 2.5) { if (t.ref.bush !== undefined) { t.off = 1; smashTree(t.ref.bush); this.hits.push({ kind: 'bush', v: this.speed }); this.vx *= .992; this.vz *= .992; } else { smash(t.ref, this.vx, this.vz, this.speed); this.hits.push({ kind: t.ref.kind, v: this.speed }); this.vx *= .985; this.vz *= .985; } } return; }
-        const v = this.push(nx, nz, d, px - nx * R, pz - nz * R, .16, t.t === 0 ? .1 : .28); if (v > 1) this.hits.push({ kind: t.ref?.tree !== undefined ? 'tree' : 'wall', v, x: this.x + px - nx * R, y: this.y + .5, z: this.z + pz - nz * R, nx, nz }); }); }
+        const v = this.push(nx, nz, d, px - nx * R, pz - nz * R, .16, t.t === 0 ? .1 : .28); if (v > 1 || v > .12 && this.speed > 7) this.hits.push({ kind: t.ref?.tree !== undefined ? 'tree' : 'wall', flat: t.t !== 1, v, x: this.x + px - nx * R, y: this.y + .5, z: this.z + pz - nz * R, nx, nz }); }); }
   }
   pose(dt) { // move the 3D model
     const r = this.root, u = r.userData; const lift = liftAt(this.x, this.z); this.up = damp(this.up ?? lift, lift, 14, dt); r.position.set(this.x, this.y + this.up - .004, this.z); r.rotation.set(-this.pitch, this.yaw, this.roll, 'YXZ'); this.vp = damp(this.vp || 0, clamp(-((this.axS || 0) + this.boost * .6) * .0042, -.045, .05), 9, dt); this.vr = damp(this.vr || 0, clamp(-(this.ayS || 0) * .0048, -.06, .06), 9, dt); u.body.rotation.set(this.vp, 0, this.vr); u.body.position.y = damp(u.body.position.y, clamp(-(this.vy || 0) * .008, -.05, .05), 12, dt);
-    this.ws.forEach((w, i) => { if (!w) return; w.steer.rotation.y = i < 2 ? this.steer * -1 : 0; w.spin.rotation.x = this.spin[i]; const c = this.on ? clamp(this.comp[i] - .1, -.09, .06) : -.09; w.steer.position.y = damp(w.steer.position.y, w.y + c * .8, 20, dt); }); const he = this.root.userData.helmet; if (he) he.rotation.y = damp(he.rotation.y, clamp(-this.steer * .9, -.5, .5), 9, dt); }
+    this.ws.forEach((w, i) => { if (!w) return; w.steer.rotation.y = i < 2 ? this.steer * -1 : 0; w.steer.rotation.z = -(u.dents?.bend[i] || 0); w.spin.rotation.x = this.spin[i]; const c = this.on ? clamp(this.comp[i] - .1, -.09, .06) : -.09; w.steer.position.y = damp(w.steer.position.y, w.y + c * .8, 20, dt); }); const he = this.root.userData.helmet; if (he) he.rotation.y = damp(he.rotation.y, clamp(-this.steer * .9, -.5, .5), 9, dt); }
 }

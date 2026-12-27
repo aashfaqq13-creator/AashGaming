@@ -10,7 +10,7 @@ const inst = (g, name, n, s) => { const a = new T.InstancedBufferAttribute(new F
 /* ---------- smoke, dust and spray ---------- */
 const NP = 420, P = []; let pm, pa, pc, pi = 0;
 /* ---------- sparks ---------- */
-const NS = 260, S = []; let sm, sa, sb, si = 0;
+const NS = 420, S = []; let sm, sa, sb, si = 0;
 /* ---------- glows ---------- */
 const NG = 420; let gm, ga, gc, gn = 0;
 /* ---------- blobs and headlight pools ---------- */
@@ -48,13 +48,13 @@ export function carLights(x, y, z, yaw, pitch, len, w, brk, player, H = 1.4, lam
   if (bn < NB && d < 160) { const g = d < 70 ? groundAt(x, z, y + .6) + rise : y + rise, k = .62 * smooth(1.1, .08, y + rise - g); if (k > .02) { ba.array.set([x, g + .04, z, yaw], bn * 4); bm.d.array.set([w * .62, len * .57, sp, k], bn * 4); bn++; } } // stays on the ground when the car jumps
   // and a small dark one where each tyre meets the road. It fades as the wheel leaves the ground
   if (B_ && d < 45) for (const q of lamps.wheels) { if (bn >= NB) break; lv.copy(q.steer.position).applyMatrix4(B_.parent.matrixWorld); const g = groundAt(lv.x, lv.z, lv.y + .6) + liftAt(lv.x, lv.z), k = .92 * smooth(.15, .01, lv.y - q.r - g) * smooth(45, 32, d); if (k < .03) continue; ba.array.set([lv.x, g + .008, lv.z, yaw], bn * 4); bm.d.array.set([q.hw + .1, .33, sp, -k], bn * 4); bn++; }
-  const lit = lampsOn() * headOn, dark = clamp(n, 0, 1), place = p => B_ && d < 260 ? on(...p) : at(...p), e = 1 / (env.exposure || 1);
+  const dead = lamps?.dents?.out.value, live = (q, back) => !dead ? 1 : 1 - (back ? (q > 0 ? dead.z : dead.w) : q > 0 ? dead.x : dead.y); /* broken lamps stay dark */ const lit = lampsOn() * headOn, dark = clamp(n, 0, 1), place = p => B_ && d < 260 ? on(...p) : at(...p), e = 1 / (env.exposure || 1);
   // headlights: a glow right on each lamp, seen from the front
-  if (f > .05 && lit > .03) for (const q of [-1, 1]) { const p = place([q * hx, H_ ? H_[2] + .05 : len * .485, hy]), k = lit * f * lerp(.7, 7, smooth(8, 70, d)); glow(...p, .09 + .07 * smooth(.6, 1, f) + Math.min(d, 90) * .0045, k, k * .95, k * .84); }
+  if (f > .05 && lit > .03) for (const q of [-1, 1]) { const p = place([q * hx, H_ ? H_[2] + .05 : len * .485, hy]), k = lit * f * lerp(.7, 7, smooth(8, 70, d)) * live(q); if (k) glow(...p, .09 + .07 * smooth(.6, 1, f) + Math.min(d, 90) * .0045, k, k * .95, k * .84); }
   // tail lights: close up the glow follows the whole lamp, far away two dots are enough. Soft red when the lights are on, strong when braking
   if (f < .1 && lit + brk > .02) { const back = smooth(.1, -.3, f), near = lamps?.tailDots?.length ? smooth(50, 38, d) : 0, D = lamps?.tailDots;
-    if (near > .01) { const k = (lit * .1 + brk * .3) * back * near * e * Math.min(1, 9 / D.length); for (const [a, b, c] of D) glow(...on(a, c - .05, b), -(.16 + .06 * brk), k, k * .016, k * .01); }
-    if (near < .99) { const k = (lit * .9 + brk * 3) * back * (1 - near); for (const q of lx < .12 ? [0] : [-1, 1]) glow(...place([q * lx, T_ ? T_[2] - .06 : -len * .49, ty]), .17 + .06 * brk, k, k * .05, k * .03); } }
+    if (near > .01) { const k = (lit * .1 + brk * .3) * back * near * e * Math.min(1, 9 / D.length); for (const [a, b, c] of D) if (live(a, 1)) glow(...on(a, c - .05, b), -(.16 + .06 * brk), k, k * .016, k * .01); }
+    if (near < .99) { const k = (lit * .9 + brk * 3) * back * (1 - near); for (const q of lx < .12 ? [0] : [-1, 1]) if (live(q, 1)) glow(...place([q * lx, T_ ? T_[2] - .06 : -len * .49, ty]), .17 + .06 * brk, k, k * .05, k * .03); } }
   if (rev && f < .1) for (const q of [-1, 1]) glow(...place([q * Math.max(lx * .55, .12), T_ ? T_[2] - .05 : -len * .49, ty - .05]), .07, 1.6 * e, 1.55 * e, 1.45 * e); // white when reversing
   const pool = (v, a, b, k, turn) => { if (hn >= NB) return; const p = at(0, v, 0); ha.array.set([p[0], ground(p[0], p[2], y + 2) + rise + .06, p[2], yaw + (turn ? Math.PI : 0)], hn * 4); hm.userData.d.array.set([a, b, turn ? -sp : sp, k], hn * 4); hn++; };
   if (lit > .05 && !player && d < 260) pool(len * .5 + 10.5, 4.6, 10, .34 * dark * lit); // light on the road ahead of other cars

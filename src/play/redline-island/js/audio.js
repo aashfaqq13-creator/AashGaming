@@ -1,4 +1,4 @@
-// All sound is made in code: engines, tyres, wind, crashes and three radio stations
+// All sound is made in code: engines (see engine.js), tyres, wind, water, crashes and three radio stations. Only the starter is a recording
 import { clamp, lerp, smooth, rng } from './util.js';
 let ac = null, master, sfx, mus, musLP; const N = {}; export const vol = { sfx: .8, music: .5 };
 const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
@@ -9,23 +9,32 @@ export function initAudio() {
   noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const loop = (f, q, type) => { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const g = gain(0, sfx), b = filt(type, f, q, g); s.connect(b); s.start(0, Math.random()); return { g, b, s }; };
   N.wind = loop(500, .6, 'bandpass'); N.road = loop(180, .7, 'lowpass'); N.sq = loop(1150, 7, 'bandpass'); N.sq2 = loop(760, 5, 'bandpass'); N.grav = loop(2200, .8, 'bandpass'); N.rain = loop(4200, .4, 'bandpass'); N.scrape = loop(2600, 2.5, 'bandpass'); N.gale = loop(380, 1.1, 'bandpass'); N.howl = loop(760, 11, 'bandpass'); N.roar = loop(95, .9, 'lowpass'); N.jet = loop(900, .8, 'bandpass'); N.jet2 = loop(150, .8, 'lowpass');
-  N.lfo = 0; setEngine(N.want || 8); radioTick();
+  N.fan = loop(620, .7, 'bandpass'); N.jetw = loop(3400, .6, 'highpass'); N.splash = loop(1500, .7, 'bandpass'); startEngines(); radioTick();
 }
 export const setVol = () => { if (!ac) return; sfx.gain.value = vol.sfx; mus.gain.value = vol.music * .8; };
-// One loop of engine: a pulse for every cylinder that fires, with small differences so it growls
-function engineLoop(cyl, rpm, seed) {
-  const sr = ac.sampleRate, cyc = sr * 120 / rpm, n = Math.round(cyc * 10), b = ac.createBuffer(1, n, sr), d = b.getChannelData(0), r = rng(seed), amp = [], off = []; for (let k = 0; k < cyl; k++) { amp.push(1 + (r() - .5) * (cyl === 8 ? .75 : .32)); off.push((r() - .5) * (cyl === 8 ? .09 : .022)); } if (cyl === 8) [1.25, .72, 1.05, .8, 1.3, .7, .95, .9].forEach((v, k) => amp[k] = v);
-  const f1 = { 4: 118, 6: 165, 8: 92, 10: 235, 12: 260 }[cyl] || 140, f2 = f1 * 2.7, f3 = f1 * 6.1, dec = sr * (cyl > 8 ? .0042 : cyl === 8 ? .0085 : .0062), L = Math.floor(dec * 6);
-  for (let c = 0; c < 10; c++) for (let k = 0; k < cyl; k++) { const t0 = Math.floor((c + (k + off[k]) / cyl) * cyc), a = amp[k] * (1 + (r() - .5) * .14); let lp = 0; for (let j = 0; j < L; j++) { const e = Math.exp(-j / dec), t = j / sr; lp += ((r() * 2 - 1) - lp) * .35; d[(t0 + j + n * 2) % n] += a * e * (Math.sin(6.283 * f1 * t) + .55 * Math.sin(6.283 * f2 * t + .6) + .22 * Math.sin(6.283 * f3 * t) + lp * .55); } }
-  let m = 0, av = 0; for (let i = 0; i < n; i++) av += d[i]; av /= n; for (let i = 0; i < n; i++) { d[i] -= av; m = Math.max(m, Math.abs(d[i])); } for (let i = 0; i < n; i++) d[i] /= m; return b;
+/* ---------- engines ---------- */
+let eng = null, engWet, startBuf = null; const told = [];
+const tell = d => { if (d.t === 'car') told[d.i] = d; eng?.(d); };
+async function startEngines() {
+  const out = gain(1, sfx), ir = ac.createBuffer(2, ac.sampleRate * .9, ac.sampleRate), cv = ac.createConvolver(); // the sound bouncing off the ground, walls and trees
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c), sr = ac.sampleRate; let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / sr; lp += (Math.random() * 2 - 1 - lp) * lerp(.5, .12, Math.min(1, t * 2)); d[i] = lp * Math.exp(-t * 7.5) * smooth(.008, .05, t) * .32; } for (const [t, a] of [[.013, .5], [.029, -.36], [.047, .3], [.083, .22], [.128, -.15]]) d[Math.floor((t + c * .0031) * sr)] += a; }
+  cv.normalize = false; cv.buffer = ir; engWet = gain(.1, out); cv.connect(engWet); const dry = gain(1, out);
+  fetch(new URL('../snd/start.mp3', import.meta.url)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => ac.decodeAudioData(b)).then(b => { startBuf = b; }).catch(() => {});
+  try { await ac.audioWorklet.addModule(new URL('./engine.js', import.meta.url)); const n = new AudioWorkletNode(ac, 'redline-engines', { numberOfInputs: 0, outputChannelCount: [2] }); n.connect(dry); n.connect(cv); eng = d => n.port.postMessage(d); }
+  catch (e) { const { Bank } = await import('./engine.js'), b = new Bank(ac.sampleRate), n = N.sp = ac.createScriptProcessor(2048, 0, 2); n.onaudioprocess = q => { const L = q.outputBuffer.getChannelData(0), R = q.outputBuffer.getChannelData(1); L.fill(0); R.fill(0); b.fill(L, R); }; n.connect(dry); n.connect(cv); eng = d => b.tell(d); } // older browsers
+  for (const d of told) if (d) eng(d);
 }
-const loops = {};
-export function setEngine(cyl) {
-  N.want = cyl; if (!ac) return; if (N.eng) for (const s of N.eng.src) s.stop(); const L = loops[cyl] ||= [[1800, engineLoop(cyl, 1800, cyl)], [4500, engineLoop(cyl, 4500, cyl + 40)], [8500, engineLoop(cyl, 8500, cyl + 80)]]; const out = gain(0, sfx), lp = filt('lowpass', 2500, .7, out), sh = ac.createWaveShaper(), cv = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; cv[i] = Math.tanh(x * 2.6) * .8 + x * .12; } sh.curve = cv; sh.connect(lp); const pk = filt('peaking', cyl > 8 ? 2100 : cyl === 8 ? 420 : 900, 1, sh); pk.gain.value = 5; const src = [], g = []; for (const [, b] of L) { const s = ac.createBufferSource(); s.buffer = b; s.loop = true; const q = gain(0, pk); s.connect(q); s.start(0, Math.random() * .1); src.push(s); g.push(q); } N.eng = { out, lp, src, g, L };
-}
+// Put a car's engine in a place: 0 is yours, 1 and up are the nearest rivals
+export const setEngine = (i, id, red, rpm = 0, lite = false) => tell({ t: 'car', i, id, red, rpm, lite });
+export const engineShift = (i, up) => tell({ t: 'shift', i, up });
+export const engines = v => eng?.({ t: 's', v }); // see Bank in engine.js
+export const engineRoom = k => { if (engWet) set(engWet.gain, k, .4); }; // how much it echoes
+// Your own recording of a car starting. Gives back a way to cut it short
+export function starter(rate, v = 1) { if (!ac || !startBuf) return null; const s = ac.createBufferSource(), g = gain(v, sfx); s.buffer = startBuf; s.playbackRate.value = rate; s.connect(g); s.start(); return () => { g.gain.setTargetAtTime(0, ac.currentTime, .05); s.stop(ac.currentTime + .4); }; }
 const set = (p, v, t = .04) => p.setTargetAtTime(v, ac.currentTime, t);
-export function engineSound(rpm, thr, red, speed, slip, lock, surf, air, rain, cockpit, mute, scrape) {
-  if (!ac || !N.eng) return; const e = N.eng, t = rpm / red, k = mute ? 0 : 1; const w = [smooth(3600, 2200, rpm), smooth(2200, 3600, rpm) * smooth(7600, 5600, rpm), smooth(5600, 7600, rpm)]; e.L.forEach(([b], i) => { set(e.src[i].playbackRate, clamp(rpm / b, .3, 3), .02); set(e.g[i].gain, w[i] * .8, .03); }); set(e.out.gain, k * (.13 + thr * .2 + t * .12) * (cockpit ? 1.15 : 1), .05); set(e.lp.frequency, 380 + thr * 3000 + t * 3600 * (.45 + thr * .55), .05);
+// everything about driving except the engine: wind, tyres, gravel, rain and scrapes
+export function roadSound(speed, slip, lock, surf, air, rain, mute, scrape) {
+  if (!ac || !N.wind) return; const k = mute ? 0 : 1;
   const v = clamp(speed / 80, 0, 1.2); set(N.wind.g.gain, k * v * v * .3, .1); set(N.wind.b.frequency, 350 + v * 900, .1); set(N.road.g.gain, k * (air ? 0 : v * .22) * (1 - hush * .55), .08); set(N.road.b.frequency, 120 + v * 420, .1);
   const hard = surf === 'road' && !air, sq = hard ? smooth(.13, .42, slip) * smooth(4, 14, speed) * (1 - rain * .7) + (lock ? .6 : 0) : 0; set(N.sq.g.gain, k * sq * .16, .05); set(N.sq.b.frequency, 1000 + slip * 700 + speed * 4, .06); set(N.sq2.g.gain, k * sq * .2, .05); set(N.sq2.b.frequency, 640 + slip * 420, .06); set(N.grav.g.gain, k * (!hard && !air ? clamp(speed / 28, 0, 1) * .16 : 0), .07); set(N.rain.g.gain, k * rain * .1, .3); set(N.scrape.g.gain, k * (scrape || 0) * .3, .04);
 }
@@ -33,6 +42,8 @@ export function engineSound(rpm, thr, red, speed, slip, lock, surf, air, rain, c
 let hush = 0; export function weatherSound(gale, gust, roar, snow, mute) { hush = snow; if (!ac || !N.gale) return; const k = mute ? .25 : 1, g = gale * gale * gust; set(N.gale.g.gain, k * g * .75, .25); set(N.gale.b.frequency, 260 + gust * 230, .3); set(N.howl.g.gain, k * g * gust * .55, .3); set(N.howl.b.frequency, 420 + gust * 420, .35); set(N.roar.g.gain, k * roar * 1.5, .2); set(N.roar.b.frequency, 80 + roar * 90, .2); }
 // the hiss and roar of the boost, 0-1
 export function boostSound(k) { if (!ac || !N.jet) return; set(N.jet.g.gain, k * .34, .05); set(N.jet.b.frequency, 700 + k * 1500, .12); set(N.jet2.g.gain, k * .95, .06); set(N.jet2.b.frequency, 90 + k * 150, .1); }
+// the cleaning garage: water jet, water hitting the car, blower. All 0-1
+export function washSound(jet, hit, fan) { if (!ac || !N.jetw) return; set(N.jetw.g.gain, jet * .11, .04); set(N.splash.g.gain, hit * .2, .05); set(N.splash.b.frequency, 1100 + Math.random() * 900, .08); set(N.fan.g.gain, fan * .5, .25); set(N.fan.b.frequency, 380 + fan * 420, .5); }
 const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]; // coins climb a tune while you keep collecting
 const burst = (dur, type, f0, f1, q, v, at = 0) => { if (!ac) return; const t = ac.currentTime + at, s = ac.createBufferSource(); s.buffer = noiseBuf; const g = gain(0, sfx), b = filt(type, f0, q, g); s.connect(b); b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.start(t, Math.random()); s.stop(t + dur); };
 const tone = (f0, f1, dur, v, type = 'sine', at = 0, to = null) => { if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = gain(0, to || sfx); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); o.start(t); o.stop(t + dur + .02); };
@@ -41,7 +52,7 @@ export const fx = {
   coin(n, big) { const f = 988 * Math.pow(2, SCALE[Math.min(n, 10)] / 12); tone(f, f, .09, .1, 'triangle'); tone(f * 1.335, f * 1.335, .42, .11, 'sine', .055); tone(f * 2.76, f * 2.76, .14, .035, 'sine', .055); if (big) [1, 1.26, 1.5, 2].forEach((m, i) => tone(f * m, f * m, .4, .09, 'triangle', .12 + i * .07)); },
   bottle() { tone(240, 1250, .32, .13, 'triangle'); tone(480, 2500, .3, .05, 'sine', .04); burst(.4, 'bandpass', 700, 4200, 1.4, .2); }, nos() { burst(.3, 'highpass', 5200, 1500, .7, .34); burst(.42, 'lowpass', 620, 130, .8, .8); tone(74, 44, .34, .36); }, pad() { burst(.75, 'bandpass', 480, 3600, 1.6, .5); tone(150, 760, .5, .16, 'sawtooth'); tone(62, 40, .4, .4); },
   hit(v) { const k = clamp(v / 14, .12, 1); burst(.28 + k * .2, 'lowpass', 1800, 160, .7, k * .9); tone(110, 38, .26, k * .7); if (k > .4) burst(.5, 'highpass', 3200, 5200, 1, k * .25, .03); }, smash() { burst(.2, 'bandpass', 1900, 700, 1.2, .4); tone(420, 130, .1, .16, 'triangle'); }, bush() { burst(.22, 'highpass', 2600, 1500, .5, .22); },
-  shift(pop) { burst(.07, 'bandpass', 900, 260, 1, .2); if (pop) { burst(.09, 'lowpass', 900, 130, 1, .6, .02); } }, pop() { burst(.08, 'lowpass', 1100, 140, 1.4, .55); }, land(v) { tone(90, 34, .24, clamp(v / 9, .1, .8)); burst(.2, 'lowpass', 700, 120, .7, clamp(v / 12, .1, .5)); },
+  shift() { burst(.06, 'bandpass', 900, 260, 1, .12); }, ticks() { for (let i = 0; i < 6; i++) { const f = 2300 + Math.random() * 2600; tone(f, f * .97, .05, .02 + Math.random() * .02, 'sine', .9 + i * (.5 + Math.random() * .7)); } }, /* hot metal ticking as it cools */ squeak() { tone(1500, 2300, .09, .06, 'triangle'); tone(1900, 2700, .08, .05, 'triangle', .13); }, shine() { [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, f, .5, .06, 'sine', i * .07)); }, drip() { const f = 700 + Math.random() * 900; tone(f, f * 1.7, .06, .035, 'sine'); }, pop() { burst(.08, 'lowpass', 1100, 140, 1.4, .55); }, land(v) { tone(90, 34, .24, clamp(v / 9, .1, .8)); burst(.2, 'lowpass', 700, 120, .7, clamp(v / 12, .1, .5)); },
   beep(hi) { tone(hi ? 1040 : 520, hi ? 1040 : 520, hi ? .55 : .2, .22, 'square'); }, ui() { tone(720, 900, .07, .1, 'triangle'); }, back() { tone(560, 380, .09, .1, 'triangle'); }, skill() { tone(880, 1180, .1, .09, 'triangle'); }, bank() { [660, 880, 1320].forEach((f, i) => tone(f, f, .22, .11, 'triangle', i * .07)); }, fail() { tone(300, 110, .4, .2, 'sawtooth'); },
   star(i) { tone(780 + i * 220, 780 + i * 220, .35, .15, 'triangle'); tone((780 + i * 220) * 1.5, (780 + i * 220) * 1.5, .3, .07, 'sine', .04); }, win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, f, .3, .15, 'triangle', i * .11)); }, camera() { burst(.05, 'highpass', 4200, 5200, 1, .5); burst(.06, 'highpass', 3000, 4200, 1, .4, .09); }, rewind() { burst(.5, 'bandpass', 600, 3400, 3, .3); }, boom() { burst(.9, 'lowpass', 900, 60, .6, .32); tone(70, 30, .5, .3); }, horn(on) { if (!ac) return; if (on && !N.horn) { const g = gain(.12, sfx), a = [392, 494].map(f => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(g); o.start(); return o; }); N.horn = { g, a }; } else if (!on && N.horn) { N.horn.a.forEach(o => o.stop(ac.currentTime + .05)); N.horn = null; } },
 };
@@ -62,4 +73,4 @@ const BPM = [112, 78, 172];
 function radioTick() { if (ac && radio.i < 3 && ac.state === 'running') { const d = 60 / BPM[radio.i] / 4; if (tNext < ac.currentTime) tNext = ac.currentTime + .05; while (tNext < ac.currentTime + .28) { tick16(radio.i, step, tNext, d); step++; tNext += d; } } setTimeout(radioTick, 70); }
 export function nextStation(d = 1) { radio.i = (radio.i + d + 4) % 4; step = 0; return STATIONS[radio.i]; }
 export const duck = on => { if (ac) set(musLP.frequency, on ? 700 : 18000, .15); };
-export const pauseAudio = p => { if (ac) p ? ac.suspend() : ac.resume(); };
+export const _audio = () => ({ ac, master, sfx }); export const pauseAudio = p => { if (ac) p ? ac.suspend() : ac.resume(); };

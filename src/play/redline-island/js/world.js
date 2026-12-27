@@ -1,6 +1,6 @@
 // Builds the island's shape: land heights, road curves and heights, and ground types. No drawing here.
 import { clamp, lerp, smooth, noise, fbm, ridged, spline, nextFrame } from './util.js';
-import { SIZE, HALF, CELL, GRID, OUTLINES, HILLS, ZONES, ROADS, SAKURA, AUTUMN, CEDAR, BEACH } from './map.js';
+import { SIZE, HALF, CELL, GRID, OUTLINES, HILLS, ZONES, ROADS, SAKURA, AUTUMN, CEDAR, BEACH, WASH } from './map.js';
 
 export const heights = new Float32Array(GRID * GRID);
 export const splatA = new Uint8Array(1024 * 1024 * 4); // r forest floor, g sand, b paved, a dirt
@@ -161,7 +161,7 @@ async function buildSplat(progress) {
   for (let j = 0; j < 1024; j++) { const z = (j + .5) * CELL - HALF;
     for (let i = 0; i < 1024; i++) { const x = (i + .5) * CELL - HALF, k = j * 1024 + i, y = land(x, z); if (y < -9) continue;
       const sl = landSlope(x, z), beach = blob(BEACH, x, z), d = coast(x, z), sak = blob(SAKURA, x, z), aut = blob(AUTUMN, x, z), ced = blob(CEDAR, x, z);
-      let paved = 0; for (const id in ZONES) { const q = ZONES[id]; if (id === 'festival') continue; const m = Math.max(Math.abs(x - q[0]) - q[2], Math.abs(z - q[1]) - q[3]); if (id === 'airfield') continue; paved = Math.max(paved, smooth(6, -4, m)); }
+      let paved = 0; for (const id in ZONES) { const q = ZONES[id]; if (id === 'festival') continue; const m = Math.max(Math.abs(x - q[0]) - q[2], Math.abs(z - q[1]) - q[3]); if (id === 'airfield') continue; paved = Math.max(paved, smooth(6, -4, m)); } for (const q of WASH) { const dx = x - q.x, dz = z - q.z; if (Math.abs(dx) > 40 || Math.abs(dz) > 40) continue; const c = Math.cos(q.ry), s = Math.sin(q.ry); paved = Math.max(paved, smooth(3.5, -1.5, Math.max(Math.abs(dx * c - dz * s) - 8, Math.abs(dx * s + dz * c - 5) - 14))); }
       const sand = clamp(smooth(3.4 + beach * 3.5, 1.2 + beach * 2, y + noise(x / 18, z / 18) * 1.1) * smooth(.5, .25, sl) + beach * smooth(9, 5, y) * smooth(.3, .12, sl) * smooth(-.1, .3, noise(x / 60, z / 60) + .35), 0, 1) * (1 - paved);
       roadAt(x, z, h); const edge = h.road ? h.edge : 40;
       let f = 0; if (y > 3) { const n = fbm(x / 170 + 5, z / 170 - 3, 3); const north = z < -150; f = smooth(north ? -.22 : .12, north ? .12 : .3, n + (ced + aut) * .25 + sak * .1 + smooth(40, 140, y) * .2); f *= smooth(1.15, .75, sl) * (1 - paved) * (1 - sand);

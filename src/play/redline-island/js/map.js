@@ -60,6 +60,9 @@ export const AUTUMN = [[-1050, -850, 520], [-700, -1300, 480], [-250, -1650, 450
 export const CEDAR = [[1350, -1150, 720], [450, -1300, 520], [1150, -1750, 420]];
 export const BEACH = [[-1650, 1330, 420], [-1880, 900, 300], [-1350, 1800, 330], [-1700, 420, 260]];
 
+// Cleaning garages: middle, height of the ground and which way the door faces
+export const WASH = [{ id: 'fest', name: 'Festival', x: -192, z: 915, y: 17, ry: -Math.PI / 2 }, { id: 'port', name: 'Kuroda Port', x: 1532, z: 1112, y: 3.4, ry: -Math.PI / 2 }, { id: 'air', name: 'Tsubame Airfield', x: 289, z: 1723, y: 6, ry: 0 }];
+
 // Names on the map
 export const PLACES = [
   { name: 'Hoshino City', x: 850, z: 760 }, { name: 'Kuroda Port', x: 1560, z: 1110 }, { name: 'Tsubame Airfield', x: 190, z: 1810 },

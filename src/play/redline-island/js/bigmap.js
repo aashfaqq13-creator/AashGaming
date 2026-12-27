@@ -1,17 +1,17 @@
 // The island map (M): the real island in 3D, or a flat drawing for anyone who likes that better
 import { clamp } from './util.js';
-import { SIZE, HALF, PLACES, RACES, TRAPS, DRIFTS, JUMPS } from './map.js';
+import { SIZE, HALF, PLACES, RACES, TRAPS, DRIFTS, JUMPS, WASH } from './map.js';
 import { save, persist } from './state.js';
 import { keys } from './input.js';
 import { $, esc, mapImg, roadPath, thinPath, gps } from './hud.js';
 import { view, goal, enter, leave, whole, limit, drawView, project, seen, pick, plane, topAt } from './map3d.js';
 
 const V = { x: 0, z: 0, s: .2 }; export const big = { open: false }; let bc, three = true, PL = [], LT = null, sel = null, onPick = null, me = null, time = 0;
-const PIN = { race: ['#ff2f4e', '⚑'], trap: ['#ffd23f', 'V'], drift: ['#a77bff', 'D'], jump: ['#38d6ff', 'J'], home: ['#ff8a1f', '★'] }; let U = 1, STEM = 30; // U: markers and names shrink a little on small screens
+const PIN = { race: ['#ff2f4e', '⚑'], trap: ['#ffd23f', 'V'], drift: ['#a77bff', 'D'], jump: ['#38d6ff', 'J'], home: ['#ff8a1f', '★'], wash: ['#25d5ff', '◆'] }; let U = 1, STEM = 30; // U: markers and names shrink a little on small screens
 const up = (x, z) => topAt(x, z) + 2;
 function pins() {
   const L = []; for (const r of RACES) L.push({ t: 'race', x: r.px, z: r.pz, name: r.name, sub: r.type, id: r.id, r }); for (const t of TRAPS) L.push({ t: 'trap', x: t.x, z: t.z, name: t.name, sub: 'Speed camera', id: t.id });
-  for (const d of DRIFTS) L.push({ t: 'drift', x: d.a[0], z: d.a[1], name: d.name, sub: 'Drift zone', id: d.id }); for (const j of JUMPS) L.push({ t: 'jump', x: j.x, z: j.z, name: j.name, sub: 'Danger sign jump', id: j.id }); L.push({ t: 'home', x: -250, z: 905, name: 'Redline Festival', sub: 'Your garage', id: 'home' });
+  for (const d of DRIFTS) L.push({ t: 'drift', x: d.a[0], z: d.a[1], name: d.name, sub: 'Drift zone', id: d.id }); for (const j of JUMPS) L.push({ t: 'jump', x: j.x, z: j.z, name: j.name, sub: 'Danger sign jump', id: j.id }); L.push({ t: 'home', x: -250, z: 905, name: 'Redline Festival', sub: 'Your garage', id: 'home' }); for (const q of WASH) L.push({ t: 'wash', x: q.x, z: q.z, name: 'Kirei Car Care', sub: 'Cleaning garage, ' + q.name, id: q.id });
   for (const p of L) p.y = up(p.x, p.z); return L;
 }
 const names = PLACES.map(p => ({ ...p })); let spots = [];

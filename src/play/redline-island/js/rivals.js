@@ -29,7 +29,7 @@ export class Pilot {
 
 /* ---------- traffic ---------- */
 const pool = []; export const traffic = []; const r = rng(Math.floor(Math.random() * 1e6)); let wait = 0, ready = false; export const trafficOn = { v: true };
-export async function initTraffic(progress) { const cols = ['#e8e6df', '#22252a', '#8d949a', '#a3221c', '#1f4f94', '#c9b27a', '#2d6a4a', '#f4f4f1', '#5a5f66', '#d9591c', '#ffc400', '#6f8fa8']; for (let i = 0; i < 16; i++) { const c = CARS.find(q => q.id === TRAFFIC[i % TRAFFIC.length]), root = await buildCar(fileOf(c), c.len, c.key, cols[i % cols.length]); root.visible = false; scene.add(root); pool.push(root); if (i % 4 === 3) await progress?.(); } ready = true; }
+export async function initTraffic(progress) { const cols = ['#e8e6df', '#22252a', '#8d949a', '#a3221c', '#1f4f94', '#c9b27a', '#2d6a4a', '#f4f4f1', '#5a5f66', '#d9591c', '#ffc400', '#6f8fa8']; for (let i = 0; i < 16; i++) { const c = CARS.find(q => q.id === TRAFFIC[i % TRAFFIC.length]), root = await buildCar(fileOf(c), c.len, c.key, cols[i % cols.length]); root.visible = false; root.userData.car = c; scene.add(root); pool.push(root); if (i % 4 === 3) await progress?.(); } ready = true; }
 export function updateTraffic(dt, player, cars, want) {
   wait -= dt; const cap = trafficOn.v ? want : 0;
   if (ready && traffic.length < cap && wait <= 0) { wait = .22; const a = r() * 6.283, d = lerp(190, 430, r()), ahead = r() < .75, th = ahead ? player.yaw + (r() - .5) * 1.5 : a, x = player.x + Math.sin(th) * d, z = player.z + Math.cos(th) * d, id = nodeAt(x, z); let acc = 0, R = null, i = id; for (const q of roads) { if (i < q.n) { R = q; break; } i -= q.n; } const px = R.x[i], pz = R.z[i], D = Math.hypot(px - player.x, pz - player.z);

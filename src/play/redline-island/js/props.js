@@ -1,7 +1,8 @@
 // Everything built by people: city, port, airfield, festival, houses, signs and street furniture
 import * as T from 'three';
 import { clamp, lerp, smooth, noise, rng, pick, TAU } from './util.js';
-import { HALF, ZONES, SAKURA, AUTUMN, BEACH, JUMPS, TRAPS } from './map.js';
+import { HALF, ZONES, SAKURA, AUTUMN, BEACH, JUMPS, TRAPS, WASH } from './map.js';
+import { washHouses } from './wash.js';
 import { land, landSlope, roadAt, roads, roadById, blob, nearestOn, ground } from './world.js';
 import { Q, U, patch, scene, camera, renderer, GLOW } from './gfx.js';
 import { tx, segs, strip, addMesh } from './land.js';
@@ -50,6 +51,7 @@ function makeSigns() {
   const P = [['Hoshino City', '星野市'], ['Kuroda Port', '黒田港'], ['Sakura Valley', '桜谷'], ['Raiden Pass', '雷電峠'], ['Momiji Coast', '紅葉海岸'], ['Tsubame Airfield', '燕飛行場'], ['Festival', '祭り会場'], ['Tenku Bridge', '天空橋']]; P.forEach(([e, j], i) => { const x = 768 + i % 5 * 256, y = 896 + Math.floor(i / 5) * 128; g.fillStyle = '#0d4f9e'; g.fillRect(x, y, 256, 128); g.strokeStyle = '#fff'; g.lineWidth = 5; g.strokeRect(x + 6, y + 6, 244, 116); g.fillStyle = '#fff'; g.font = `800 44px ${JP}`; g.fillText(j, x + 128, y + 46, 226); g.font = '700 26px Arial'; g.fillText(e, x + 128, y + 94, 226); reg('p' + i, x, y, 256, 128); });
   g.fillStyle = '#0c1024'; g.fillRect(0, 1152, 1024, 512); const gr = g.createLinearGradient(0, 1152, 1024, 1664); gr.addColorStop(0, '#ff2f4e'); gr.addColorStop(.55, '#ff7a2f'); gr.addColorStop(1, '#ffd23f'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, 1664); g.lineTo(420, 1152); g.lineTo(1024, 1152); g.lineTo(1024, 1664); g.fill(); g.fillStyle = '#fff'; g.font = 'italic 900 150px "Arial Black",Arial'; g.fillText('REDLINE', 512, 1350, 940); g.font = 'italic 900 84px "Arial Black",Arial'; g.fillText('FESTIVAL', 512, 1480, 700); reg('screen', 0, 1152, 1024, 512);
   for (let i = 0; i < 4; i++) { const x = 1024 + i * 256, y = 1152; g.fillStyle = ['#1d4fa8', '#c92a2a', '#e9ecef', '#1c7c54'][i]; g.fillRect(x, y, 256, 512); g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(x + 22, y + 26, 212, 300); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x + 22, y + 400, 212, 70); for (let a = 0; a < 3; a++) for (let b = 0; b < 6; b++) { g.fillStyle = `hsl(${(a * 6 + b) * 47 + i * 30},75%,48%)`; g.fillRect(x + 34 + b * 33, y + 44 + a * 94, 22, 62); } reg('vend' + i, x, y, 256, 512); }
+  g.fillStyle = '#0a1a2c'; g.fillRect(0, 1664, 1280, 160); g.fillStyle = '#25d5ff'; g.beginPath(); g.moveTo(96, 1682); g.bezierCurveTo(150, 1748, 146, 1806, 96, 1806); g.bezierCurveTo(46, 1806, 42, 1748, 96, 1682); g.fill(); g.fillStyle = '#eafaff'; g.beginPath(); g.ellipse(78, 1772, 10, 16, .4, 0, TAU); g.fill(); g.textAlign = 'left'; g.font = 'italic 900 104px "Arial Black",Arial'; g.fillText('KIREI CAR CARE', 176, 1748, 790); g.fillStyle = '#25d5ff'; g.font = `900 104px ${JP}`; g.fillText('洗車', 1010, 1746); g.textAlign = 'center'; reg('wash', 0, 1664, 1280, 160);
   signTex = new T.CanvasTexture(c); signTex.colorSpace = T.SRGBColorSpace; signTex.anisotropy = 8;
 }
 
@@ -66,6 +68,8 @@ function makeMats() {
   mGlow = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }); patch(mGlow, { key: 'glow', uniforms: { uNight: U.uNight }, fHead: 'uniform float uNight;', fColor: 'diffuseColor.rgb*=mix(.75,4.2,uNight);' });
   mBuild = buildingMaterial();
   B.paint = new Batch(mPaint); B.steel = new Batch(mSteel); B.build = new Batch(mBuild, 1); B.pave = new Batch(pavementMaterial(), 2); B.lawn = new Batch(lawnMaterial(tx.grass)); B.sign = new Batch(mSign, 0, false); B.glow = new Batch(mGlow, 0, false); B.roof = new Batch(mRoof);
+  // inside the cleaning garages: always lit by their own ceiling
+  const bay = patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .32, side: T.DoubleSide }), { key: 'bay', uniforms: { uNight: U.uNight }, vHead: 'varying vec3 vBn;', vPos: 'vBn=normal;', fHead: 'varying vec3 vBn; uniform float uNight;', fEmit: 'totalEmissiveRadiance+=diffuseColor.rgb*(.42+.1*max(vBn.y,0.))*mix(1.,.5,uNight);' }), led = patch(new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }), { key: 'led', uniforms: { uNight: U.uNight }, fHead: 'uniform float uNight;', fColor: 'diffuseColor.rgb*=mix(5.,3.6,uNight);' }); B.bay = new Batch(bay); B.led = new Batch(led, 0, false);
 }
 const sgn = (name, a, b, c, d, color) => B.sign.pic(a, b, c, d, SG[name], color);
 // flat upright picture facing heading ry
@@ -153,7 +157,7 @@ function festival() {
   const { x, z, y } = FEST, b = B.paint; b.box(x, y - .5, z + 62, 46, 2.2, 18, 0, '#2a2d33'); for (const s of [-1, 1]) { b.box(x + s * 20, y, z + 66, 2, 17, 2, 0, '#1d2026'); b.box(x + s * 24, y + 1, z + 60, 5, 11, 4, 0, '#15171b'); } b.box(x, y + 15, z + 66, 44, 2, 12, 0, '#1d2026'); board('screen', x, y + 3, z + 59.4, 24, 12, Math.PI); addBox(x, z + 64, 26, 11); for (let i = 0; i < 9; i++) B.glow.box(x - 18 + i * 4.5, y + 14.6, z + 59.6, 1.2, .7, .5, 0, ['#ff3b6b', '#38d6ff', '#ffd23f'][i % 3]);
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, tx_ = x + 78 * Math.cos(a), tz = z + 48 * Math.sin(a); if (Math.sin(a) > .5 && Math.abs(Math.cos(a)) < .7 || Math.sin(a) < -.8) continue; tent(tx_, y, tz, ['#ff2f4e', '#fff', '#ff8a1f', '#38bdf8'][i % 4]); }
   for (let i = 0; i < 90; i++) { const a = Math.random() * Math.PI + Math.PI, d = 8 + Math.random() * 22; fans.push([x + Math.cos(a) * d * 1.1, y, z + 48 + Math.sin(a) * d * .5, 0]); } addBox(x, z + 42, 27, 12, 0, y + 1.6); for (let i = 0; i < 28; i++) { b.box(x - 27 + i * 2, y, z + 29.6, 1.8, 1, .08, 0, i % 2 ? '#e8232f' : '#f4f4f0'); }
-  for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; flags.push([x + 108 * Math.cos(a), z + 74 * Math.sin(a)]); }
+  for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, fx = x + 108 * Math.cos(a), fz = z + 74 * Math.sin(a); if (WASH.some(q => Math.hypot(q.x - fx, q.z - fz) < 24)) continue; flags.push([fx, fz]); }
   const r = roadById.cross, k = nearestOn(r, -300, 800); gantryOnRoad(r, k, 'screenless'); gantryOnRoad(roadById.spine, nearestOn(roadById.spine, 10, 880), 's0');
   // big wheel
   wheel = new T.Group(); const st = new T.MeshStandardMaterial({ color: 0xf1ede6, roughness: .5, metalness: .3 }), gl = new T.MeshBasicMaterial({ color: 0xffffff }); patch(gl, { key: 'wg', uniforms: { uNight: U.uNight }, fHead: 'uniform float uNight;', fColor: 'diffuseColor.rgb=mix(vec3(.95,.2,.32),vec3(2.4,.35,.9),uNight);' }); const R = 24; for (const s of [-1.6, 1.6]) { const t = new T.Mesh(new T.TorusGeometry(R, .28, 6, 60), s > 0 ? gl : st); t.position.z = s; wheel.add(t); } const sp = new T.InstancedMesh(new T.BoxGeometry(.16, R, .16).translate(0, R / 2, 0), st, 32), M = new T.Matrix4(); for (let i = 0; i < 32; i++) { M.makeRotationZ(i / 16 * TAU); M.setPosition(0, 0, i < 16 ? -1.6 : 1.6); sp.setMatrixAt(i, M); } sp.frustumCulled = false; wheel.add(sp); wheel.cabs = []; for (let i = 0; i < 16; i++) { const c = new T.Mesh(new T.CylinderGeometry(1.3, 1.1, 2.3, 10), new T.MeshStandardMaterial({ color: ['#ff2f4e', '#ff8a1f', '#ffd23f', '#38bdf8'][i % 4], roughness: .4 })); wheel.add(c); wheel.cabs.push(c); } wheel.position.set(x - 92, y + 27, z + 32); wheel.rotation.y = .5; scene.add(wheel); wheel.traverse(m => { m.castShadow = true; }); for (const s of [-1, 1]) { const zz = s * 3.2, c = Math.cos(.5), si = Math.sin(.5); for (const u of [-9, 9]) B.steel.beam([x - 92 + u * c + zz * si, y - 1, z + 32 - u * si + zz * c], [x - 92 + zz * si, y + 27, z + 32 + zz * c], .7, '#d7d3ca'); } addBox(x - 92, z + 32, 12, 5, .5);
@@ -234,7 +238,7 @@ export function updateProps(dt, t, px, pz) {
 }
 
 export async function initProps(progress) {
-  makeSigns(); makeMats(); makeMarks(addMesh); city({ B, lamp, pools, vending, board, sgn, cityPark, hoshinoTower, addMesh }); await progress(); port(); airfield(); festival(); await progress(); countryside(); roadside(); makeFans(); for (const k in B) B[k].flush(); makeLamps(); makeBreakables();
+  makeSigns(); makeMats(); makeMarks(addMesh); city({ B, lamp, pools, vending, board, sgn, cityPark, hoshinoTower, addMesh }); await progress(); port(); airfield(); festival(); await progress(); countryside(); roadside(); washHouses({ B, board, pools, addBox }); makeFans(); for (const k in B) B[k].flush(); makeLamps(); makeBreakables();
   for (const s of segs) addSeg(...s); for (const [x, z, r] of rocks) addCircle(x, z, r);
   for (let i = 0; i < trees.n; i++) { if (trees.gone[i]) continue; const k = KINDS[trees.k[i]]; if (k.solid) addCircle(trees.x[i], trees.z[i], k.solid * trees.s[i], trees.y[i] + 6, { tree: i }); else addCircle(trees.x[i], trees.z[i], .3, trees.y[i] + 1.5, { bush: i }, 1); }
 }

@@ -240,3 +240,10 @@ export function aimSun(cam, dir) {
   if (Q.sun[1] && (odd = !odd)) { at(1, .74); suns[1].shadow.needsUpdate = true; } // the middle map every second frame
   if (Q.sun[2] && (farAt.distanceToSquared(sv.set(cam.x + fx * Q.sun[2] * .5, 0, cam.z + fz * Q.sun[2] * .5)) > 170 ** 2 || farSun.dot(env.sunDir) < .99996)) { farAt.copy(sv); farSun.copy(env.sunDir); aim(suns[2], 2, farAt.x, cam.y, farAt.z); farDue = suns[2].shadow.needsUpdate = true; }
 }
+// For the map: one wide shadow over the part of the island in view, R metres each way. R = 0 gives the game its own shadows back
+export function aimMap(x, z, R) {
+  if (R) for (const i of [0, 1]) if (Q.sun[i]) { aim(suns[i], i, 1e5, 0, 1e5); suns[i].shadow.needsUpdate = true; } // the two sharp maps have nothing to do up here
+  if (!Q.sun[2]) return; const l = suns[2], s = l.shadow, c = s.camera, r = R || Q.sun[2], deep = R ? 9000 : RANGE[2];
+  if (c.right !== r) { c.left = c.bottom = -r; c.right = c.top = r; c.far = 20 + deep; c.updateProjectionMatrix(); s.bias = -4.5 / deep; farAt.x = 1e9; }
+  if (R && (Math.hypot(farAt.x - x, farAt.z - z) > R * .14 || farSun.dot(env.sunDir) < .99996)) { farAt.set(x, 0, z); farSun.copy(env.sunDir); l.target.position.copy(farAt); l.position.copy(farAt).addScaledVector(env.sunDir, 4500); l.target.updateMatrixWorld(); l.updateMatrixWorld(); farDue = s.needsUpdate = true; }
+}

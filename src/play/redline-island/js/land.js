@@ -70,7 +70,7 @@ function makeTerrain() {
     for (const s of [1, 2, 4, 8]) { const g = new T.BufferGeometry(); g.setAttribute('position', pa); g.setAttribute('normal', na); g.setIndex(idxs[s]); g.boundingSphere = new T.Sphere(new T.Vector3(cx, (mn + mx) / 2, cz), Math.hypot(226, (mx - mn) / 2 + 14)); geo[s] = g; }
     const m = new T.Mesh(geo[8], terrainMat); m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m); chunks.push({ m, geo, x: cx, z: cz, y: mx }); }
 }
-export function updateTerrain(p) { for (const c of chunks) { const d = Math.hypot(Math.max(0, Math.abs(p.x - c.x) - 160), Math.max(0, Math.abs(p.z - c.z) - 160)), k = Q.name === 'low' ? .6 : 1; c.m.geometry = c.geo[d < 260 * k ? 1 : d < 700 * k ? 2 : d < 1700 * k ? 4 : 8]; c.m.castShadow = d < 60; c.m.visible = d < Q.far; } }
+export function updateTerrain(p, up = 0, far = Q.far) { for (const c of chunks) { const d = Math.hypot(Math.max(0, Math.abs(p.x - c.x) - 160), Math.max(0, Math.abs(p.z - c.z) - 160), up), k = Q.name === 'low' ? .6 : 1; c.m.geometry = c.geo[d < 260 * k ? 1 : d < 700 * k ? 2 : d < 1700 * k ? 4 : 8]; c.m.castShadow = d < 60; c.m.visible = d < far; } }
 
 /* ---------- road surfaces ---------- */
 export let roadMat;
@@ -139,7 +139,7 @@ function makeRails() {
         pr.forEach((q, j) => { if (j) u += Math.hypot(q[0] - pr[j - 1][0], q[1] - pr[j - 1][1]); pos.push(r.x[k] + nx * (o + q[0]), by + q[1] * ht, r.z[k] + nz * (o + q[0])); uv.push(i * r.step / 3.2, u / 3.2); });
         if (name === 'rail' && i % 2 === 0) post.push([r.x[k] + nx * (o + .12), by, r.z[k] + nz * (o + .12), Math.atan2(r.tx[k], r.tz[k])]);
         if (i > s) { const a = (c - 1) * n, b = c * n; for (let j = 0; j < n - 1; j++) ix.push(a + j, b + j, a + j + 1, b + j, b + j + 1, a + j + 1); const p = (i - 1) % r.n; segs.push([r.x[p] - r.tz[p] * side * o, r.z[p] + r.tx[p] * side * o, r.x[k] + nx * o, r.z[k] + nz * o, by + (name === 'wall' ? 3.4 : 2)]); } c++; }
-      if (side < 0) for (let j = 0; j < ix.length; j += 3) [ix[j], ix[j + 1]] = [ix[j + 1], ix[j]]; B[name].push(addMesh(pos, ix, name === 'rail' ? steel : name === 'conc' ? conc : stone, { uv: [uv, 2] }, true, name !== 'rail')); };
+      if (side < 0) for (let j = 0; j < ix.length; j += 3) [ix[j], ix[j + 1]] = [ix[j + 1], ix[j]]; B[name].push(addMesh(pos, ix, name === 'rail' ? steel : name === 'conc' ? conc : stone, { uv: [uv, 2] }, true, name !== 'rail')); if (name !== 'conc') B[name][B[name].length - 1].userData.tiny = true; };
     run(i => R[i] === 1, 'rail', .75); run(i => R[i] === 2, 'conc', .35); run(i => WL[i] === 1, 'wall', 1.9); }
   const pg = new T.BoxGeometry(.12, 1.1, .16); pg.translate(0, .2, 0); const pm = new T.InstancedMesh(pg, steel, post.length), m4 = new T.Matrix4(); post.forEach((p, i) => { m4.makeRotationY(p[3]); m4.setPosition(p[0], p[1], p[2]); pm.setMatrixAt(i, m4); }); pm.frustumCulled = false; pm.receiveShadow = true; scene.add(pm);
   makeBridges(conc);

@@ -3,13 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if title %}{{ title }} · {% endif %}{{ site.name }}</title>
+<title>{% if seoTitle %}{{ seoTitle }}{% if site.name not in seoTitle %} · {{ site.name }}{% endif %}{% else %}{% if title %}{{ title }} · {% endif %}{{ site.name }}{% endif %}</title>
+{%- if notFound %}
+<base href="/">
+<meta name="robots" content="noindex">
+{%- else %}
+<meta name="robots" content="max-image-preview:large">
+{%- endif %}
 <meta name="description" content="{{ description or summary or site.tagline }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 {%- set shareImage = image or hero or "/img/share.jpg" %}
-<link rel="canonical" href="{{ page.url | cleanUrl(site.url) }}">
+{% if not notFound %}<link rel="canonical" href="{{ page.url | cleanUrl(site.url) }}">{% endif %}
 <meta property="og:site_name" content="{{ site.name }}">
 <meta property="og:type" content="{{ 'article' if section else 'website' }}">
 <meta property="og:title" content="{{ title or site.name }}">
@@ -19,6 +25,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{ '/img/logo.svg' | rel(page.url) }}?v=neon" type="image/svg+xml">
 <link rel="stylesheet" href="{{ '/css/style.css' | rel(page.url) }}">
+{%- if not notFound %}
+<script type="application/ld+json">{{ { site: site, url: page.url, date: page.date, title: title, summary: summary or description, image: shareImage, section: section, author: author, updated: updated, critics: critics, video: video, video_length: video_length } | schema | safe }}</script>
+{%- endif %}
 </head>
 <body>
 {#- Top bar links. Reviews and Guides live in the footer and on the homepage instead. #}

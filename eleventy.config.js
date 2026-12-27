@@ -86,6 +86,40 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("cleanUrl", (url, base) => (base || "").replace(/\/$/, "") + String(url || "/").replace(/index\.html$/, "").replace(/\.html$/, ""));
   eleventyConfig.addFilter("absUrl", (url, base) => /^https?:/.test(url || "") ? url : (base || "").replace(/\/$/, "") + "/" + String(url || "").replace(/^\//, ""));
 
+  // Facts about each page for search engines (schema.org JSON-LD).
+  // Reviews here are critics' averages, so they are marked as articles, not as our own star ratings,
+  // and they get no publish date because a review's "date" is the game's release date.
+  eleventyConfig.addFilter("schema", d => {
+    const base = d.site.url.replace(/\/$/, "");
+    const abs = u => /^https?:/.test(u) ? u : base + "/" + String(u).replace(/^\//, "");
+    const url = base + String(d.url || "/").replace(/index\.html$/, "").replace(/\.html$/, "");
+    const org = { "@type": "Organization", "@id": base + "/#org", name: d.site.name, url: base + "/", logo: abs("/img/logo.svg"),
+      sameAs: [d.site.youtube, d.site.facebook, d.site.facebook_gameplay, d.site.twitch, d.site.x].filter(Boolean) };
+    const graph = [org];
+    const iso = x => new Date(x).toISOString();
+    if (d.url === "/" || d.url === "/index.html") {
+      graph.push({ "@type": "WebSite", "@id": base + "/#site", name: d.site.name, url: base + "/", publisher: { "@id": org["@id"] } });
+    } else {
+      const crumbs = [["Home", base + "/"]];
+      if (d.section) crumbs.push([d.section[0].toUpperCase() + d.section.slice(1), `${base}/${d.section}`]);
+      crumbs.push([d.title, url]);
+      graph.push({ "@type": "BreadcrumbList", itemListElement: crumbs.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
+    }
+    if (d.section) {
+      const article = { "@type": ["news", "buzz"].includes(d.section) ? "NewsArticle" : "Article", headline: d.title, description: d.summary,
+        image: [abs(d.image)], mainEntityOfPage: url, author: { "@type": "Person", name: d.author || d.site.author, url: base + "/about" }, publisher: { "@id": org["@id"] } };
+      if (!d.critics) article.datePublished = iso(d.date);
+      if (d.updated) article.dateModified = iso(d.updated);
+      graph.push(article);
+    }
+    if (d.video) {
+      const [s = 0, m = 0, h = 0] = String(d.video_length || "0").split(":").map(Number).reverse();
+      graph.push({ "@type": "VideoObject", name: d.title, description: d.summary, thumbnailUrl: [abs(d.image)], uploadDate: iso(d.date),
+        ...(d.video_length ? { duration: `PT${h}H${m}M${s}S` } : {}), embedUrl: `https://www.youtube.com/embed/${d.video}` });
+    }
+    return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+  });
+
   // Dates
   eleventyConfig.addFilter("niceDate", d => {
     const s = isoDate(d); if (!s) return "";

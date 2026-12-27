@@ -63,6 +63,32 @@ export const BEACH = [[-1650, 1330, 420], [-1880, 900, 300], [-1350, 1800, 330],
 // Cleaning garages: middle, height of the ground and which way the door faces
 export const WASH = [{ id: 'fest', name: 'Festival', x: -192, z: 915, y: 17, ry: -Math.PI / 2 }, { id: 'port', name: 'Kuroda Port', x: 1532, z: 1112, y: 3.4, ry: -Math.PI / 2 }, { id: 'air', name: 'Tsubame Airfield', x: 289, z: 1723, y: 6, ry: 0 }];
 
+// Posters for the billboards. To use your own picture, save it in the ads folder (twice as wide as it is tall, 1024 x 512 is best) and add a line here.
+export const POSTERS = {
+  redline: 'ads/redline.webp', aash: 'ads/aash.webp', tube: 'ads/tube.webp', reels: 'ads/reels.webp', bandits: 'ads/bandits.webp', // your own
+  kaze: 'ads/kaze.webp', tsubasa: 'ads/tsubasa.webp', ramen: 'ads/ramen.webp', hoshi: 'ads/hoshi.webp', kitsune: 'ads/kitsune.webp', ryu: 'ads/ryu.webp', kirei: 'ads/kirei.webp', // the island's made-up brands
+};
+// Billboards: middle, which way the front looks (0 = south, 90 = east, 180 = north, 270 = west), the poster on the front and on the back.
+// up = height of the picture above the ground, wide = width in metres, one = a single thick post, roof = stands on the roof of the nearest building
+export const BILLBOARDS = [
+  // Minato Coast Road
+  { x: -974.2, z: 295.5, face: 258, up: 4, wide: 17, one: 1, front: 'bandits', back: 'tsubasa' }, { x: 174.1, z: 298.6, face: 259, up: 5, wide: 17, one: 1, front: 'tube', back: 'kaze' },
+  { x: 1386.1, z: 419, face: 228, up: 3.5, wide: 17, one: 1, front: 'reels', back: 'ryu' }, { x: 1274.3, z: 1435.5, face: 147, up: 3.5, wide: 17, one: 1, front: 'aash', back: 'kirei' },
+  { x: 144, z: 1625.3, face: 86, up: 3.5, wide: 17, one: 1, front: 'redline', back: 'kirei' }, { x: -1090.5, z: 1782.9, face: 68, up: 4.5, wide: 17, one: 1, front: 'ramen', back: 'tube' },
+  { x: -1752.7, z: 940.6, face: 7, up: 3.5, wide: 17, one: 1, front: 'aash', back: 'hoshi' }, { x: 994.9, z: 223.4, face: 165, up: 5.5, wide: 14, one: 1, front: 'aash' },
+  // Takamori Coast Road, the pass and Sugi Ridge
+  { x: -1118.2, z: -867, face: 340, up: 4.5, wide: 12, front: 'kitsune', back: 'reels' }, { x: 485.8, z: -2036.3, face: 92, up: 5, wide: 12, front: 'tube', back: 'tsubasa' }, { x: 1285.5, z: -1776.7, face: 232, up: 4.5, wide: 14, front: 'kaze', back: 'bandits' },
+  { x: 1622.7, z: -558.4, face: 129, up: 4, wide: 14, front: 'bandits', back: 'aash' }, { x: 1011.2, z: -421.6, face: 73, up: 3.5, wide: 14, front: 'ryu', back: 'redline' }, { x: -894.4, z: -404.7, face: 87, up: 3.5, wide: 14, front: 'redline', back: 'ramen' },
+  { x: 583.5, z: -739.7, face: 309, up: 3.5, wide: 14, front: 'kitsune' }, { x: 1344.3, z: -735.2, face: 43, up: 4, wide: 14, front: 'hoshi' },
+  // Komorebi Way, Festival Road and the airfield
+  { x: -1120.3, z: 700.6, face: 289, up: 4.5, wide: 14, front: 'reels', back: 'kaze' }, { x: 334, z: 723.8, face: 271, up: 5.5, wide: 14, front: 'ramen', back: 'tube' }, { x: -145.4, z: 563, face: 214, up: 3.5, wide: 14, front: 'redline', back: 'aash' },
+  { x: 38.4, z: 933.6, face: 167, up: 3.5, wide: 14, front: 'kirei', back: 'bandits' }, { x: 60, z: 1764, face: 270, up: 4, wide: 14, front: 'ryu', back: 'tsubasa' },
+  // Hoshino City: at the ends of the streets, and on the roofs
+  { x: 1180, z: 620, face: 270, up: 4, wide: 15, front: 'tube', back: 'kaze' }, { x: 1000, z: 1060, face: 180, up: 4, wide: 15, front: 'bandits', back: 'ramen' }, { x: 540, z: 900, face: 90, up: 4, wide: 15, front: 'reels', back: 'redline' },
+  { x: 540, z: 620, face: 90, up: 4, wide: 15, front: 'ryu', back: 'aash' }, { x: 705, z: 460, face: 0, up: 4, wide: 15, front: 'redline', back: 'tube' }, { x: 1180, z: 900, face: 270, up: 4, wide: 15, front: 'hoshi', back: 'reels' },
+  { x: 833, z: 994, face: 23, wide: 13, roof: 1, front: 'ramen' }, { x: 829, z: 495, face: 180, wide: 16, roof: 1, front: 'aash' }, { x: 594, z: 777, face: 90, wide: 13, roof: 1, front: 'kaze' }, { x: 981, z: 777, face: 135, wide: 13, roof: 1, front: 'tube' }, { x: 769, z: 743, face: 315, wide: 13, roof: 1, front: 'bandits' },
+];
+
 // Names on the map
 export const PLACES = [
   { name: 'Hoshino City', x: 850, z: 760 }, { name: 'Kuroda Port', x: 1560, z: 1110 }, { name: 'Tsubame Airfield', x: 190, z: 1810 },

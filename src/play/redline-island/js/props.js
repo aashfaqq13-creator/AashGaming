@@ -3,6 +3,7 @@ import * as T from 'three';
 import { clamp, lerp, smooth, noise, rng, pick, TAU } from './util.js';
 import { HALF, ZONES, SAKURA, AUTUMN, BEACH, JUMPS, TRAPS, WASH } from './map.js';
 import { washHouses } from './wash.js';
+import { loadPosters, posterMaterial, billboards } from './billboards.js';
 import { land, landSlope, roadAt, roads, roadById, blob, nearestOn, ground } from './world.js';
 import { Q, U, patch, scene, camera, renderer, GLOW } from './gfx.js';
 import { tx, segs, strip, addMesh } from './land.js';
@@ -69,7 +70,7 @@ function makeMats() {
   mBuild = buildingMaterial();
   B.paint = new Batch(mPaint); B.steel = new Batch(mSteel); B.build = new Batch(mBuild, 1); B.pave = new Batch(pavementMaterial(), 2); B.lawn = new Batch(lawnMaterial(tx.grass)); B.sign = new Batch(mSign, 0, false); B.glow = new Batch(mGlow, 0, false); B.roof = new Batch(mRoof);
   // inside the cleaning garages: always lit by their own ceiling
-  const bay = patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .32, side: T.DoubleSide }), { key: 'bay', uniforms: { uNight: U.uNight }, vHead: 'varying vec3 vBn;', vPos: 'vBn=normal;', fHead: 'varying vec3 vBn; uniform float uNight;', fEmit: 'totalEmissiveRadiance+=diffuseColor.rgb*(.42+.1*max(vBn.y,0.))*mix(1.,.5,uNight);' }), led = patch(new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }), { key: 'led', uniforms: { uNight: U.uNight }, fHead: 'uniform float uNight;', fColor: 'diffuseColor.rgb*=mix(5.,3.6,uNight);' }); B.bay = new Batch(bay); B.led = new Batch(led, 0, false);
+  const bay = patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .32, side: T.DoubleSide }), { key: 'bay', uniforms: { uNight: U.uNight }, vHead: 'varying vec3 vBn;', vPos: 'vBn=normal;', fHead: 'varying vec3 vBn; uniform float uNight;', fEmit: 'totalEmissiveRadiance+=diffuseColor.rgb*(.42+.1*max(vBn.y,0.))*mix(1.,.5,uNight);' }), led = patch(new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }), { key: 'led', uniforms: { uNight: U.uNight }, fHead: 'uniform float uNight;', fColor: 'diffuseColor.rgb*=mix(5.,3.6,uNight);' }); B.poster = new Batch(posterMaterial()); B.bay = new Batch(bay); B.led = new Batch(led, 0, false);
 }
 const sgn = (name, a, b, c, d, color) => B.sign.pic(a, b, c, d, SG[name], color);
 // flat upright picture facing heading ry
@@ -238,7 +239,7 @@ export function updateProps(dt, t, px, pz) {
 }
 
 export async function initProps(progress) {
-  makeSigns(); makeMats(); makeMarks(addMesh); city({ B, lamp, pools, vending, board, sgn, cityPark, hoshinoTower, addMesh }); await progress(); port(); airfield(); festival(); await progress(); countryside(); roadside(); washHouses({ B, board, pools, addBox }); makeFans(); for (const k in B) B[k].flush(); makeLamps(); makeBreakables();
+  const posters = loadPosters(); makeSigns(); makeMats(); makeMarks(addMesh); city({ B, lamp, pools, vending, board, sgn, cityPark, hoshinoTower, addMesh }); await progress(); port(); airfield(); festival(); await progress(); countryside(); roadside(); washHouses({ B, board, pools, addBox }); billboards({ B, addCircle }); await posters; makeFans(); for (const k in B) B[k].flush(); makeLamps(); makeBreakables();
   for (const s of segs) addSeg(...s); for (const [x, z, r] of rocks) addCircle(x, z, r);
   for (let i = 0; i < trees.n; i++) { if (trees.gone[i]) continue; const k = KINDS[trees.k[i]]; if (k.solid) addCircle(trees.x[i], trees.z[i], k.solid * trees.s[i], trees.y[i] + 6, { tree: i }); else addCircle(trees.x[i], trees.z[i], .3, trees.y[i] + 1.5, { bush: i }, 1); }
 }

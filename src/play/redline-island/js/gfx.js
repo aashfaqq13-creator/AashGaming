@@ -20,7 +20,7 @@ export const U = {
   uTime: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 }, uNight: { value: 0 }, uWind: { value: F(1, 0, 0, 0) }, // sway, leaves in the air, lean x and z
   uSno: { value: F(0, 0, 0, 0) }, uStars: { value: 0 }, uBow: { value: 0 }, uStorm: { value: 0 }, uBolt: { value: new T.Vector4() }, uCl: { value: F(0, 0) }, uHaze: { value: F(0, .0065) }, // snow on the ground, stars, rainbow, rough sea, lightning, clouds drifting, fog in front of the sky
   uZen: { value: new T.Color() }, uHor: { value: new T.Color() }, uGlow: { value: new T.Color() }, uCloudL: { value: new T.Color() }, uCloudD: { value: new T.Color() }, uCover: { value: .45 },
-  uNoise: { value: null }, uHp: { value: new T.Vector4() }, uHd: { value: new T.Vector3(0, 0, 1) }, uCar: { value: new T.Vector3() }, uRy: { value: F(0, 0, 0, 0) }, uDi: { value: 0 }, // uRy: changing noise, soft shadows on, how many shadow maps are in use
+  uNoise: { value: null }, uHp: { value: new T.Vector4() }, uHd: { value: new T.Vector4(0, 0, 1, 0) }, uCar: { value: new T.Vector3() }, uRy: { value: F(0, 0, 0, 0) }, uDi: { value: 0 }, // uRy: changing noise, soft shadows on, how many shadow maps are in use
 };
 for (const k of ['physical', 'basic', 'lambert', 'phong', 'sprite', 'points']) Object.assign(T.ShaderLib[k].uniforms, { uSun: U.uSun, uFogSun: U.uFogSun, uFogP: U.uFogP, uRy: U.uRy });
 // Air: thicker near the ground, glowing towards the sun
@@ -70,7 +70,9 @@ float sunShadow(){
   #endif
   RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
 #endif
-` + k.slice(b); }
+` + k.slice(b);
+  // the ground gets its headlight beams from nightLight() below, so the one real spotlight only lights what stands on it
+  T.ShaderChunk.lights_fragment_begin = T.ShaderChunk.lights_fragment_begin.replace('#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )', '#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct ) && ! defined( NO_SPOT )'); }
 // Shiny things near the car mirror the real street: a picture cube taken from the car (materials that ask for it with live())
 T.ShaderChunk.envmap_physical_pars_fragment = '#ifdef LIVE_REFL\nuniform samplerCube uCube; uniform float uCubeK;\n#endif\n' + T.ShaderChunk.envmap_physical_pars_fragment.replace('return envMapColor.rgb * envMapIntensity;', `
   #ifdef LIVE_REFL
@@ -100,8 +102,9 @@ if(uSno.x>.002){ vec3 sW=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz
 ` + T.ShaderChunk.clearcoat_normal_fragment_begin;
 
 // Headlights and city glow on the ground: brighter than physics allows, so night driving is fun
-export const LIGHT_GLSL = `uniform vec4 uHp; uniform vec3 uHd; uniform float uNight;
-vec3 nightLight(vec3 w){ vec3 c=vec3(0.); if(uHp.w>.01){ vec3 d=w-uHp.xyz; float L=length(d); d/=max(L,.01); float a=dot(normalize(d.xz+1e-5),normalize(uHd.xz)); float f=smoothstep(.86,.985,a)*smoothstep(.5,5.,L)*exp(-L*L/3400.)*(.55+.45*smoothstep(60.,8.,L)); c+=vec3(1.,.93,.8)*f*uHp.w*1.9; }
+export const LIGHT_GLSL = `uniform vec4 uHp,uHd; uniform float uNight;
+vec3 nightLight(vec3 w){ vec3 c=vec3(0.); if(uHp.w>.01){ vec2 D=normalize(uHd.xz), v=w.xz-uHp.xz; float z=dot(v,D), x=dot(v,vec2(D.y,-D.x)); /* two lamps, each with a bright middle and a wide soft spill, cut off above. uHd.w: how steeply the car points up or down, so the beam follows hills */
+    if(z>.25){ float a=(x-uHd.y)/z, b=(x+uHd.y)/z, f=exp(-a*a*24.)+exp(-b*b*24.)+.34*(exp(-a*a*3.2)+exp(-b*b*3.2)); f*=smoothstep(.7,5.,z)*smoothstep(.3,.07,(w.y-uHp.y)/z-uHd.w)/(1.+z*z/4200.)*exp(-z/240.); c+=vec3(1.,.94,.83)*f*uHp.w*1.8; } }
   float k=smoothstep(560.,240.,length(w.xz-vec2(855.,760.)))*uNight; c+=vec3(1.,.62,.38)*k*.24+vec3(.32,.42,.8)*k*.14; return c; }`;
 export const lightUni = { uHp: U.uHp, uHd: U.uHd, uNight: U.uNight };
 // Light added on top of the picture. Leaves alpha alone, because alpha tells picture.js how shiny a surface is
@@ -126,7 +129,7 @@ export function patch(mat, o) {
     if (o.fEnd) f = f.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + o.fEnd);
     s.fragmentShader = f; if (o.also) o.also(s);
   };
-  mat.customProgramCacheKey = () => o.key; return mat;
+  if (/nightLight\(/.test(o.fEmit || '')) mat.defines = { ...mat.defines, NO_SPOT: '' }; mat.customProgramCacheKey = () => o.key; return mat;
 }
 
 /* ---------- renderer ---------- */

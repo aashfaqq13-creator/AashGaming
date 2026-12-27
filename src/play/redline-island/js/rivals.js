@@ -3,7 +3,7 @@ import * as T from 'three';
 import { clamp, lerp, smooth, damp, rng, angDiff } from './util.js';
 import { scene, env, Q, U } from './gfx.js';
 import { ground, roads } from './world.js';
-import { buildCar, seatCrew, TRAFFIC, PAINTS, CARS, DRIVERS, HELMETS, fileOf, liftAt } from './cars.js';
+import { buildCar, seatCrew, TRAFFIC, PAINTS, CARS, DRIVERS, HELMETS, fileOf, liftAt, setLamps } from './cars.js';
 import { nodeAt, wander, makePath, nearestIndex } from './roadnet.js';
 import { save } from './state.js';
 
@@ -23,7 +23,7 @@ export class Pilot {
   nitro(dt, tv, later) { // rivals have a boost tank too, and open it on the straights
     const room = Math.min(tv, later) - this.v; this.nos ??= .55; if (!save.set.loot || this.hold) { this.nosK = 0; return; } if (this.nosOn) { this.nos -= dt / 5; if (this.nos <= 0 || room < 3 || this.hit > 0) this.nosOn = false; } else { this.nos = Math.min(1, this.nos + dt * .03); if (this.nos > this.nosAt && room > 9 && this.v > 14) { this.nosOn = true; this.nosAt = .35 + Math.random() * .4; } }
     this.nosK = damp(this.nosK || 0, this.nosOn ? 1 : 0, 10, dt); this.v += this.nosK * [3.4, 4.8, 6, 7][save.set.diff] * smooth(this.top * 1.15, this.top, this.v) * dt; }
-  pose(dt) { const r = this.root, u = r.userData; r.position.set(this.x, this.y + (this.up = damp(this.up ?? .03, liftAt(this.x, this.z), 14, dt)) - .004, this.z); { const c = Math.cos(this.yaw) * .8, n = Math.sin(this.yaw) * .8, t = clamp((ground(this.x + c, this.z - n, this.y + 1.5) - ground(this.x - c, this.z + n, this.y + 1.5)) / 1.6, -.17, .17); this.tilt = damp(this.tilt ?? t, t, 12, dt); } /* leans with the road, as on a steep hairpin */ r.rotation.set(-this.pitch, this.yaw + this.spinA, this.tilt, 'YXZ'); u.body.rotation.set(clamp(-(this.acc || 0) * .0035, -.03, .035), 0, this.roll); if (u.lampR) u.lampR.emissiveIntensity = .7 + Math.max(env.night, env.gloom) * .8 + this.brk * 3; const st = clamp(this.path.k[this.i] * 2.6 + this.lv * .03, -.5, .5); if (u.helmet) u.helmet.rotation.y = clamp(-st, -.5, .5); for (const w of u.wheels) { w.spin.rotation.x += this.v / (w.r || .33) * dt; if (w.front) w.steer.rotation.y = -st; } }
+  pose(dt) { const r = this.root, u = r.userData; r.position.set(this.x, this.y + (this.up = damp(this.up ?? .03, liftAt(this.x, this.z), 14, dt)) - .004, this.z); { const c = Math.cos(this.yaw) * .8, n = Math.sin(this.yaw) * .8, t = clamp((ground(this.x + c, this.z - n, this.y + 1.5) - ground(this.x - c, this.z + n, this.y + 1.5)) / 1.6, -.17, .17); this.tilt = damp(this.tilt ?? t, t, 12, dt); } /* leans with the road, as on a steep hairpin */ r.rotation.set(-this.pitch, this.yaw + this.spinA, this.tilt, 'YXZ'); u.body.rotation.set(clamp(-(this.acc || 0) * .0035, -.03, .035), 0, this.roll); setLamps(u, this.brk); const st = clamp(this.path.k[this.i] * 2.6 + this.lv * .03, -.5, .5); if (u.helmet) u.helmet.rotation.y = clamp(-st, -.5, .5); for (const w of u.wheels) { w.spin.rotation.x += this.v / (w.r || .33) * dt; if (w.front) w.steer.rotation.y = -st; } }
   dispose() { scene.remove(this.root); }
 }
 

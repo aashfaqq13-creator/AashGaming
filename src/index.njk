@@ -47,6 +47,14 @@ description: "Gaming news, critic score round-ups, video guides, a release calen
   </div>
 </section>
 
+{%- if games.trailer %}
+<section class="band dark" id="trailer">
+  <div class="wrap">
+    {% include "game-trailer.njk" %}
+  </div>
+</section>
+{%- endif %}
+
 {%- if collections.buzz.length %}
 <section class="band buzz-band" id="buzz">
   <div class="wrap">

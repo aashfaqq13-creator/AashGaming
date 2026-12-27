@@ -286,6 +286,26 @@
   }
 }
 
+// Game trailers on the homepage and Games page: the video is only downloaded when clicked
+document.querySelectorAll('.game-trailer .player').forEach(box => {
+  const btn = box.querySelector('.screen'), msg = box.querySelector('.player-msg');
+  btn.addEventListener('click', () => {
+    const v = document.createElement('video');
+    v.controls = true;
+    v.playsInline = true;
+    v.poster = btn.querySelector('img').src;
+    v.setAttribute('aria-label', box.dataset.title);
+    v.addEventListener('error', () => { v.replaceWith(btn); msg.hidden = false; });
+    v.src = box.dataset.video;
+    msg.hidden = true;
+    btn.replaceWith(v);
+    v.focus();
+    v.play().catch(() => {});
+    const stage = document.getElementById('g-stage'); // stop when a game is opened on the Games page
+    if (stage) new MutationObserver(() => v.pause()).observe(stage, { attributeFilter: ['hidden'] });
+  });
+});
+
 // Trailer players in articles: load the YouTube video only when clicked
 document.querySelectorAll('.trailer .player').forEach(box => {
   const btn = box.querySelector('.trailer-play');

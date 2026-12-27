@@ -1,6 +1,20 @@
 # Games on the Games page. Each "id" must match a game in src/js/arcade.js (arcade)
 # or src/js/games.js (quiz). Change the title, blurb, subject, icon or colour freely.
 
+# The trailer shown on the Games page and the homepage. Delete this block to take it off both.
+trailer:
+  title: Redline Island
+  url: /play/redline-island/
+  video: /video/redline-island-trailer.mp4
+  image: /img/redline-island-trailer.jpg
+  length: "0:53"
+  text: "My own open-world driving game. Race through neon streets, cherry blossom and mountain passes in sun, snow and storms, right in your browser."
+  facts:
+    - { name: Cars, value: "13" }
+    - { name: Races, value: "8" }
+    - { name: Price, value: Free }
+    - { name: Best on, value: PC with a keyboard }
+
 # Featured games, shown first. "url" opens its own page instead of the in-page player
 featured:
   - { id: redline-island, url: "play/redline-island/", img: "/img/redline-island.jpg", title: Redline Island, icon: "🏎️", subject: Open-world driving, time: 8 races, color: "#7a1f3d", blurb: "My own open-world driving festival. Race through cherry blossom, neon streets and mountain passes, drift, jump, hit speed cameras and build a garage of 13 cars. Rain, night and day included." }

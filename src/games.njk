@@ -14,6 +14,9 @@ description: "Play free games in your browser with no sign-up or download: Redli
         <p>Dogfight in the sky, run across rooftops, brawl in the sumo ring, or play games that teach you something. No sign-up and nothing to download. Your best scores are saved on your device.</p>
       </div>
     </div>
+    {%- if games.trailer %}
+    {% include "game-trailer.njk" %}
+    {%- endif %}
   </div>
 </section>
 

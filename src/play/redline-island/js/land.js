@@ -109,7 +109,8 @@ function makeRoads() {
       if(uRain>.05&&dist<45.){ vec2 q=p*2.6; vec2 id=floor(q); vec2 o=fract(sin(vec2(dot(id,vec2(127.1,311.7)),dot(id,vec2(269.5,183.3))))*43758.5); vec2 r=fract(q)-.2-.6*o; float t=fract(uTime*1.3+o.x*7.), d=length(r); float w=sin((d-t*.5)*38.)*smoothstep(.07,0.,abs(d-t*.5))*(1.-t); tn.xz+=r/max(d,.01)*w*.35*uRain*smoothstep(45.,15.,dist)*step(.3,gPud); }
       normal=normalize((viewMatrix*vec4(normalize(vWn+tn),0.)).xyz); }` }), 1.2);
   const LAT = [-1, -.5, 0, .5, 1];
-  for (const r of roads) { const kd = KIND[r.kind], C = 90, N = r.closed ? r.n : r.n - 1, rank = [0, 1, 2, 3].includes(kd) ? (r.idx === 0 || r.idx === 1 ? 4 : 3 - r.idx * .05) : 1;
+  for (const r of roads) { const kd = KIND[r.kind], C = 90, N = r.closed ? r.n : r.n - 1, rank = [0, 1, 2, 3].includes(kd) ? (r.idx === 0 || r.idx === 1 ? 4 : 3 - r.idx * .05) : 1; r.lift = .012 * rank; // how far above its true height the surface is drawn, so roads that cross do not flicker
+   
     for (let s = 0; s < N; s += C) { const m = Math.min(C, N - s), rows = m + 1, pos = [], nor = [], rd = [], mk = [], ix = [];
       for (let q = 0; q < rows; q++) { const i = (s + q) % r.n, sd = (s + q) * r.step, nx = -r.tz[i], nz = r.tx[i], g0 = r.w_(i - 1), g1 = r.w_(i + 1), gr = (r.y[g1] - r.y[g0]) / (2 * r.step), b = r.bank[i], ny = [-r.tx[i] * gr + nx * b, 1, -r.tz[i] * gr + nz * b];
         const M = r.mark, k = i * 5, put = (lat, dy, a, c2) => { pos.push(r.x[i] + nx * lat, r.y[i] - b * clamp(lat, -r.hw, r.hw) + dy + .012 * rank, r.z[i] + nz * lat); nor.push(...ny); rd.push(lat, sd, r.hw, kd); mk.push(a, c2); };

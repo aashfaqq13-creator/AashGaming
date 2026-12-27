@@ -111,7 +111,7 @@ export function roadAt(x, z, out = hit, skip = -1) {
     if (Math.abs(f) > r.step * 1.6) { if (!(!r.closed && (i === 0 && f < 0 && f > -r.hw || i === r.n - 1 && f > 0 && f < r.hw))) continue; }
     const lat = -dx * r.tz[i] + dz * r.tx[i], e = Math.abs(lat) - r.hw + Math.abs(f) * .002; // right of travel = (-tz, tx)
     if (e < out.edge) { out.edge = e; out.road = r; out.i = i; out.lat = lat; out.t = f; } }
-  if (out.road) { const r = out.road, i = out.i, n = out.t >= 0 ? r.w_(i + 1) : r.w_(i - 1), f = clamp(Math.abs(out.t) / r.step, 0, 1); out.y = lerp(r.y[i], r.y[n], f) - lerp(r.bank[i], r.bank[n], f) * clamp(out.lat, -r.hw - 2, r.hw + 2); out.s = i * r.step + out.t; out.edge = Math.abs(out.lat) - r.hw; }
+  if (out.road) { const r = out.road, i = out.i, d = out.t >= 0 ? 1 : -1, u = Math.min(Math.abs(out.t) / r.step, 1.999), j = Math.floor(u), f = u - j, a = r.w_(i + d * j), n = r.w_(i + d * (j + 1)); /* on a bend the point can lie past the next one along */ out.y = lerp(r.y[a], r.y[n], f) - lerp(r.bank[a], r.bank[n], f) * clamp(out.lat, -r.hw - 2, r.hw + 2); out.s = i * r.step + out.t; out.edge = Math.abs(out.lat) - r.hw; }
   return out;
 }
 

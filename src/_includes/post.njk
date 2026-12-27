@@ -69,6 +69,9 @@ layout: base.njk
     {%- endif %}
 {{ parts[1] | safe }}
   </article>
+  {%- if game and pcGames.byGame[game] %}
+  <p class="pcg-cta"><strong>Playing on PC?</strong> <a href="{{ ('/can-i-run-it/' + pcGames.byGame[game] + '.html') | rel(page.url) }}">Can I run {{ game }}?</a></p>
+  {%- endif %}
   {%- if section == "reviews" and critics %}
   <aside class="critics" aria-label="Critic scores">
     <div class="critics-head">

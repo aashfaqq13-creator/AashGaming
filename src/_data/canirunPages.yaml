@@ -1,0 +1,205 @@
+# Games with their own "Can I run it?" page, e.g. /can-i-run-it/elden-ring
+#
+# name must match the game's name in canirun.yaml or canirunSteam.json.
+# The page shows the official requirements from there; "about" is the text written for that page.
+# Optional: ssd, os, target_min / target_rec (what the developer says to expect),
+#           rt: true (needs a ray tracing card), storage (GB, if Steam's data lacks it),
+#           also (other names this game has on our posts and videos).
+
+# When these pages were last compared with Steam
+checked: 2026-12-27
+
+# Current parts we suggest as upgrades
+upgrades:
+  gpus: [GeForce RTX 3050, Radeon RX 6600, GeForce RTX 4060, Radeon RX 7600, GeForce RTX 5060, GeForce RTX 4060 Ti, GeForce RTX 5060 Ti, Radeon RX 7700 XT, GeForce RTX 5070, Radeon RX 9070, Radeon RX 9070 XT, GeForce RTX 5070 Ti, GeForce RTX 5080, GeForce RTX 5090]
+  cpus: [AMD Ryzen 5 5500, AMD Ryzen 5 5600, Intel Core i5-12400F, AMD Ryzen 5 7600, Intel Core i5-13400F, Intel Core i5-14600K, AMD Ryzen 7 7700, AMD Ryzen 7 7800X3D, AMD Ryzen 7 9800X3D]
+
+pages:
+  - name: Elden Ring
+    title: Elden Ring
+    slug: elden-ring
+    os: Windows 10
+    about: "Elden Ring's unusual demand is memory: the minimum is 12 GB, so a PC with 8 GB falls short even when its graphics card is fine. The step up to recommended is small, from a GTX 1060 to a GTX 1070."
+  - name: Cyberpunk 2077
+    title: Cyberpunk 2077
+    slug: cyberpunk-2077
+    os: Windows 10 (64-bit)
+    ssd: Required
+    about: "An SSD is required, even at minimum, so a PC with only a hard drive doesn't meet the spec. The recommended processors are also far ahead of the minimum ones, so an older CPU can hold you back even with a good graphics card."
+  - name: Red Dead Redemption 2
+    title: Red Dead Redemption 2
+    slug: red-dead-redemption-2
+    os: Windows 10 (64-bit)
+    about: "The official specs are modest for such a big world: a GTX 1060 6GB is the recommended card. Storage is the bigger hurdle, because the game asks for 150 GB."
+  - name: Grand Theft Auto V Enhanced
+    title: GTA V Enhanced
+    slug: gta-v-enhanced
+    os: Windows 10
+    ssd: Required
+    about: "This is the newer version of GTA V, and it asks for much more than the original, including an SSD. If your PC falls short, GTA V Legacy is a separate, lighter version, and you can look it up in our checker."
+  - name: "Baldur's Gate 3"
+    title: "Baldur's Gate 3"
+    slug: baldurs-gate-3
+    os: Windows 10 (64-bit)
+    ssd: Required
+    about: "Baldur's Gate 3 needs an SSD and 150 GB of space. Larian also asks for at least 4 GB of video memory at minimum and 8 GB for the recommended spec, so check your card's memory as well as its name."
+  - name: Counter-Strike 2
+    title: Counter-Strike 2
+    slug: counter-strike-2
+    os: Windows 10
+    about: "Valve only publishes minimum specs, and they're low: a DirectX 11 card with 1 GB of memory is enough to start. Meeting them doesn't mean high frame rates, which matter a lot in a competitive shooter."
+  - name: "Black Myth: Wukong"
+    title: "Black Myth: Wukong"
+    slug: black-myth-wukong
+    os: Windows 10 (64-bit)
+    ssd: Recommended at minimum, required for the recommended spec
+    about: "These specs were tested with upscaling (DLSS, FSR or XeSS) switched on. Expect to need it too, because running at full native resolution takes a stronger card than the ones listed."
+  - name: Hogwarts Legacy
+    title: Hogwarts Legacy
+    slug: hogwarts-legacy
+    os: Windows 10 (64-bit)
+    ssd: Preferred at minimum, listed for the recommended spec
+    target_min: 720p, 30 fps, low settings
+    target_rec: 1080p, 60 fps, high settings
+    about: "Look closely at the minimum spec: it's for 720p at 30 fps on low settings, not 1080p. If you want full HD at 60 fps, use the recommended column as your guide."
+  - name: Forza Horizon 5
+    title: Forza Horizon 5
+    slug: forza-horizon-5
+    os: Windows 10
+    about: "Forza Horizon 5 is fairly easy to run for how good it looks. A GTX 970 meets the minimum and a GTX 1070 meets the recommended spec, though you'll need 110 GB of space."
+  - name: Forza Horizon 6
+    title: Forza Horizon 6
+    slug: forza-horizon-6
+    os: Windows 10 22H2
+    ssd: Required
+    about: "Compared with Forza Horizon 5, this one doubles the minimum memory to 16 GB, needs an SSD and takes 167 GB of space. The jump between columns is large too: from a GTX 1650 to an RTX 3060 Ti."
+  - name: Marvel Rivals
+    title: Marvel Rivals
+    slug: marvel-rivals
+    os: Windows 10 (64-bit)
+    ssd: Recommended
+    about: "Marvel Rivals asks for 16 GB of memory even at minimum, which catches out a lot of older 8 GB PCs. The graphics minimum is a GTX 1060."
+  - name: "Marvel's Spider-Man 2"
+    title: "Marvel's Spider-Man 2"
+    slug: marvels-spider-man-2
+    os: Windows 10
+    ssd: Required
+    about: "You need an SSD and 140 GB of space to swing around New York. The minimum card is only a GTX 1650, and the recommended one is an RTX 3060."
+  - name: Monster Hunter Wilds
+    title: Monster Hunter Wilds
+    slug: monster-hunter-wilds
+    os: Windows 10 (64-bit)
+    ssd: Required
+    target_min: 1080p upscaled from 720p, 30 fps, lowest settings
+    target_rec: 1080p, 60 fps with frame generation, medium settings
+    about: "Read Capcom's small print: the recommended spec only reaches 60 fps with frame generation switched on, at medium settings. If you want 60 fps without it, aim well above the recommended card."
+  - name: "Hollow Knight: Silksong"
+    title: "Hollow Knight: Silksong"
+    slug: hollow-knight-silksong
+    os: Windows 10 21H1
+    about: "Silksong is very light. It needs just 4 GB of memory and 8 GB of space, and even some laptops without a separate graphics card score above the minimum."
+  - name: "HELLDIVERS™ 2"
+    title: Helldivers 2
+    slug: helldivers-2
+    os: Windows 10
+    ssd: Recommended
+    about: "The storage numbers look odd, but they're what Steam lists: 135 GB at minimum and 40 GB for the recommended spec. Check the store page for the current download size before you clear space."
+  - name: "Battlefield™ 6"
+    title: Battlefield 6
+    slug: battlefield-6
+    os: Windows 10 (Windows 11 recommended)
+    about: "Battlefield 6 checks more than your parts. It also needs TPM 2.0 and Secure Boot switched on in your PC's BIOS, so a powerful PC can still be refused until you turn them on."
+  - name: ARC Raiders
+    title: ARC Raiders
+    slug: arc-raiders
+    os: Windows 10 (64-bit)
+    about: "ARC Raiders has a low graphics minimum for NVIDIA owners, a GTX 1050 Ti, but asks for 12 GB of memory. Steam doesn't list how much storage it needs, so check the store page before you download."
+  - name: Palworld
+    title: Palworld
+    slug: palworld
+    os: Windows 10 (64-bit)
+    ssd: Required
+    about: "Memory is the thing to check: 16 GB is the minimum and 32 GB is recommended. The developer also warns that performance depends on how many Pals are active, so a big busy base will run slower."
+  - name: "PUBG: BATTLEGROUNDS"
+    title: "PUBG: Battlegrounds"
+    slug: pubg-battlegrounds
+    os: Windows 10 (64-bit)
+    about: "PUBG is an older game and its specs show it. A GTX 960 with 8 GB of memory meets the minimum, and a GTX 1060 with 16 GB meets the recommended spec."
+  - name: "Apex Legends™"
+    title: Apex Legends
+    slug: apex-legends
+    os: Windows 10 (64-bit)
+    about: "Apex Legends is light for a battle royale: a GTX 950 and 6 GB of memory at minimum. It also needs about 3.8 GB on top of the listed storage for one language pack."
+  - name: Rust
+    title: Rust
+    slug: rust
+    os: Windows 11 (64-bit)
+    ssd: Strongly recommended at minimum, required for the recommended spec
+    about: "Two things stand out: Rust lists Windows 11 even at minimum, and the developer says to expect longer loading times without an SSD. You'll also need 12 GB of memory, not 8."
+  - name: "The Witcher 3: Wild Hunt — Remastered"
+    title: "The Witcher 3: Wild Hunt Remastered"
+    slug: the-witcher-3-remastered
+    os: Windows 11 (64-bit)
+    ssd: Required
+    storage: 60
+    about: "Don't go by the 2015 requirements. The remastered version lists Windows 11, an SSD, 12 GB of memory and a card with 6 GB of video memory at minimum, or 8 GB for the recommended spec."
+  - name: Resident Evil 4
+    title: Resident Evil 4
+    slug: resident-evil-4
+    also: [Resident Evil 4 Remake]
+    os: Windows 10 (64-bit)
+    target_min: 1080p, 45 fps, performance settings
+    target_rec: 1080p, 60 fps
+    about: "This is the remake. Even the minimum spec aims for 1080p at 45 fps. Ray tracing is optional, but needs at least an RTX 2060 or RX 6700 XT. Steam doesn't list a storage size."
+  - name: "S.T.A.L.K.E.R. 2: Heart of Chornobyl"
+    title: S.T.A.L.K.E.R. 2
+    slug: stalker-2
+    os: Windows 10 (64-bit)
+    ssd: Required
+    target_min: 1080p, 30 fps, low settings
+    target_rec: 1440p, 60 fps, high settings
+    about: "Both columns were tested with upscaling, and both ask for an SSD and 160 GB of space. The recommended spec aims for 1440p, so at 1080p you may not need a card quite that strong."
+  - name: "Clair Obscur: Expedition 33"
+    title: "Clair Obscur: Expedition 33"
+    slug: clair-obscur-expedition-33
+    os: Windows 10
+    ssd: Required
+    target_min: 1080p, 30 fps, low settings
+    target_rec: 1080p, 60 fps, high settings
+    about: "Expedition 33 is turn-based, but parts of combat depend on timing your dodges and parries, so a steady frame rate helps. The minimum is only 8 GB of memory, but you do need an SSD."
+  - name: Phantom Blade Zero
+    title: Phantom Blade Zero
+    slug: phantom-blade-zero
+    os: Windows 10 (64-bit)
+    ssd: Required
+    target_min: 1080p, 30 fps with upscaling
+    target_rec: 1440p, 60 fps with upscaling
+    about: "The recommended spec here is for 1440p at 60 fps, not 1080p, and both columns assume upscaling is on. You'll also need an SSD with 145 GB free."
+  - name: "EA SPORTS FC™ 27"
+    title: EA Sports FC 27
+    slug: ea-sports-fc-27
+    os: Windows 10 (64-bit)
+    ssd: Recommended at minimum, required for the recommended spec
+    target_min: 720p, 60 fps, low settings
+    target_rec: 1080p, 60 fps, medium settings
+    about: "Both columns aim for 60 fps, but the minimum gets there at 720p on low settings. EA also asks for dual-channel memory, which means two matching sticks instead of one."
+  - name: Path of Exile 2
+    title: Path of Exile 2
+    slug: path-of-exile-2
+    os: Windows 10
+    ssd: Recommended
+    about: "The graphics minimum is low, but your card needs at least 3 GB of video memory. That matters with the GTX 960, which was mostly sold with 2 GB or 4 GB. The game also takes 155 GB of space."
+  - name: Indiana Jones and the Great Circle
+    title: Indiana Jones and the Great Circle
+    slug: indiana-jones-and-the-great-circle
+    os: Windows 10
+    ssd: Required
+    rt: true
+    target_min: 1080p, 60 fps, low settings
+    target_rec: 1440p, 60 fps, high settings
+    about: "Your graphics card must support ray tracing in hardware. That rules out every GTX card, even a fast one like the GTX 1080 Ti, along with AMD's RX 5000 series and older."
+  - name: "The Elder Scrolls V: Skyrim Special Edition"
+    title: Skyrim Special Edition
+    slug: skyrim-special-edition
+    os: Windows 7, 8.1 or 10 (64-bit)
+    about: "Skyrim Special Edition asks for very little by today's standards: 8 GB of memory and 12 GB of space. These specs are for the game without mods, and large mod packs can need far more."

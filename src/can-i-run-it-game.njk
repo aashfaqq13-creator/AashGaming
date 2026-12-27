@@ -1,0 +1,95 @@
+---
+layout: base.njk
+pagination:
+  data: pcGames.pages
+  size: 1
+  alias: g
+  addAllPagesToCollections: true
+permalink: "can-i-run-it/{{ g.slug }}.html"
+nav: canirun
+parentPage: ["Can I run it?", "/can-i-run-it"]
+eleventyComputed:
+  title: "Can I run {{ g.title | safe }}?"
+  seoTitle: "Can I Run {{ g.title | safe }}? PC Requirements"
+  description: "{{ g.title | safe }} needs at least {{ g.needs[0] | safe }}{% if g.min.storage %}, {{ g.min.ram }} GB of memory and {{ g.min.storage }} GB of storage{% else %} and {{ g.min.ram }} GB of memory{% endif %}. See which graphics cards and CPUs can run it."
+---
+{%- set aff = site.affiliates or {} %}
+{%- set guides = collections.guides | pick("data.game", g.title) %}
+{%- set reviews = collections.reviews | pick("data.game", g.title) %}
+{%- set videos = collections.videos | pick("data.game", g.title) %}
+{%- for name in g.also %}{% set videos = videos | concat(collections.videos | pick("data.game", name)) %}{% endfor %}
+<section class="band dark">
+  <div class="art-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ '/' | rel(page.url) }}">Home</a> / <a href="{{ '/can-i-run-it.html' | rel(page.url) }}">Can I run it?</a> / {{ g.title }}</nav>
+    <h1>Can I run {{ g.title }}?</h1>
+    <p class="lede">You need at least {{ g.needs[0] }}, {{ g.needs[1] }}{% if g.min.storage %}, {{ g.min.ram }} GB of memory and {{ g.min.storage }} GB of free storage{% else %} and {{ g.min.ram }} GB of memory{% endif %}.</p>
+    <p><a class="btn" href="{{ '/can-i-run-it.html' | rel(page.url) }}#{{ g.hash }}">Check my exact PC</a></p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap pcg">
+    <p class="pcg-about">{{ g.about }}</p>
+
+    <h2 id="requirements">{{ g.title }} system requirements</h2>
+    <div class="pcg-scroll">
+    <table class="pcg-table">
+      <thead><tr><th scope="col">Part</th><th scope="col">Minimum</th>{% if g.rec %}<th scope="col">Recommended</th>{% endif %}</tr></thead>
+      <tbody>
+        <tr><th scope="row">Graphics card</th><td>{{ g.text.minGpu }}</td>{% if g.rec %}<td>{{ g.text.recGpu }}</td>{% endif %}</tr>
+        <tr><th scope="row">Processor</th><td>{{ g.text.minCpu }}</td>{% if g.rec %}<td>{{ g.text.recCpu }}</td>{% endif %}</tr>
+        <tr><th scope="row">Memory</th><td>{{ g.min.ram }} GB</td>{% if g.rec %}<td>{{ g.rec.ram }} GB</td>{% endif %}</tr>
+        <tr><th scope="row">Storage</th><td>{% if g.min.storage %}{{ g.min.storage }} GB{% else %}Not listed{% endif %}</td>{% if g.rec %}<td>{% if g.rec.storage %}{{ g.rec.storage }} GB{% else %}Not listed{% endif %}</td>{% endif %}</tr>
+        {%- if g.target_min %}
+        <tr><th scope="row">What to expect</th><td>{{ g.target_min }}</td><td>{{ g.target_rec }}</td></tr>
+        {%- endif %}
+        {%- if g.ssd %}
+        <tr><th scope="row">SSD</th><td{% if g.rec %} colspan="2"{% endif %}>{{ g.ssd }}</td></tr>
+        {%- endif %}
+        <tr><th scope="row">Windows</th><td{% if g.rec %} colspan="2"{% endif %}>{{ g.os }}</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="pcg-note"><a href="{{ g.source }}" rel="noopener">Official requirements on Steam</a>, last checked {{ pcGames.checked | niceDate }}.</p>
+
+    <h2 id="graphics-cards">Can my graphics card run {{ g.title }}?</h2>
+    <p>Here's how popular cards compare with the official specs. Cards are compared with the listed card from the same brand where there is one.</p>
+    <ul class="pcg-parts">
+      {%- for c in g.cards %}<li><span>{{ c.name }}</span><span class="cir-badge {{ c.cls }}">{{ c.label }}</span></li>{% endfor %}
+    </ul>
+
+    <h2 id="processors">Can my processor run {{ g.title }}?</h2>
+    <ul class="pcg-parts">
+      {%- for c in g.chips %}<li><span>{{ c.name }}</span><span class="cir-badge {{ c.cls }}">{{ c.label }}</span></li>{% endfor %}
+    </ul>
+    <p class="pcg-note">These results are estimates based on rough performance scores, not our own tests. "Below minimum" doesn't always mean a game won't start. Settings, resolution, drivers, video memory and laptop versions of a card all make a difference.</p>
+
+    <h2 id="how-demanding">How demanding is {{ g.title }}?</h2>
+    <p>Its minimum graphics card is {% if g.heavier >= 60 %}stronger than the one needed by {{ g.heavier }}% of the {{ pcGames.total }} games in our checker{% elif g.heavier <= 35 %}low: only {{ g.heavier }}% of the {{ pcGames.total }} games in our checker ask for less{% else %}about average for the {{ pcGames.total }} games in our checker{% endif %}.{% if g.bigger != null %} {% if g.bigger >= 60 %}It needs more storage than {{ g.bigger }}% of them.{% elif g.bigger <= 35 %}Storage is light too, with only {{ g.bigger }}% of them needing less.{% else %}The storage it needs is about average.{% endif %}{% endif %}</p>
+
+    {%- if g.ideas.length %}
+    <h2 id="upgrade">Upgrading for {{ g.title }}</h2>
+    <p>If your graphics card falls short, these current cards should meet the {{ "recommended" if g.rec else "minimum" }} spec. Check that a new card fits your case and power supply before you buy.</p>
+    <div class="buy-links">
+      {%- for name in g.ideas %}
+      <a class="btn ghost-light" href="https://www.{{ aff.amazon_domain or 'amazon.com' }}/s?k={{ name | urlencode }}{% if aff.amazon_tag %}&tag={{ aff.amazon_tag }}{% endif %}" rel="sponsored noopener">{{ name }} <small>Amazon</small></a>
+      {%- endfor %}
+    </div>
+    {%- if aff.amazon_tag %}<p class="pcg-note">These are affiliate links: we may earn a small commission, at no extra cost to you.</p>{% endif %}
+    {%- endif %}
+
+    {%- if guides.length or reviews.length or videos.length %}
+    <h2 id="more">More {{ g.title }} on AashGaming</h2>
+    <ul class="pcg-links">
+      {%- for p in reviews %}<li><a href="{{ p.url | rel(page.url) }}">{{ p.data.title }}</a></li>{% endfor %}
+      {%- for p in guides %}<li><a href="{{ p.url | rel(page.url) }}">{{ p.data.title }}</a></li>{% endfor %}
+      {%- if videos.length %}<li><a href="{{ '/gameplay.html' | rel(page.url) }}">Watch {{ g.title }} on Dihan's Gameplay</a></li>{% endif %}
+    </ul>
+    {%- endif %}
+
+    <h2 id="similar">Games with similar graphics needs</h2>
+    <ul class="pcg-links">
+      {%- for o in g.similar %}<li><a href="{{ ('/can-i-run-it/' + o.slug + '.html') | rel(page.url) }}">Can I run {{ o.title }}?</a> <small>Minimum: {{ o.needGpu }}</small></li>{% endfor %}
+    </ul>
+  </div>
+</section>

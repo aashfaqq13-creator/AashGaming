@@ -13,9 +13,6 @@ function start(data) {
   const form = $('#cir-form');
   const out = $('#cir-result');
   const KEY = 'ag-mypc';
-  // Current parts we suggest as upgrades, cheapest-ish first
-  const UP_GPUS = ['RTX 3050', 'RX 6600', 'RTX 4060', 'RX 7600', 'RTX 5060', 'RTX 4060 Ti', 'RTX 5060 Ti', 'RX 7700 XT', 'RTX 5070', 'RX 9070', 'RX 9070 XT', 'RTX 5070 Ti', 'RTX 5080', 'RTX 5090'];
-  const UP_CPUS = ['Ryzen 5 5500', 'Ryzen 5 5600', 'Core i5-12400F', 'Ryzen 5 7600', 'Core i5-13400F', 'Core i5-14600K', 'Ryzen 7 7700', 'Ryzen 7 7800X3D', 'Ryzen 7 9800X3D'];
 
   // Names are matched loosely: case, brand words and punctuation are ignored
   // (same rules as the script that matched Steam's requirements, so names always line up)
@@ -51,12 +48,11 @@ function start(data) {
       list.filter(p => !p.any && (' ' + k + ' ').includes(' ' + p.key + ' ')).sort((a, b) => b.key.length - a.key.length)[0] || null;
   };
   // A requirement is met by ANY of the parts it lists, so the bar is the lowest of them
-  const need = (names, list) => {
-    const scores = (names || []).map(n => find(list, n)).filter(Boolean).map(p => p.score);
-    return scores.length ? Math.min(...scores) : null;
-  };
+  // of your part's brand, or of all of them if your brand isn't listed (see canirun-core.js)
+  const need = (names, list, mine) => AGSpec.bar((names || []).map(n => find(list, n)).filter(Boolean), mine ? AGSpec.brand(mine.name) : '');
 
   const levels = (have, min, rec) => {
+    if (min == null && rec == null) return { cls: 'na', label: 'Not listed' };   // the game doesn't say
     if (have == null) return { cls: 'unk', label: 'Not checked' };
     if (rec != null && have >= rec) return { cls: 'rec', label: 'Recommended' };
     if (min == null || have >= min) return { cls: 'min', label: 'Minimum' };
@@ -83,18 +79,20 @@ function start(data) {
     $('#cir-gpu-hint').textContent = $('#cir-gpu').value && !gpu ? "We don't know that card yet, so it can't be checked. Try picking it from the list." : '';
     $('#cir-cpu-hint').textContent = $('#cir-cpu').value && !cpu ? "We don't know that processor yet, so it can't be checked. Try picking it from the list." : '';
 
+    const gb = n => n ? n + ' GB' : 'Not listed';
     const rows = [
       { part: 'Graphics', yours: gpu ? gpu.name : ($('#cir-gpu').value.trim() || 'Not entered'),
-        lv: levels(gpu?.score, min.gpu_score ?? need(min.gpu, GPUS), rec ? (rec.gpu_score ?? need(rec.gpu, GPUS)) : null),
+        lv: gpu && game.rt && !AGSpec.hasRt(gpu.name) ? { cls: 'low', label: 'No ray tracing' }
+          : levels(gpu?.score, min.gpu_score ?? need(min.gpu, GPUS, gpu), rec ? (rec.gpu_score ?? need(rec.gpu, GPUS, gpu)) : null),
         min: min.text_gpu, rec: rec?.text_gpu },
       { part: 'Processor', yours: cpu ? cpu.name : ($('#cir-cpu').value.trim() || 'Not entered'),
-        lv: levels(cpu?.score, need(min.cpu, CPUS), rec ? need(rec.cpu, CPUS) : null),
+        lv: levels(cpu?.score, need(min.cpu, CPUS, cpu), rec ? need(rec.cpu, CPUS, cpu) : null),
         min: min.text_cpu, rec: rec?.text_cpu },
-      { part: 'Memory', yours: ram + ' GB', lv: levels(ram, min.ram, rec?.ram), min: min.ram + ' GB', rec: rec ? rec.ram + ' GB' : null },
-      { part: 'Storage', yours: disk == null ? 'Not entered' : disk + ' GB free', lv: levels(disk, min.storage, rec?.storage), min: min.storage + ' GB', rec: rec ? rec.storage + ' GB' : null },
+      { part: 'Memory', yours: ram + ' GB', lv: levels(ram, min.ram, rec?.ram), min: gb(min.ram), rec: rec ? gb(rec.ram) : null },
+      { part: 'Storage', yours: disk == null ? 'Not entered' : disk + ' GB free', lv: levels(disk, min.storage, rec?.storage), min: gb(min.storage), rec: rec ? gb(rec.storage) : null },
     ];
 
-    const lvs = rows.map(r => r.lv.cls);
+    const lvs = rows.map(r => r.lv.cls).filter(c => c !== 'na');
     const verdict = lvs.includes('low') ? ['low', "Your PC is below the minimum", 'At least one part falls short, so the game may not start or may run badly.']
       : lvs.includes('unk') ? ['unk', 'Almost there', 'Fill in every part to get a full answer.']
       : !rec ? ['min', 'Yes, you can run it', 'Your PC meets the minimum requirements. This game only lists minimum specs.']
@@ -125,16 +123,17 @@ function start(data) {
     // Upgrade ideas for parts that fall short of the recommended (or minimum) specs
     const shop = window.AG_SHOP || { domain: 'amazon.com', tag: '' };
     const shopUrl = q => 'https://www.' + shop.domain + '/s?k=' + encodeURIComponent(q) + (shop.tag ? '&tag=' + encodeURIComponent(shop.tag) : '');
-    const firstMeeting = (names, list, target) => names.map(n => find(list, n)).filter(p => p && p.score >= target).sort((a, b) => a.score - b.score)[0];
+    const firstMeeting = (names, list, target) => names.map(n => find(list, n)).filter(p => p && p.score >= target(p)).sort((a, b) => a.score - b.score)[0];
+    const goal = rec || min;
+    const gpuGoal = p => game.rt && !AGSpec.hasRt(p.name) ? Infinity : (goal.gpu_score ?? need(goal.gpu, GPUS, p));
+    const cpuGoal = p => need(goal.cpu, CPUS, p);
     const ideas = [];
-    const gpuNeed = rec ? (rec.gpu_score ?? need(rec.gpu, GPUS)) : (min.gpu_score ?? need(min.gpu, GPUS));
-    if (gpu && gpuNeed != null && gpu.score < gpuNeed) {
-      const pick = firstMeeting(UP_GPUS, GPUS, gpuNeed);
+    if (gpu && gpu.score < gpuGoal(gpu)) {
+      const pick = firstMeeting(data.upgrades.gpus, GPUS, gpuGoal);
       if (pick) ideas.push(['Graphics card', pick.name + ' or faster', pick.name]);
     }
-    const cpuNeed = rec ? need(rec.cpu, CPUS) : need(min.cpu, CPUS);
-    if (cpu && cpuNeed != null && cpu.score < cpuNeed) {
-      const pick = firstMeeting(UP_CPUS, CPUS, cpuNeed);
+    if (cpu && cpu.score < cpuGoal(cpu)) {
+      const pick = firstMeeting(data.upgrades.cpus, CPUS, cpuGoal);
       if (pick) ideas.push(['Processor', pick.name + ' or faster', pick.name + ' processor']);
     }
     const ramNeed = rec ? rec.ram : min.ram;
@@ -157,6 +156,11 @@ function start(data) {
     const src = el('a', 'cir-src', 'Official requirements on Steam');
     src.href = game.source; src.rel = 'noopener';
     out.append(src);
+    if (game.page) {
+      const more = el('a', 'cir-src', 'More about running this game');
+      more.href = 'can-i-run-it/' + game.page + '.html'; more.style.marginLeft = '18px';
+      out.append(more);
+    }
 
     try { localStorage.setItem(KEY, JSON.stringify({ gpu: $('#cir-gpu').value, cpu: $('#cir-cpu').value, ram, disk: diskRaw })); } catch (e) {}
   }

@@ -411,7 +411,7 @@ button,input{font:inherit}
 .cir-badge.rec{background:#1f9d6f;color:#fff}
 .cir-badge.min{background:var(--cyan);color:#06222e}
 .cir-badge.low{background:var(--accent);color:#fff}
-.cir-badge.unk{background:var(--line);color:var(--ink)}
+.cir-badge.unk,.cir-badge.na{background:var(--line);color:var(--ink)}
 .cir-src{display:inline-block;margin-top:14px;font-size:14px;color:var(--hl)}
 @media(max-width:600px){
   .cir-result{padding:18px}
@@ -595,3 +595,25 @@ button,input{font:inherit}
 .g-card.feat.solo strong{font-size:clamp(34px,5vw,56px)}
 .g-card.feat.solo small{max-width:60ch;font-size:16px}
 .g-card.feat .g-icon{font-size:64px}
+
+/* "Can I run it?" game pages */
+.pcg{max-width:860px}
+.pcg h2{margin:40px 0 12px;font-size:26px}
+.pcg p{line-height:1.65}
+.pcg-about{font-size:18px;margin-top:0}
+.pcg-note{font-size:14px;color:var(--muted)}
+.pcg-note a,.pcg-links a,.pcg-cta a{color:var(--hl)}
+.pcg-scroll{overflow-x:auto}
+.pcg-table{width:100%;border-collapse:collapse;font-size:15px}
+.pcg-table th,.pcg-table td{text-align:left;vertical-align:top;padding:11px 12px 11px 0;border-top:1px solid var(--line)}
+.pcg-table thead th{border-top:0;color:var(--muted);font-size:13px}
+.pcg-table tbody th{white-space:nowrap}
+.pcg-parts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:32px}
+.pcg-parts li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.pcg-parts .cir-badge{margin:0;white-space:nowrap}
+.pcg-links{padding-left:20px;line-height:1.9}
+.pcg-links small{color:var(--muted)}
+.pcg-index{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:0 24px}
+.pcg-index a{display:block;padding:10px 0;border-top:1px solid var(--line);color:var(--hl)}
+.pcg-cta{max-width:760px;margin:28px auto 0}
+@media (max-width:560px){.pcg-table tbody th{white-space:normal}}

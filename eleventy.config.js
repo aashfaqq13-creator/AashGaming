@@ -101,6 +101,7 @@ export default function (eleventyConfig) {
       graph.push({ "@type": "WebSite", "@id": base + "/#site", name: d.site.name, url: base + "/", publisher: { "@id": org["@id"] } });
     } else {
       const crumbs = [["Home", base + "/"]];
+      if (d.parentPage) crumbs.push([d.parentPage[0], base + d.parentPage[1]]);
       if (d.section) crumbs.push([d.section[0].toUpperCase() + d.section.slice(1), `${base}/${d.section}`]);
       crumbs.push([d.title, url]);
       graph.push({ "@type": "BreadcrumbList", itemListElement: crumbs.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
@@ -150,11 +151,6 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("splitSources", html => {
     const s = String(html || ""); const i = s.indexOf('<h2 id="sources">');
     return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i)];
-  });
-  // "Can I run it?": hand-checked games first, then Steam games not already listed
-  eleventyConfig.addFilter("mergeGames", (hand, steam) => {
-    const seen = new Set((hand || []).map(g => g.name.toLowerCase()));
-    return [...(hand || []), ...(steam || []).filter(g => !seen.has(g.name.toLowerCase()))];
   });
   eleventyConfig.addFilter("limit", (items, n) => (items || []).slice(0, n));
   eleventyConfig.addFilter("skip", (items, n) => (items || []).slice(n));

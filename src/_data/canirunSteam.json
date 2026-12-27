@@ -4289,7 +4289,7 @@
      "AMD Ryzen 5 3600"
     ],
     "gpu": [
-     "Radeon RX 5700 XT",
+     "GeForce GTX 1080 Ti", "Radeon RX 5700 XT",
      "Intel Arc A770"
     ],
     "ram": 16,
@@ -6121,7 +6121,7 @@
    "source": "https://store.steampowered.com/app/2694490/",
    "min": {
     "cpu": [
-     "Intel Core i7-7700"
+     "Intel Core i7-7700", "AMD Ryzen 5 2500X"
     ],
     "gpu": [
      "GeForce GTX 960",
@@ -6135,8 +6135,8 @@
    },
    "rec": {
     "cpu": [
-     "Intel Core i5 (any)",
-     "AMD Ryzen 5 (any)"
+     "Intel Core i5-10400",
+     "AMD Ryzen 7 3700X"
     ],
     "gpu": [
      "GeForce RTX 2060",
@@ -6145,7 +6145,7 @@
     ],
     "ram": 16,
     "storage": 155,
-    "text_cpu": "Intel® Core™ i5-10500 or AMD™ Ryzen 5 3700X",
+    "text_cpu": "Intel® Core™ i5-10500 or AMD™ Ryzen 7 3700X",
     "text_gpu": "NVIDIA® GeForce® RTX 2060, Intel® Arc™ A770, or ATI Radeon™ RX 5600XT"
    }
   },

@@ -54,7 +54,19 @@ description: "Pick a game, enter your graphics card, processor and memory, and s
       <p class="cir-empty">Fill in your parts and press <b>Check my PC</b>.</p>
     </div>
   </div>
-  <p class="wrap note">Requirements come from each game's official Steam page (a few vague ones, like "any Core i5", are matched to the oldest chip of that family), last checked 14 Dec 2026. The comparison uses rough performance scores, so treat it as a guide: drivers, settings and resolution all make a difference.</p>
+  <p class="wrap note">Requirements come from each game's official Steam page (a few vague ones, like "any Core i5", are matched to the oldest chip of that family), last checked in December 2026. Your parts are compared with the listed part from the same brand where there is one. The comparison uses rough performance scores, so treat it as a guide: drivers, settings and resolution all make a difference.</p>
 </section>
 
+<section class="band" style="padding-top:0" id="popular">
+  <div class="wrap">
+    <div class="head"><h2>Popular games</h2></div>
+    <ul class="pcg-index">
+      {%- for g in pcGames.pages %}
+      <li><a href="{{ ('/can-i-run-it/' + g.slug + '.html') | rel(page.url) }}">{{ g.title }}</a></li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+
+<script src="{{ '/js/canirun-core.js' | rel(page.url) }}"></script>
 <script src="{{ '/js/canirun.js' | rel(page.url) }}" data-src="{{ '/canirun.json' | rel(page.url) }}" data-amazon="{{ (site.affiliates and site.affiliates.amazon_domain) or 'amazon.com' }}" data-tag="{{ site.affiliates and site.affiliates.amazon_tag }}"></script>

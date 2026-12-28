@@ -59,6 +59,7 @@ function step(w, dt) {
   else if (w.st === 'fan') { sp = 0; face = w.fa; const hot = raceOn && near(w.x, w.z, 34); hands(w, hot ? [P.GEST.clap, P.GEST.up, P.GEST.film, P.GEST.wave, P.GEST.pump][Math.floor(w.seed * 5)] : w.seed < .4 ? P.GEST.film : 0); if (!raceOn) { w.fa = null; onAgain(w); } }
   else if (w.st === 'flee') { tx = w.x + w.fx * 4; tz = w.z + w.fz * 4; sp = 5.6; if (w.t <= 0) { w.st = 'shock'; w.t = 1 + r() * 1.3; } }
   else if (w.st === 'shock') { sp = 0; face = Math.atan2(car.x - w.x, car.z - w.z); hands(w, P.GEST.scare); if (w.t <= 0) { const c = w.cr0; w.cr0 = null; const p = onPave(w.x, w.z); if (c && !p) { w.cr = c; w.st = 'cross'; w.gx = c.tx; w.gz = c.tz; } else onAgain(w); } }
+  else if (w.st === 'gasp') { sp = 0; face = Math.atan2(w.bx - w.x, w.bz - w.z); if (w.t > w.film) { if (w.t > w.film + .8 + w.seed) hands(w, P.GEST.scare); else hands(w, 0); if (w.t > w.film + 1.1) { sp = .9; tx = w.x + (w.x - w.bx); tz = w.z + (w.z - w.bz); } } else hands(w, w.seed < .62 ? P.GEST.film : w.seed < .8 ? P.GEST.phone : 0); if (w.t <= 0 || away > 75 && w.t < w.film) onAgain(w); }
   // a parked supercar draws a small audience
   w.bored = Math.max(0, (w.bored || 0) - dt); if ((w.st === 'walk' || w.st === 'chat') && !w.goal && carV < 2 && away < 10 && away > 2.4 && watching < 6 && !w.bored && r() < dt * .5 && !raceOn) { w.was0 = w.st === 'chat' ? 'chat' : null; w.st = 'look'; w.t = 5 + r() * 9; }
   if (w.st === 'walk' || w.st === 'kerb' || w.st === 'wait' || w.st === 'cross' || w.st === 'chat') hands(w, w.st === 'wait' && w.seed < .3 ? P.GEST.phone : w.st === 'wait' && w.seed < .55 ? P.GEST.front : w.st === 'walk' && w.seed > .93 ? P.GEST.call : w.st === 'walk' && w.seed > .87 ? P.GEST.phone : 0);
@@ -152,6 +153,8 @@ export function updateLife(dt, c, R) {
   tickSignals(dt); if (!P.ready) return; now += dt; car = c; car.hw ||= .95; carV = c.speed; carS = Math.sin(c.yaw); carC = Math.cos(c.yaw); raceOn = R && R.def.id === 'city' ? R : null; racers = R ? [...R.rivals, c] : [c]; hornT = horn ? 1.2 : Math.max(0, hornT - dt); citizens(dt); show = crowds(dt, R); let toots = 0; for (const t of traffic) if (t.toot) { const d = Math.hypot(t.x - camera.position.x, t.z - camera.position.z); if (toots++ < 1 && d < 90) { const e = camera.matrixWorld.elements; snd.toot(clamp(1.15 - d / 85, .1, 1), clamp(((t.x - camera.position.x) * e[0] + (t.z - camera.position.z) * e[2]) / Math.max(d, 4), -1, 1), t.wob, t.toot > 1); } t.toot = 0; }
 }
 export const honk = on => { horn = on; };
+// a crash: everybody near looks round, jumps back a step, and most of them start filming
+export function gasp(x, z, k) { let n = 0; if (!P.ready || save.set.people === false) return 0; for (const w of walkers) { const d = Math.hypot(w.x - x, w.z - z); if (d > 16 + 30 * k || w.st === 'flee' || w.st === 'cross' || w.st === 'shock') continue; n++; if (w.st !== 'gasp') w.goal = null; w.st = 'gasp'; w.bx = x; w.bz = z; w.film = 5 + r() * 8; w.t = w.film + 1.6 + r() * .5 - d * .008; w.cr = null; } for (const s of sites) if (s.on && !s.stage) for (const p of s.people) { const d = Math.hypot(p.x - x, p.z - z); if (d < 45) { n++; p.run = Math.max(p.run || 0, .5 * k + .2); } } return n; }
 export const lifeSound = mute => crowdSound(mute ? 0 : cheer, dtS); let dtS = 1 / 60;
 let fr = 0;
 export function drawLife(dt) { // after the camera has moved

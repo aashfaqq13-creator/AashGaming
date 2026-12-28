@@ -9,7 +9,7 @@ const fs = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.Buff
 const fsScene = new T.Scene(); fsScene.add(fs); const fsCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); const mats = {};
 const VS = 'varying vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }';
 const mk = (uniforms, fragmentShader, extra) => new T.ShaderMaterial({ uniforms, vertexShader: VS, fragmentShader: 'precision highp float; varying vec2 vUv;\n' + fragmentShader, depthTest: false, depthWrite: false, toneMapped: false, ...extra });
-export const look = { blur: 1, vignette: .24, sat: 1.1, contrast: 1.05, speed: 0, dof: 0, focus: 8, fade: 0 };
+export const look = { blur: 1, vignette: .24, sat: 1.1, contrast: 1.05, speed: 0, dof: 0, focus: 8, fade: 0, film: 0 };
 const v = x => ({ value: x }), m4 = () => v(new T.Matrix4()), v2 = () => v(new T.Vector2());
 // shared pieces: where a pixel is in space, and a fine noise that changes every frame
 const POS = 'uniform sampler2D d; uniform mat4 pI,P; vec3 vp(vec2 u){ float z=texture2D(d,u).r; vec4 p=pI*vec4(vec3(u,z)*2.-1.,1.); return p.xyz/p.w; }\n';
@@ -69,17 +69,17 @@ export function makePost() {
       if(u.x<0.||u.x>1.||u.y<0.||u.y>1.) K=1.; vec3 hs=Y(cr(u)); vec3 lo=max(m1-sg*1.15,mn), hi=min(m1+sg*1.15,mx), ce=(lo+hi)*.5, ex=(hi-lo)*.5+1e-4, dv=hs-ce; vec3 r=abs(dv/ex); float mr=max(r.x,max(r.y,r.z)); if(mr>1.) hs=ce+dv/mr;
       K=mix(K,min(1.,K*1.35),step(c0.a,.3)); if(abs(c0.a-.55)<.16) K=max(K,.75); // small things that fly about: trust this frame
       K=min(1.,K+smoothstep(.0,40.,length(mv*res))*.06); gl_FragColor=vec4(I(mix(hs,c,K)),c0.a); }`);
-  mats.out = mk({ t: v(null), d: v(null), b: v(null), exp_: v(1), res: v2(), rp: m4(), bl: v(0), look: v(new T.Vector4()), tm: v(0), sharp: v(0), dof: v2(), nf: v2(), sat: v(1), fade: v(0), sn: v(8) }, `
-    uniform sampler2D t,d,b; uniform float exp_,bl,tm,sharp,sat,fade,sn; uniform vec2 res,dof,nf; uniform mat4 rp; uniform vec4 look;
+  mats.out = mk({ t: v(null), d: v(null), b: v(null), exp_: v(1), res: v2(), rp: m4(), bl: v(0), look: v(new T.Vector4()), tm: v(0), sharp: v(0), dof: v2(), nf: v2(), sat: v(1), fade: v(0), sn: v(8), film: v(0) }, `
+    uniform sampler2D t,d,b; uniform float exp_,bl,tm,sharp,sat,fade,sn,film; uniform vec2 res,dof,nf; uniform mat4 rp; uniform vec4 look;
     vec3 aces(vec3 v){ v=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*v; vec3 a=v*(v+.0245786)-.000090537, c=v*(.983729*v+.4329510)+.238081; v=a/c; return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*v,0.,1.); }
     float lz(float q){ return nf.x*nf.y/(nf.y-q*(nf.y-nf.x)); }
     void main(){ vec4 c0=texture2D(t,vUv); vec3 c=c0.rgb; float z=texture2D(d,vUv).r; float me=smoothstep(.02,.3,c0.a);
       if(sharp>0.){ vec2 e=1./res; vec3 n1=texture2D(t,vUv+vec2(0.,e.y)).rgb,n2=texture2D(t,vUv-vec2(0.,e.y)).rgb,n3=texture2D(t,vUv+vec2(e.x,0.)).rgb,n4=texture2D(t,vUv-vec2(e.x,0.)).rgb; vec3 mn=min(min(n1,n2),min(n3,n4)), mx=max(max(n1,n2),max(n3,n4)); c=clamp(c+(c*4.-n1-n2-n3-n4)*sharp,min(c,mn)*.94,max(c,mx)*1.06); }
       if(bl>0.&&me>0.){ vec4 p=rp*vec4(vec3(vUv,z)*2.-1.,1.); vec2 v=(vUv-(p.xy/p.w*.5+.5))*bl; float L=length(v); v*=min(1.,.075/max(L,1e-5)); if(L*res.y>1.2){ float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+floor(tm)*5.588238,vec2(.06711056,.00583715))))-.5; vec3 s=c; float w=1.; for(float i=0.;i<sn;i++){ vec2 u=vUv-v*((i+.5+j)/sn); vec4 q=texture2D(t,u); float k=smoothstep(.02,.3,q.a); s+=q.rgb*k; w+=k; } c=mix(c,s/w,me); } }
-      if(dof.x>0.){ float r=clamp(abs(lz(z)-dof.y)/dof.y-.12,0.,1.)*dof.x; if(r>.02){ vec3 s=c; float w=1.; for(float i=0.;i<28.;i++){ float a=i*2.39996, q=sqrt((i+.5)/28.)*r*.011; vec2 u=vUv+vec2(cos(a)*res.y/res.x,sin(a))*q; vec3 g=min(texture2D(t,u).rgb,vec3(9.)); float k=1.+dot(g,vec3(.12)); s+=g*k; w+=k; } c=s/w; } }
-      c+=texture2D(b,vUv).rgb*.085; c*=exp_; c=aces(c*1.42);
-      float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,sat); c=mix(c,c*c*(3.-2.*c),look.y); vec2 q=vUv-.5; c*=1.-dot(q,q)*look.x*2.2;
-      c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c)); c+=(fract(sin(dot(gl_FragCoord.xy+tm,vec2(12.98,78.23)))*43758.5)-.5)/190.; c*=1.-fade; gl_FragColor=vec4(c,1.); }`);
+      if(dof.x>0.){ float r=clamp(abs(lz(z)-dof.y)/dof.y-.12,0.,1.)*dof.x; { vec2 ed=(vUv-.5)*vec2(1.,.8); r=max(r,film*smoothstep(.33,.62,length(ed))*.95); } /* soft towards the edges, like an old lens */ if(r>.02){ vec3 s=c; float w=1.; for(float i=0.;i<28.;i++){ float a=i*2.39996, q=sqrt((i+.5)/28.)*r*.011; vec2 u=vUv+vec2(cos(a)*res.y/res.x,sin(a))*q; vec3 g=min(texture2D(t,u).rgb,vec3(9.)); float k=1.+dot(g,vec3(.12)); s+=g*k; w+=k; } c=s/w; } }
+      c+=texture2D(b,vUv).rgb*(.085+.05*film); c*=exp_; c=aces(c*1.42);
+      float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,sat); c=mix(c,c*c*(3.-2.*c),min(1.,look.y+film*.2)); if(film>0.){ c=1.-pow(1.-min(c,vec3(1.)),vec3(1.+.22*film)); float y=dot(c,vec3(.2126,.7152,.0722)); c=mix(c,mix(vec3(y),c,.86)*mix(vec3(.86,1.,1.1),vec3(1.07,1.,.9),smoothstep(.02,.5,y)),film); } vec2 q=vUv-.5; c*=max(0.,1.-dot(q,q)*look.x*2.2);
+      c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c)); c+=(fract(sin(dot(gl_FragCoord.xy+tm,vec2(12.98,78.23)))*43758.5)-.5)*(1./190.+film*.018); c*=1.-fade; gl_FragColor=vec4(c,1.); }`);
 }
 
 /* ---------- sizes ---------- */
@@ -157,6 +157,6 @@ function drawFrame(dt, cam) {
   for (let i = chain.length - 1; i > 0; i--) { const u = mats.up.uniforms; u.t.value = chain[i].texture; u.px.value.set(1 / chain[i].width, 1 / chain[i].height); u.k.value = 1; pass(mats.up, chain[i - 1]); }
   const o = mats.out.uniforms; o.rp.value.copy(prevVP).multiply(inv); prevVP.copy(vp); hasPrev = true;
   o.bl.value = Q.blur && look.blur ? look.blur * clamp(.55 / Math.max(dt * 60, .3), .2, 1.4) : 0; o.sn.value = Q.blur || 6;
-  o.t.value = src.texture; o.d.value = rt.depthTexture; o.b.value = chain[0].texture; o.exp_.value = env.exposure + env.lightning; o.res.value.set(RW, RH); o.look.value.set(look.vignette, look.contrast - .7 > 0 ? (look.contrast - 1) * 4 : 0, 0, 0); o.sat.value = look.sat; o.tm.value = (U.uTime.value * 60) % 61; o.sharp.value = taa ? .3 : RW < W * .98 ? .28 : .1; o.dof.value.set(look.dof, look.focus); o.nf.value.set(...nf); o.fade.value = look.fade;
+  o.t.value = src.texture; o.d.value = rt.depthTexture; o.b.value = chain[0].texture; o.exp_.value = env.exposure + env.lightning; o.res.value.set(RW, RH); o.look.value.set(look.vignette, look.contrast - .7 > 0 ? (look.contrast - 1) * 4 : 0, 0, 0); o.sat.value = look.sat; o.tm.value = (U.uTime.value * 60) % 61; o.sharp.value = taa ? .3 : RW < W * .98 ? .28 : .1; o.dof.value.set(look.dof, look.focus); o.nf.value.set(...nf); o.fade.value = look.fade; o.film.value = look.film;
   pass(mats.out, null); renderer.shadowMap.autoUpdate = true; if (taa) { pm.elements[8] = e8; pm.elements[9] = e9; cam.projectionMatrixInverse.copy(pm).invert(); }
 }

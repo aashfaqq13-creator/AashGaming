@@ -2,7 +2,7 @@
 import { clamp, lerp, smooth, damp, angDiff, TAU } from './util.js';
 import { camera, look, cutCamera } from './gfx.js';
 import { collide } from './solid.js';
-import { groundAt } from './cars.js';
+import { groundAt, slowmo } from './cars.js';
 import { land } from './world.js';
 import { save } from './state.js';
 import { lowPools } from './props.js';
@@ -12,7 +12,7 @@ export const cine = { on: false, phase: '', t: 0, cool: 0, view: false, k: 1, sh
 let gone = false; // a car that only brushed something and drives on: no reason to stay behind
 const low = on => { lowPools(on); lowLights(on); document.body.classList.toggle('cine', on); look.dof = 0; if (!on) { look.vignette = .24; look.film = 0; } };
 const BEFORE = .2, RUN = .62, OUT = .65, trail = [], calm = matchMedia('(prefers-reduced-motion: reduce)'); // seconds of driving shown again, and how long that takes on screen
-export function remember(c, dt) { trail.push([dt, c.x, c.y, c.z, c.yaw, c.pitch, c.roll]); if (trail.length > 60) trail.shift(); }
+export function remember(c, dt) { trail.push([dt, c.x, c.y, c.z, c.yaw, c.pitch, c.roll, c.up || 0, c.nose || 0, c.lean || 0]); if (trail.length > 60) trail.shift(); }
 export const forgetTrail = () => { trail.length = 0; };
 // is this knock worth it? hits: what the car ran into just now
 export function wanted(hits, race) { const s = save.set.ccam; if (cine.on || cine.cool > 0 || s === 'off' || s === 'free' && (race || calm.matches) || trail.length < 6) return null; let b = null; for (const e of hits) if (e.x !== undefined && e.v > (e.o ? 7 : 8.5) && (!b || e.v > b.v)) b = e; return b; }
@@ -29,13 +29,14 @@ export function stop(quiet) { if (pend) { const f = pend; pend = null; f(); } if
 export const back = f => { after = f; }; // how to get the driving camera back
 // once a frame, before the driving. Gives back how fast time runs: 1 = normal
 export function runTime(dt) {
+  slowmo.dt = cine.on && cine.phase !== 'before' ? dt : 0;
   if (!cine.on) { cine.cool = Math.max(0, cine.cool - dt); return 1; } cine.t += dt;
   if (cine.phase === 'before') { if (cine.t < RUN) return cine.k = 0; cine.phase = 'slow'; cine.t = 0; gone = false; const f = pend; pend = null; f?.(); }
   if (cine.phase === 'slow') { const t = cine.t, T = cine.T; if (t < T && !gone) return cine.k = t < .1 ? .55 : lerp(.075, .3, smooth(T * .4, T, t)); cine.phase = 'out'; cine.t = 0; cine.view = false; low(false); after?.(); cutCamera(); }
   if (cine.t < OUT) return cine.k = lerp(.32, 1, smooth(0, OUT, cine.t)); stop(true); return 1;
 }
 // while the last instant plays again: put the car where it was. Gives back a way to undo it
-export function was(c) { if (cine.phase !== 'before') return null; let left = BEFORE * (1 - cine.t / RUN), i = trail.length - 1; while (i > 0 && left > trail[i][0]) { left -= trail[i][0]; i--; } const b = trail[i], a = trail[Math.max(0, i - 1)], f = b[0] > 0 ? clamp(left / b[0], 0, 1) : 0, old = [c.x, c.y, c.z, c.yaw, c.pitch, c.roll], K = ['x', 'y', 'z', 'yaw', 'pitch', 'roll']; K.forEach((k, q) => { c[k] = k === 'yaw' ? b[q + 1] + angDiff(a[q + 1], b[q + 1]) * f : lerp(b[q + 1], a[q + 1], f); }); return () => K.forEach((k, q) => { c[k] = old[q]; }); }
+export function was(c) { if (cine.phase !== 'before') return null; let left = BEFORE * (1 - cine.t / RUN), i = trail.length - 1; while (i > 0 && left > trail[i][0]) { left -= trail[i][0]; i--; } const b = trail[i], a = trail[Math.max(0, i - 1)], f = b[0] > 0 ? clamp(left / b[0], 0, 1) : 0, K = ['x', 'y', 'z', 'yaw', 'pitch', 'roll', 'up', 'nose', 'lean'], old = K.map(k => c[k]); K.forEach((k, q) => { c[k] = k === 'yaw' ? b[q + 1] + angDiff(a[q + 1], b[q + 1]) * f : lerp(b[q + 1], a[q + 1], f); }); return () => K.forEach((k, q) => { c[k] = old[q]; }); }
 export function filmIt(c, dt) { // where the camera is now
   const slow = cine.phase === 'slow', n = cine.shots.length, i = slow && n > 1 && cine.t > cine.T * .6 ? 1 : 0, s = cine.shots[i], T = (slow ? RUN + cine.t : cine.t) - (i ? RUN + cine.T * .6 : 0); if (s !== shot) { shot = s; cutCamera(); if (i) { tx = c.x; ty = c.y + .5; tz = c.z; } }
   const aim = i ? .3 : .55, wx = lerp(c.x, hit.x, aim), wz = lerp(c.z, hit.z, aim); tx = damp(tx, wx, 6, dt); tz = damp(tz, wz, 6, dt); ty = damp(ty, c.y + .5, 6, dt); const a = s.a + s.d * Math.min(.34, T * .11), r = s.r * (1 - T * .035), x = hit.x * .5 + bx * .5 + Math.sin(a) * r, z = hit.z * .5 + bz * .5 + Math.cos(a) * r, y = Math.max(by + s.h, groundAt(x, z, by + 2.5) + .3), q = slow ? Math.exp(-cine.t * 4.5) * (.05 + .1 * cine.hard) : 0, w = cine.t * 60;

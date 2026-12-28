@@ -5,11 +5,12 @@ import { makePost, applyQuality, LIVE } from './picture.js';
 export * from './picture.js';
 
 // sun: reach in metres of each shadow map (sharp near one, middle, far). gi bounce light, taa smooth edges, vol sun shafts, cube live reflections, soft shadows that blur with distance
+// ppl: how many people walk about, how far the detailed ones reach, how far away people are drawn, how full the crowds are
 export const QUALITY = {
-  low:    { ssr: 0, scale: .72, msaa: 0, shadow: 1024, sun: [60], trees: 62, near: 0, grass: 0, far: 3200, gi: 0, taa: 0, vol: 0, cube: 0, soft: 0, rays: 0, blur: 0, aniso: 2, cars: 7 },
-  medium: { ssr: 1, scale: .9, msaa: 2, shadow: 2048, sun: [34, 110, 900], trees: 82, near: 0, grass: 12000, far: 4500, gi: 1, taa: 1, vol: 0, cube: 128, soft: 1, rays: 1, blur: 6, aniso: 4, cars: 10 },
-  high:   { ssr: 1, scale: 1, msaa: 2, shadow: 2048, sun: [36, 150, 1100], trees: 112, near: 32, grass: 30000, far: 6500, gi: 1, taa: 1, vol: 1, cube: 192, soft: 1, rays: 1, blur: 11, aniso: 8, cars: 13 },
-  ultra:  { ssr: 1, scale: 1.1, msaa: 4, shadow: 4096, sun: [44, 190, 1300], trees: 165, near: 46, grass: 52000, far: 8000, gi: 2, taa: 1, vol: 1, cube: 256, soft: 1, rays: 1, blur: 14, aniso: 16, cars: 16 },
+  low:    { ssr: 0, scale: .72, msaa: 0, shadow: 1024, sun: [60], trees: 62, near: 0, grass: 0, far: 3200, gi: 0, taa: 0, vol: 0, cube: 0, soft: 0, rays: 0, blur: 0, aniso: 2, cars: 7, ppl: { walk: 26, near: 9, far: 70, crowd: .35, shade: 0 } },
+  medium: { ssr: 1, scale: .9, msaa: 2, shadow: 2048, sun: [34, 110, 900], trees: 82, near: 0, grass: 12000, far: 4500, gi: 1, taa: 1, vol: 0, cube: 128, soft: 1, rays: 1, blur: 6, aniso: 4, cars: 10, ppl: { walk: 84, near: 18, far: 115, crowd: .6, shade: 0 } },
+  high:   { ssr: 1, scale: 1, msaa: 2, shadow: 2048, sun: [36, 150, 1100], trees: 112, near: 32, grass: 30000, far: 6500, gi: 1, taa: 1, vol: 1, cube: 192, soft: 1, rays: 1, blur: 11, aniso: 8, cars: 13, ppl: { walk: 156, near: 28, far: 175, crowd: 1, shade: 1 } },
+  ultra:  { ssr: 1, scale: 1.1, msaa: 4, shadow: 4096, sun: [44, 190, 1300], trees: 165, near: 46, grass: 52000, far: 8000, gi: 2, taa: 1, vol: 1, cube: 256, soft: 1, rays: 1, blur: 14, aniso: 16, cars: 16, ppl: { walk: 192, near: 42, far: 250, crowd: 1, shade: 1 } },
 };
 export const Q = { name: 'high', ...QUALITY.high };
 

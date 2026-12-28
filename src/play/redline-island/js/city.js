@@ -5,6 +5,7 @@ import { U, patch, scene, lightUni, LIGHT_GLSL } from './gfx.js';
 import { addBox, addCircle } from './solid.js';
 import { CITY } from './map.js';
 import { trees } from './flora.js';
+import { makeSignals } from './signals.js';
 
 /* ---------- footpaths ---------- */
 export function pavementMaterial() {
@@ -68,8 +69,8 @@ export function city({ B, lamp, pools, vending, board, sgn, cityPark, hoshinoTow
   const wire = (A, E, sag) => { for (let j = 0; j < 8; j++) for (const t of [j / 8, (j + 1) / 8]) wires.push(lerp(A[0], E[0], t), lerp(A[1], E[1], t) - Math.sin(t * Math.PI) * sag, lerp(A[2], E[2], t)); };
   for (const [ax, i, s] of [['x', 1, 1], ['x', 3, -1], ['z', 1, 1], ['z', 3, -1]]) { let last = null; for (let t = ax === 'x' ? 492 : 572; t < (ax === 'x' ? 1035 : 1155); t += 34) { const L = ax === 'x' ? Z : X; if (L.some(p => Math.abs(t - p) < 11)) { continue; } const o = (ax === 'x' ? X : Z)[i] + s * (6 + .55), [px, pz] = ax === 'x' ? [o, t] : [t, o], tx = ax === 'x' ? 0 : 1, tz = 1 - tx, nx = tz * s, nz = tx * s; P.cyl(px, y, pz, .19, .13, 11.2, '#8b8a86', 9); addCircle(px, pz, .22, y + 9); const pt = []; for (const [hh, n, w] of [[10.6, 3, 1.5], [9.3, 3, 1.3], [7.4, 2, .5], [6.9, 2, .4]]) { S.beam([px - nx * w / 2, y + hh, pz - nz * w / 2], [px + nx * w / 2, y + hh, pz + nz * w / 2], .1, '#777b7e'); for (let k = 0; k < n; k++) { const f = (k / (n - 1) - .5) * w; pt.push([px + nx * f, y + hh + .1, pz + nz * f]); } } if (q() < .6) for (const k of q() < .5 ? [-1, 1] : [1]) S.cyl(px + tx * k * .42, y + 7.9, pz + tz * k * .42, .3, .3, .95, '#a3a8a9', 12); P.box(px + nx * .2, y + 5.6, pz + nz * .2, .42, .7, .3, 0, '#a9adab'); if (last) pt.forEach((e, k) => wire(last[k], e, k < 6 ? .55 : .8)); last = pt; if (q() < .75) wire(pt[7], [px + nx * 5.2, y + 6 + q() * 4, pz + nz * 5.2 + (q() - .5) * 6 * tz], .3); } }
   const wg = new T.BufferGeometry(); wg.setAttribute('position', new T.Float32BufferAttribute(wires, 3)); const wl = new T.LineSegments(wg, new T.LineBasicMaterial({ color: 0x101214 })); scene.add(wl);
-  // traffic lights and a red post box at the corners
-  X.forEach((x, i) => Z.forEach((z, j) => { const wx = W(i), wz = W(j); for (const [sx, sz] of [[-1, -1], [1, 1]]) { const px = x + sx * (wx + 1.3), pz = z + sz * (wz + 1.3); S.cyl(px, y, pz, .1, .08, 6.4, '#7e8589', 8); S.beam([px, y + 6.2, pz], [px - sx * 5, y + 6.2, pz], .1, '#7e8589'); P.box(px - sx * 5, y + 5.85, pz, 1.5, .5, .3, 0, '#23272a', { under: true }); [['#2bff9a', -.45], ['#3a2a08', 0], ['#3a0a08', .45]].forEach(([c, o]) => { for (const f of [-1, 1]) B.glow.box(px - sx * 5 + o, y + 5.97, pz + f * .16, .28, .28, .05, 0, c); }); addCircle(px, pz, .15, y + 6); }
+  // traffic lights (see signals.js) and a red post box at the corners
+  makeSignals(B); X.forEach((x, i) => Z.forEach((z, j) => { const wx = W(i), wz = W(j);
     if ((i + j) % 3 === 0 && i < 4 && j < 4) { const px = x + wx + 3.2, pz = z + wz + 1; P.cyl(px, y + .16, pz, .09, .09, .5, '#8a1a14', 8); P.box(px, y + .6, pz, .48, .75, .42, 0, '#c4231a'); P.box(px, y + 1.35, pz, .54, .1, .48, 0, '#a81c15'); } }));
   // soil round the street trees
   for (let i = 0; i < trees.n; i++) if (trees.k[i] === 9) P.box(trees.x[i], y + .1, trees.z[i], 1.1, .08, 1.1, 0, '#4a3a2c');

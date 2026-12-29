@@ -86,7 +86,7 @@ export function makePost() {
 const RTO = { type: T.HalfFloatType, depthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false };
 export let dynScale = 1; export const setDyn = s => { if (Math.abs(s - dynScale) > .02) { dynScale = s; resize(true); } };
 export function resize(force) {
-  if (!renderer) return; const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight), dpr = Math.min(devicePixelRatio || 1, Q.name === 'ultra' ? 1.5 : 1.25); const nw = Math.round(w * dpr), nh = Math.round(h * dpr); if (!force && nw === W && nh === H) return; W = nw; H = nh;
+  if (!renderer) return; const w = Math.max(2, VIEW.w), h = Math.max(2, VIEW.h), dpr = Math.min(devicePixelRatio || 1, Q.name === 'ultra' ? 1.5 : 1.25); const nw = Math.round(w * dpr), nh = Math.round(h * dpr); if (!force && nw === W && nh === H) return; W = nw; H = nh;
   renderer.setSize(W, H, false); renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%'; camera.aspect = w / h; camera.updateProjectionMatrix();
   RW = Math.max(2, Math.round(W * Q.scale * dynScale)); RH = Math.max(2, Math.round(H * Q.scale * dynScale));
   for (const r of [rt, compRT, ...hist, giRT, giRT2, rayRT, volRT, ssRT, ...chain]) if (r) { r.depthTexture?.dispose(); r.dispose(); }

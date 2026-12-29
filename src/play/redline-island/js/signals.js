@@ -14,6 +14,7 @@ export const crossingAt = (i, j) => crossings[i * 5 + j];
 export const tickSignals = dt => { uSig.value = (uSig.value + dt) % (TURN * 90); };
 const at = (c, axis) => (uSig.value + c.off + axis * 20) % TURN;
 export const light = (c, axis) => { const u = at(c, axis); return u < GO ? 0 : u < AMBER ? 1 : 2; }; // 0 green, 1 amber, 2 red. axis 0: driving along x, 1: along z
+export const redFor = (c, axis) => Math.max(0, at(c, axis) - AMBER); // seconds it has been red already
 export const walkSign = (c, axis) => { const u = at(c, axis); return u > .8 && u < 7 ? 2 : u <= 14 && u > .8 ? 1 : 0; }; // 2: go, 1: finish crossing, 0: wait
 
 /* ---------- poles, lamps and the little figures for people on foot ---------- */
@@ -55,7 +56,7 @@ export function manners(p, dt, cars) {
   const base = p.s - i0 * P.step, R2 = (reach + 6) ** 2; // is this point on my way? gives the distance to it, or -1
   const ahead = (x, z, w) => { for (let k = 0; k <= n; k++) { const dx = x - px[k], dz = z - pz[k], a = dx * tx[k] + dz * tz[k]; if (Math.abs(a) > P.step * .55 || Math.abs(-dx * tz[k] + dz * tx[k]) > w) continue; const d = k * P.step + a - base; if (d > .3) return hit = k, d; } return -1; }; let hit = 0;
   const free = p.push > 0; if (free) p.push -= dt;
-  for (const o of cars) { if (o === p) continue; const dx = o.x - p.x, dz = o.z - p.z; if (dx * dx + dz * dz > R2) continue; const you = !o.path, sp = Math.hypot(o.vx, o.vz), same = !you && Math.cos(o.yaw - p.yaw) > .75; /* a queue is not a deadlock */ if (free && !you && !same && dx * dx + dz * dz > 14) continue;
+  for (const o of cars) { if (o === p) continue; const dx = o.x - p.x, dz = o.z - p.z; if (dx * dx + dz * dz > R2) continue; const you = !o.path && !o.cop, sp = Math.hypot(o.vx, o.vz), same = !you && Math.cos(o.yaw - p.yaw) > .75; /* a queue is not a deadlock */ if (free && !you && !same && dx * dx + dz * dz > 14) continue;
     let d = ahead(o.x, o.z, 2.05); if (d >= 0) { const along = Math.max(0, o.vx * tx[hit] + o.vz * tz[hit]); hold(d - p.hl - (o.hl || 2.3) - (you ? 2.9 : 1.7), along, you ? 'you' : same ? 'queue' : 'car'); if (you) goRound(p, o, P.w(i0 + hit), sp, d, red, cars); continue; }
     if (sp > 1.5) { d = ahead(o.x + o.vx * .9, o.z + o.vz * .9, 1.9); if (d >= 0) { const along = o.vx * tx[hit] + o.vz * tz[hit]; if (along < sp * .5) hold(d - p.hl - 4.4, 0, you ? 'you' : 'car'); } } }
   for (const h of onRoad) { const dx = h.x - p.x, dz = h.z - p.z; if (dx * dx + dz * dz > R2) continue; let d = ahead(h.x, h.z, 1.75); if (d < 0) d = ahead(h.x + h.vx * 1.1, h.z + h.vz * 1.1, 1.5); if (d >= 0) hold(d - p.hl - 1.7, 0, 'person'); }

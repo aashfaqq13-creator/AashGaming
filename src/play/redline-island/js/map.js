@@ -63,6 +63,9 @@ export const BEACH = [[-1650, 1330, 420], [-1880, 900, 300], [-1350, 1800, 330],
 // Cleaning garages: middle, height of the ground and which way the door faces
 export const WASH = [{ id: 'fest', name: 'Festival', x: -192, z: 915, y: 17, ry: -Math.PI / 2 }, { id: 'port', name: 'Kuroda Port', x: 1532, z: 1112, y: 3.4, ry: -Math.PI / 2 }, { id: 'air', name: 'Tsubame Airfield', x: 289, z: 1723, y: 6, ry: 0 }];
 
+// Safe houses: middle, height of the ground and which way the garage door faces (it looks at the road)
+export const HOMES = [{ id: 'city', name: 'Hoshino City', x: 641, z: 1065, y: 7, ry: Math.PI }, { id: 'sakura', name: 'Sakura Valley', x: -47.7, z: -393.1, y: 11.85, ry: 2.858 }, { id: 'beach', name: 'Shirahama Beach', x: -1707.3, z: 1088.1, y: 8.14, ry: 2.201 }, { id: 'cape', name: 'North-east Cape', x: 1424.3, z: -445.8, y: 7.1, ry: -2.828 }];
+
 // Posters for the billboards. To use your own picture, save it in the ads folder (twice as wide as it is tall, 1024 x 512 is best) and add a line here.
 export const POSTERS = {
   redline: 'ads/redline.webp', aash: 'ads/aash.webp', tube: 'ads/tube.webp', reels: 'ads/reels.webp', bandits: 'ads/bandits.webp', // your own

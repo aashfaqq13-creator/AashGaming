@@ -21,7 +21,7 @@ export const U = {
   uTime: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 }, uNight: { value: 0 }, uWind: { value: F(1, 0, 0, 0) }, // sway, leaves in the air, lean x and z
   uSno: { value: F(0, 0, 0, 0) }, uStars: { value: 0 }, uBow: { value: 0 }, uStorm: { value: 0 }, uBolt: { value: new T.Vector4() }, uCl: { value: F(0, 0) }, uHaze: { value: F(0, .0065) }, // snow on the ground, stars, rainbow, rough sea, lightning, clouds drifting, fog in front of the sky
   uZen: { value: new T.Color() }, uHor: { value: new T.Color() }, uGlow: { value: new T.Color() }, uCloudL: { value: new T.Color() }, uCloudD: { value: new T.Color() }, uCover: { value: .45 },
-  uNoise: { value: null }, uHp: { value: new T.Vector4() }, uHd: { value: new T.Vector4(0, 0, 1, 0) }, uCar: { value: new T.Vector3() }, uRy: { value: F(0, 0, 0, 0) }, uDi: { value: 0 }, // uRy: changing noise, soft shadows on, how many shadow maps are in use
+  uNoise: { value: null }, uHp: { value: new T.Vector4() }, uHd: { value: new T.Vector4(0, 0, 1, 0) }, uCop: { value: [0, 1, 2, 3].map(() => new T.Vector4()) }, uCar: { value: new T.Vector3() }, uRy: { value: F(0, 0, 0, 0) }, uDi: { value: 0 }, // uRy: changing noise, soft shadows on, how many shadow maps are in use
 };
 for (const k of ['physical', 'basic', 'lambert', 'phong', 'sprite', 'points']) Object.assign(T.ShaderLib[k].uniforms, { uSun: U.uSun, uFogSun: U.uFogSun, uFogP: U.uFogP, uRy: U.uRy });
 // Air: thicker near the ground, glowing towards the sun
@@ -103,11 +103,15 @@ if(uSno.x>.002){ vec3 sW=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz
 ` + T.ShaderChunk.clearcoat_normal_fragment_begin;
 
 // Headlights and city glow on the ground: brighter than physics allows, so night driving is fun
-export const LIGHT_GLSL = `uniform vec4 uHp,uHd; uniform float uNight;
+// Red and blue light from the two nearest police cars. uCop: where and how bright, then which way is left, red now, blue now
+export const COP_GLSL = `uniform vec4 uCop[4];
+vec3 copLight(vec3 w){ vec3 c=vec3(0.); for(int i=0;i<4;i+=2){ vec4 a=uCop[i], b=uCop[i+1]; if(a.w<.01) continue; vec3 v=w-a.xyz; float d=dot(v,v); if(d>2700.) continue; float s=dot(v.xz,b.xy)/(length(v.xz)+.6); c+=(vec3(1.,.045,.02)*b.z*smoothstep(-.45,.6,s)+vec3(.03,.13,1.)*b.w*smoothstep(-.45,.6,-s))*a.w/(1.+d*.02)*smoothstep(2700.,900.,d); } return c; }
+`;
+export const LIGHT_GLSL = COP_GLSL + `uniform vec4 uHp,uHd; uniform float uNight;
 vec3 nightLight(vec3 w){ vec3 c=vec3(0.); if(uHp.w>.01){ vec2 D=normalize(uHd.xz), v=w.xz-uHp.xz; float z=dot(v,D), x=dot(v,vec2(D.y,-D.x)); /* two lamps, each with a bright middle and a wide soft spill, cut off above. uHd.w: how steeply the car points up or down, so the beam follows hills */
     if(z>.25){ float a=(x-uHd.y)/z, b=(x+uHd.y)/z, f=exp(-a*a*24.)+exp(-b*b*24.)+.34*(exp(-a*a*3.2)+exp(-b*b*3.2)); f*=smoothstep(.7,5.,z)*smoothstep(.3,.07,(w.y-uHp.y)/z-uHd.w)/(1.+z*z/4200.)*exp(-z/240.); c+=vec3(1.,.94,.83)*f*uHp.w*1.8; } }
-  float k=smoothstep(560.,240.,length(w.xz-vec2(855.,760.)))*uNight; c+=vec3(1.,.62,.38)*k*.24+vec3(.32,.42,.8)*k*.14; return c; }`;
-export const lightUni = { uHp: U.uHp, uHd: U.uHd, uNight: U.uNight };
+  float k=smoothstep(560.,240.,length(w.xz-vec2(855.,760.)))*uNight; c+=vec3(1.,.62,.38)*k*.24+vec3(.32,.42,.8)*k*.14; return c+copLight(w); }`;
+export const lightUni = { uHp: U.uHp, uHd: U.uHd, uNight: U.uNight, uCop: U.uCop };
 // Light added on top of the picture. Leaves alpha alone, because alpha tells picture.js how shiny a surface is
 export const GLOW = { blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.SrcAlphaFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor };
 // Add our own code to a built-in material

@@ -1,7 +1,7 @@
 // Building fronts. One material draws them all: windows set back into the wall, rooms you can see into,
 // shops with signs and goods, tiles, brick, stains and lights. Every pixel traces its own ray through the window
 import * as T from 'three';
-import { U, patch, live } from './gfx.js';
+import { U, patch, live, COP_GLSL } from './gfx.js';
 
 const JP = '"Yu Gothic","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif';
 // 32 shop signs, 512 x 128 each
@@ -84,10 +84,10 @@ void facade(inout vec3 col){
   col=mix(vec3(.02),wall,0.); if(mip>0.) { gW=mix(1.,cov,mip); col=wall*mip*(1.-cov)*.8; } }`;
 
 export function buildingMaterial() {
-  const m = patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .84 }), { key: 'build2', uniforms: { uNight: U.uNight, uNoise: U.uNoise, uWet: U.uWet, uHor: U.uHor, uZen: U.uZen, uSunCol: U.uSunCol, uSun: U.uSun, tSh: { value: shopSigns() } },
-    vHead: 'attribute vec4 bp; flat varying vec4 vB; varying vec2 vU; varying vec3 vWp, vNw;', vPos: 'vB=bp; vU=uv; vWp=position; vNw=normal;', fHead: HEAD,
+  const m = patch(new T.MeshStandardMaterial({ vertexColors: true, roughness: .84 }), { key: 'build2', uniforms: { uNight: U.uNight, uNoise: U.uNoise, uWet: U.uWet, uHor: U.uHor, uZen: U.uZen, uSunCol: U.uSunCol, uSun: U.uSun, uCop: U.uCop, tSh: { value: shopSigns() } },
+    vHead: 'attribute vec4 bp; flat varying vec4 vB; varying vec2 vU; varying vec3 vWp, vNw;', vPos: 'vB=bp; vU=uv; vWp=position; vNw=normal;', fHead: COP_GLSL + HEAD,
     fColor: 'facade(diffuseColor.rgb);', fRough: 'if(gRo>=0.) roughnessFactor=gRo; if(gW>.5) roughnessFactor=mix(.3,.035,gW);', fMetal: 'metalnessFactor=gMet;', fNorm: 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);',
-    fEmit: 'totalEmissiveRadiance+=gE+(gW>.5?vec3(0.):diffuseColor.rgb)*uNight*(vec3(1.,.62,.4)*exp(-max(vU.y,0.)*.09)*.32+vec3(.1,.13,.24)*.35)*step(gN.y,.5);', fEnd: 'if(gW>.9) gl_FragColor.a=3.7;',
+    fEmit: 'totalEmissiveRadiance+=gE+(gW>.5?vec3(0.):diffuseColor.rgb)*uNight*(vec3(1.,.62,.4)*exp(-max(vU.y,0.)*.09)*.32+vec3(.1,.13,.24)*.35)*step(gN.y,.5)+(gW>.5?vec3(.06):diffuseColor.rgb)*copLight(vWp);', fEnd: 'if(gW>.9) gl_FragColor.a=3.7;',
     also: s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nif(gW>.5){ material.diffuseColor*=1.-gW; material.specularColor=gF0*gTint; }').replace('#include <lights_fragment_begin>', T.ShaderChunk.lights_fragment_begin.replace('sunShadow() : 1.0;\n  #endif', 'sunShadow() : 1.0;\n  #endif\n  directLight.color*=gOcc;'))
       .replace('#include <fog_pars_fragment>', T.ShaderChunk.fog_pars_fragment.replace('uniform vec3 uSun;', '')); } });
   return live(m, 1.35);

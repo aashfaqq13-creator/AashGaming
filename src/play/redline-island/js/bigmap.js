@@ -1,17 +1,17 @@
 // The island map (M): the real island in 3D, or a flat drawing for anyone who likes that better
 import { clamp } from './util.js';
-import { SIZE, HALF, PLACES, RACES, TRAPS, DRIFTS, JUMPS, WASH } from './map.js';
+import { SIZE, HALF, PLACES, RACES, TRAPS, DRIFTS, JUMPS, WASH, HOMES } from './map.js';
 import { save, persist } from './state.js';
 import { keys } from './input.js';
 import { $, esc, mapImg, roadPath, thinPath, gps } from './hud.js';
 import { view, goal, enter, leave, whole, limit, drawView, project, seen, pick, plane, topAt } from './map3d.js';
 
 const V = { x: 0, z: 0, s: .2 }; export const big = { open: false }; let bc, three = true, PL = [], LT = null, sel = null, onPick = null, me = null, time = 0;
-const PIN = { race: ['#ff2f4e', '⚑'], trap: ['#ffd23f', 'V'], drift: ['#a77bff', 'D'], jump: ['#38d6ff', 'J'], home: ['#ff8a1f', '★'], wash: ['#25d5ff', '◆'] }; let U = 1, STEM = 30; // U: markers and names shrink a little on small screens
+const PIN = { race: ['#ff2f4e', '⚑'], trap: ['#ffd23f', 'V'], drift: ['#a77bff', 'D'], jump: ['#38d6ff', 'J'], home: ['#ff8a1f', '★'], wash: ['#25d5ff', '◆'], safe: ['#5be584', '⌂'] }; let U = 1, STEM = 30; // U: markers and names shrink a little on small screens
 const up = (x, z) => topAt(x, z) + 2;
 function pins() {
   const L = []; for (const r of RACES) L.push({ t: 'race', x: r.px, z: r.pz, name: r.name, sub: r.type, id: r.id, r }); for (const t of TRAPS) L.push({ t: 'trap', x: t.x, z: t.z, name: t.name, sub: 'Speed camera', id: t.id });
-  for (const d of DRIFTS) L.push({ t: 'drift', x: d.a[0], z: d.a[1], name: d.name, sub: 'Drift zone', id: d.id }); for (const j of JUMPS) L.push({ t: 'jump', x: j.x, z: j.z, name: j.name, sub: 'Danger sign jump', id: j.id }); L.push({ t: 'home', x: -250, z: 905, name: 'Redline Festival', sub: 'Your garage', id: 'home' }); for (const q of WASH) L.push({ t: 'wash', x: q.x, z: q.z, name: 'Kirei Car Care', sub: 'Cleaning garage, ' + q.name, id: q.id });
+  for (const d of DRIFTS) L.push({ t: 'drift', x: d.a[0], z: d.a[1], name: d.name, sub: 'Drift zone', id: d.id }); for (const j of JUMPS) L.push({ t: 'jump', x: j.x, z: j.z, name: j.name, sub: 'Danger sign jump', id: j.id }); L.push({ t: 'home', x: -250, z: 905, name: 'Redline Festival', sub: 'Your garage', id: 'home' }); for (const q of WASH) L.push({ t: 'wash', x: q.x, z: q.z, name: 'Kirei Car Care', sub: 'Cleaning garage, ' + q.name, id: q.id }); for (const q of HOMES) L.push({ t: 'safe', x: q.x, z: q.z, name: 'Safe house', sub: q.name + '. Drive in to hide from the police, sleep or change cars', id: q.id });
   for (const p of L) p.y = up(p.x, p.z); return L;
 }
 const names = PLACES.map(p => ({ ...p })); let spots = [];
@@ -42,7 +42,7 @@ function draw(dt) {
   const L = PL.map(p => { spot(p); p.sx = o[0]; p.sy = o[1] - (three ? STEM : 0); p.on = !out(); p.gy = o[1]; return p; }).filter(p => p.on).sort((a, b) => a.gy - b.gy || (a === sel) - (b === sel));
   g.font = `italic 800 ${Math.round(21 * U)}px "Barlow Condensed",Arial`; g.lineJoin = 'round'; for (const p of names) { spot(p); if (out()) continue; const y = o[1] + clear(p, o[0], o[1], g); g.globalAlpha = dim(p) ? .4 : 1; g.lineWidth = 5; g.strokeStyle = 'rgba(8,9,16,.75)'; g.strokeText(p.name, o[0], y); g.fillStyle = '#fff'; g.fillText(p.name, o[0], y); } g.globalAlpha = 1;
   if (sel && !sel.t) pin(g, sel, '#38d6ff', '⚑', '#0b0d14', 14 * U);
-  for (const p of L) { const [c1, i] = PIN[p.t], done = p.t === 'race' ? save.races[p.id]?.pos === 1 : save.stars[p.id] === 3; g.globalAlpha = p !== sel && dim(p) ? .45 : 1; pin(g, p, c1, done ? '✓' : i, p.t === 'trap' || p.t === 'jump' ? '#12141c' : '#fff', (sel === p ? 18 : 14) * U); } g.globalAlpha = 1;
+  for (const p of L) { const [c1, i] = PIN[p.t], done = p.t === 'race' ? save.races[p.id]?.pos === 1 : save.stars[p.id] === 3; g.globalAlpha = p !== sel && dim(p) ? .45 : 1; pin(g, p, c1, done ? '✓' : i, p.t === 'trap' || p.t === 'jump' || p.t === 'safe' ? '#12141c' : '#fff', (sel === p ? 18 : 14) * U); } g.globalAlpha = 1;
   you(g);
 }
 function pin(g, p, c, t, ink, R) { // in 3D the marker stands on a stem, so you can see the exact spot it is about

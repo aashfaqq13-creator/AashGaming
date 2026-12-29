@@ -1,6 +1,6 @@
 // Builds the island's shape: land heights, road curves and heights, and ground types. No drawing here.
 import { clamp, lerp, smooth, noise, fbm, ridged, spline, nextFrame } from './util.js';
-import { SIZE, HALF, CELL, GRID, OUTLINES, HILLS, ZONES, ROADS, SAKURA, AUTUMN, CEDAR, BEACH, WASH } from './map.js';
+import { SIZE, HALF, CELL, GRID, OUTLINES, HILLS, ZONES, ROADS, SAKURA, AUTUMN, CEDAR, BEACH, WASH, HOMES } from './map.js';
 
 export const heights = new Float32Array(GRID * GRID);
 export const splatA = new Uint8Array(1024 * 1024 * 4); // r forest floor, g sand, b paved, a dirt
@@ -173,6 +173,14 @@ async function buildSplat(progress) {
       splatB[k * 4 + 2] = 255 * tar * clamp((1 - sand) * (1 - paved) * smooth(.9, .55, sl) * smooth(1.5, 4, y), 0, 1); splatB[k * 4 + 3] = 255 * fr * .8; }
     if (j % 128 === 127) await progress(.62 + .16 * j / 1024, 'Planting the forests'); }
 }
+
+// Level, paved ground for the safe houses. The trees and houses of the island are placed as if it was not there, so everything else stays where it was
+const pads = []; function makePads() {
+  const h = { road: null, i: 0, t: 0, lat: 0, y: 0, edge: 1e9, s: 0 }, put = (a, i, v) => pads.push([a, i, a[i], v]); for (const q of HOMES) { const c = Math.cos(q.ry), s = Math.sin(q.ry), at = (x, z) => [(x - q.x) * c - (z - q.z) * s, (x - q.x) * s + (z - q.z) * c];
+    for (let j = Math.floor((q.z - 42 + HALF) / CELL); j <= (q.z + 42 + HALF) / CELL; j++) for (let i = Math.floor((q.x - 42 + HALF) / CELL); i <= (q.x + 42 + HALF) / CELL; i++) { const x = i * CELL - HALF, z = j * CELL - HALF, [u, v] = at(x, z), d = Math.max(Math.abs(u) - 13, v - 21, -12 - v), k = j * GRID + i; if (d > 12) continue; roadAt(x, z, h); if (h.road && h.edge < 1.6 || v > 19.5) continue; put(heights, k, lerp(q.y - .02, heights[k], smooth(0, 12, d))); }
+    for (let j = Math.floor((q.z - 34 + HALF) / CELL); j <= (q.z + 34 + HALF) / CELL; j++) for (let i = Math.floor((q.x - 34 + HALF) / CELL); i <= (q.x + 34 + HALF) / CELL; i++) { const [u, v] = at((i + .5) * CELL - HALF, (j + .5) * CELL - HALF), d = Math.max(Math.abs(u) - 8.4, v - 21, -8 - v), k = j * 1024 + i, p = smooth(3.5, -1.5, d); if (p <= 0) continue; put(splatA, k * 4 + 2, Math.max(splatA[k * 4 + 2], 255 * p)); put(splatA, k * 4, splatA[k * 4] * (1 - p)); put(splatA, k * 4 + 1, splatA[k * 4 + 1] * (1 - p)); put(splatB, k * 4 + 2, splatB[k * 4 + 2] * (1 - p)); put(forest, k, forest[k] * (1 - p)); } }
+}
+export function setPads(on) { if (!pads.length) makePads(); for (const [a, i, was, is] of pads) a[i] = on ? is : was; }
 
 // Decide where roads need rails, walls and gaps in their painted lines
 function markRoads() {

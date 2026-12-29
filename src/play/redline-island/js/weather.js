@@ -3,7 +3,7 @@ import * as T from 'three';
 import { clamp, lerp, smooth, damp, noise, TAU } from './util.js';
 import { scene, camera, U, env, Q, GLOW, updateSky, LIGHT_GLSL, FOG_GLSL } from './gfx.js';
 import { land } from './world.js';
-import { WASH } from './map.js';
+import { WASH, HOMES } from './map.js';
 
 /* ---------- kinds of weather ---------- */
 // rain, snow 0-1. haze: extra fog per metre. cover: clouds. dark: how black the sky gets. gale: wind in m/s. bolt: strikes a second. cold: snow stays. t: temperature change
@@ -73,12 +73,14 @@ export function pushCar(c, dt, racing) { // returns 1 when the twister throws th
 /* ---------- rain and snow in the air ---------- */
 // Drops leave a mark in the picture's alpha that tells the smoothing step not to blur them away (see picture.js)
 const DROP = { transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor };
+// under a roof there is no rain, snow or blossom
+export const ROOFED = `bool roofed(vec3 p){ ${WASH.map(q => `if(abs(p.x-(${q.x.toFixed(1)}))<${q.ry ? 7.4 : 6.6}&&abs(p.z-(${q.z.toFixed(1)}))<${q.ry ? 6.6 : 7.4}&&p.y<${(q.y + 5).toFixed(1)}) return true;`).join(' ')} ${HOMES.map(q => `{ vec2 d=p.xz-vec2(${q.x.toFixed(1)},${q.z.toFixed(1)}); if(abs(dot(d,vec2(${Math.cos(q.ry).toFixed(4)},${(-Math.sin(q.ry)).toFixed(4)})))<8.2&&abs(dot(d,vec2(${Math.sin(q.ry).toFixed(4)},${Math.cos(q.ry).toFixed(4)})))<7.2&&p.y<${(q.y + 4.2).toFixed(1)}) return true; }`).join(' ')} return false; }`;
 let rainM, snowM; const uV = { value: new T.Vector3() }; export const petalOff = offP;
 const NR = 15000, NS = 15000;
 export function initWeather() {
   const inst = n => { const a = new Float32Array(n * 4); for (let i = 0; i < a.length; i++) a[i] = Math.random(); const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0], 3)); g.setIndex([0, 1, 2, 1, 3, 2]); g.setAttribute('a', new T.InstancedBufferAttribute(a, 4)); g.instanceCount = n; return g; };
   const add = (g, m, o) => { const q = new T.Mesh(g, new T.ShaderMaterial(m)); q.frustumCulled = false; q.renderOrder = o; q.layers.set(1); q.visible = false; scene.add(q); return q; };
-  const HEAD = 'attribute vec4 a; uniform float uTime; uniform vec3 uV,uOff,uFall; varying float vA; varying vec3 vL;' + LIGHT_GLSL + `bool roofed(vec3 p){ ${WASH.map(q => `if(abs(p.x-(${q.x.toFixed(1)}))<${q.ry ? 7.4 : 6.6}&&abs(p.z-(${q.z.toFixed(1)}))<${q.ry ? 6.6 : 7.4}&&p.y<${(q.y + 5).toFixed(1)}) return true;`).join(' ')} return false; }`; // no rain inside the cleaning garages
+  const HEAD = 'attribute vec4 a; uniform float uTime; uniform vec3 uV,uOff,uFall; varying float vA; varying vec3 vL;' + LIGHT_GLSL + ROOFED; // no rain inside the garages
   rainM = add(inst(NR), { ...DROP, uniforms: { ...U, uV, uOff: { value: offR }, uFall: { value: fall } }, vertexShader: `${HEAD} uniform float uRain; void main(){ vec3 B=vec3(44.,22.,44.); vec3 v=uFall-vec3(0.,a.w*6.,0.); vec3 p=a.xyz*B+uOff-vec3(0.,a.w*6.*uTime,0.); p=mod(p-cameraPosition+B*.5,B)-B*.5+cameraPosition; vec3 d=normalize(v-uV*.8)*(.42+length(uV)*.012+uRain*.2); vec3 c=normalize(cross(d,p-cameraPosition)); vA=(1.-position.y*.8)*(.26+.26*uRain); vL=nightLight(p)*.5; if(roofed(p)) vA=0.; float D=distance(p,cameraPosition); vA*=smoothstep(.8,3.2,D); gl_Position=projectionMatrix*viewMatrix*vec4(p-d*position.y+c*position.x*(.0045+D*.00026),1.); if(a.w>uRain*1.02) gl_Position=vec4(2.,2.,2.,1.); }`,
     fragmentShader: 'varying float vA; varying vec3 vL; uniform vec3 uHor; void main(){ gl_FragColor=vec4(uHor*1.35+vec3(.11)+max(vL,0.),clamp(vA,0.,.56)); }' }, 950);
   snowM = add(inst(NS), { ...DROP, uniforms: { ...U, uV, uOff: { value: offS }, uFall: { value: fallS }, uSnowF: { value: 0 } }, vertexShader: `${HEAD} varying vec2 vQ; uniform float uSnowF; uniform vec3 uHor,uSunCol; void main(){ vec3 B=vec3(34.,18.,34.); float ph=a.x*41.+a.z*17.; vec3 p=a.xyz*B+uOff+vec3(sin(uTime*(.7+a.w)+ph)*.5,-mod(uTime*a.w*.7,18.),cos(uTime*(.6+a.y)+ph)*.5); p=mod(p-cameraPosition+B*.5,B)-B*.5+cameraPosition;

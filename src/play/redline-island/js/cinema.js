@@ -8,14 +8,14 @@ import { save } from './state.js';
 import { lowPools } from './props.js';
 import { lowLights } from './fx.js';
 
-export const cine = { on: false, phase: '', t: 0, cool: 0, view: false, k: 1, shots: [], T: 2, hard: 0 }; let pend = null, after = null, hit = null, tx = 0, ty = 0, tz = 0, bx = 0, by = 0, bz = 0, shot = null, dir = 1;
+export const cine = { hunt: false, /* the police are after you: only the biggest crashes count */ on: false, phase: '', t: 0, cool: 0, view: false, k: 1, shots: [], T: 2, hard: 0 }; let pend = null, after = null, hit = null, tx = 0, ty = 0, tz = 0, bx = 0, by = 0, bz = 0, shot = null, dir = 1;
 let gone = false; // a car that only brushed something and drives on: no reason to stay behind
 const low = on => { lowPools(on); lowLights(on); document.body.classList.toggle('cine', on); look.dof = 0; if (!on) { look.vignette = .24; look.film = 0; } };
 const BEFORE = .2, RUN = .62, OUT = .65, trail = [], calm = matchMedia('(prefers-reduced-motion: reduce)'); // seconds of driving shown again, and how long that takes on screen
 export function remember(c, dt) { trail.push([dt, c.x, c.y, c.z, c.yaw, c.pitch, c.roll, c.up || 0, c.nose || 0, c.lean || 0]); if (trail.length > 60) trail.shift(); }
 export const forgetTrail = () => { trail.length = 0; };
 // is this knock worth it? hits: what the car ran into just now
-export function wanted(hits, race) { const s = save.set.ccam; if (cine.on || cine.cool > 0 || s === 'off' || s === 'free' && (race || calm.matches) || trail.length < 6) return null; let b = null; for (const e of hits) if (e.x !== undefined && e.v > (e.o ? 7 : 8.5) && (!b || e.v > b.v)) b = e; return b; }
+export function wanted(hits, race) { const s = save.set.ccam; if (cine.on || cine.cool > 0 || s === 'off' || s === 'free' && (race || calm.matches) || trail.length < 6) return null; let b = null; for (const e of hits) if (e.x !== undefined && e.v > (e.o ? 7 : 8.5) * (cine.hunt ? 1.6 : 1) && (!b || e.v > b.v)) b = e; return b; }
 // can the camera see this spot? walls, trunks and hills are in the way
 function sees(x, y, z, X, Y, Z) { const d = Math.hypot(X - x, Z - z), n = Math.ceil(d / .45); for (let i = 0; i < n; i++) { const f = i / n; if ((1 - f) * d < 1.5) break; const px = lerp(x, X, f), pz = lerp(z, Z, f), py = lerp(y, Y, f); if (land(px, pz) > py - .1) return false; let bad = false; collide(px, pz, .14, py, (a, b, c, o) => { if (!o.brk) bad = true; }); if (bad) return false; } return true; }
 // how far a spot is from a car's body, 0 when it is inside
@@ -25,7 +25,7 @@ function places(c, e) { // every way round the car, near and far, low and high; 
 export function begin(c, e, hits, impact) { // impact: what to do at the moment it hits
   const L = places(c, e), one = L[0], two = L.find(p => one && Math.abs(angDiff(p.a, one.a)) > .5 && Math.abs(angDiff(p.a, one.a)) < 1.15 && p.r < 7.5 && p.s > one.s - 1); if (!one) { impact(); cine.cool = 4; return; } hit = { ...e }; pend = impact; cine.hard = smooth(8, 22, e.v); Object.assign(cine, { on: true, view: true, phase: 'before', t: 0, k: 0, T: lerp(2.4, 3.8, cine.hard), shots: two && cine.hard > .3 ? [one, two] : [one] }); dir = Math.random() < .5 ? 1 : -1; shot = null; tx = bx = c.x; by = c.y; ty = by + .55; tz = bz = c.z; low(true);
 }
-export function stop(quiet) { if (pend) { const f = pend; pend = null; f(); } if (!cine.on) return; Object.assign(cine, { on: false, view: false, phase: '', k: 1, cool: 4 }); low(false); if (!quiet) { after?.(); cutCamera(); } }
+export function stop(quiet) { if (pend) { const f = pend; pend = null; f(); } if (!cine.on) return; Object.assign(cine, { on: false, view: false, phase: '', k: 1, cool: cine.hunt ? 14 : 4 }); low(false); if (!quiet) { after?.(); cutCamera(); } }
 export const back = f => { after = f; }; // how to get the driving camera back
 // once a frame, before the driving. Gives back how fast time runs: 1 = normal
 export function runTime(dt) {

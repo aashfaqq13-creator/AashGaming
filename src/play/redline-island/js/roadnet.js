@@ -7,6 +7,11 @@ export function buildNet() {
   base = []; N = 0; for (const r of roads) { base.push(N); N += r.n; } const add = (a, b) => { (links.get(a) || links.set(a, []).get(a)).push(b); (links.get(b) || links.set(b, []).get(b)).push(a); };
   for (let a = 0; a < roads.length; a++) for (let b = a + 1; b < roads.length; b++) { const A = roads[a], B = roads[b]; let last = -99; for (let i = 0; i < B.n; i++) { let bd = 1e9, bk = 0; for (let j = 0; j < A.n; j++) { const d = (A.x[j] - B.x[i]) ** 2 + (A.z[j] - B.z[i]) ** 2; if (d < bd) { bd = d; bk = j; } else if (d > 90000) j += 50; } if (bd < 6 && i - last > 14) { let q = i, qd = bd; for (let k = i; k < Math.min(B.n, i + 6); k++) { const d = (A.x[bk] - B.x[k]) ** 2 + (A.z[bk] - B.z[k]) ** 2; if (d < qd) { qd = d; q = k; } } add(base[a] + bk, base[b] + q); last = i; } } }
 }
+// Where a way turns off from one road into another: how far along it, and to which side (1 left, 2 right)
+export function turnsOn(P, ids) {
+  const out = []; let g = 0; const back = Math.round(15 / P.step); for (let k = 0; k < ids.length; k++) { const [r, i] = road(ids[k]); g = nearestIndex(P, r.x[i], r.z[i], g, 6); if (k + 1 >= ids.length || road(ids[k + 1])[0] === r) continue; const a = P.w(g - back), b = P.w(g + back), d = Math.atan2(P.tx[b], P.tz[b]) - Math.atan2(P.tx[a], P.tz[a]), t = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(t) > .5 && (!out.length || g * P.step - out[out.length - 1].s > 12)) out.push({ s: g * P.step, side: t > 0 ? 1 : 2 }); }
+  return out;
+}
 const next = (id, out) => { out.length = 0; const [r, i] = road(id), b = id - i; if (i + 1 < r.n) out.push(id + 1); else if (r.closed) out.push(b); if (i > 0) out.push(id - 1); else if (r.closed) out.push(b + r.n - 1); const l = links.get(id); if (l) out.push(...l); return out; };
 export function nodeAt(x, z) { let best = 1e12, id = 0; roads.forEach((r, q) => { const i = nearestOn(r, x, z), d = (r.x[i] - x) ** 2 + (r.z[i] - z) ** 2; if (d < best) { best = d; id = base[q] + i; } }); return id; }
 export function shortest(a, b, dirt = false) { // Dijkstra with a small heap
@@ -28,5 +33,6 @@ export function makePath(ids, { closed = false, grip = 1.25, line = true, step =
   return o;
 }
 export function routeVia(points, opt = {}) { const ids = []; for (let i = 1; i < points.length; i++) { const s = shortest(nodeAt(...points[i - 1]), nodeAt(...points[i]), opt.dirt); if (i > 1) s.shift(); for (const u of s) { if (ids.length > 1 && ids[ids.length - 2] === u) { ids.pop(); continue; } ids.push(u); } } return makePath(ids, opt); }
+export const nodeXZ = id => { const [r, i] = road(id); return [r.x[i], r.z[i], r, i]; };
 export function wander(id, dir, len, rnd) { const ids = [id], o = []; let prev = -1, cur = id, d = 0; for (; d < len;) { next(cur, o); const [r, i] = road(cur); let c = o.filter(v => v !== prev && !ids.slice(-6).includes(v) && road(v)[0].kind !== 'dirt'); if (prev < 0) { const f = c.filter(v => road(v)[0] === r && (dir > 0 ? v > cur || v === cur - i : v < cur || v === cur - i + r.n - 1)); if (f.length) c = f; } if (!c.length) break; const same = c.find(v => road(v)[0] === r && Math.sign(v - cur) === Math.sign(cur - prev)); let v = same !== undefined && rnd() < .72 ? same : c[Math.floor(rnd() * c.length)]; prev = cur; cur = v; ids.push(v); d += r.step; } return ids; }
 export function nearestIndex(P, x, z, guess = -1, span = 40) { let b = 0, bd = 1e12; if (guess < 0) { for (let i = 0; i < P.n; i++) { const d = (P.x[i] - x) ** 2 + (P.z[i] - z) ** 2; if (d < bd) { bd = d; b = i; } } } else for (let j = -8; j <= span; j++) { const i = P.w(guess + j), d = (P.x[i] - x) ** 2 + (P.z[i] - z) ** 2; if (d < bd) { bd = d; b = i; } } return b; }

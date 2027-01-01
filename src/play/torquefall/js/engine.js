@@ -120,7 +120,7 @@ export class Bank {
   tell(d) { if (d.t === 'car') this.m[d.i] = d.id ? Object.assign(new Motor(d.id, this.sr, d.red, d.lite), { rpm: d.rpm || 0, tRpm: d.rpm || 0 }) : null; else if (d.t === 'shift') this.m[d.i]?.shift(d.up); else for (let i = 0; i < d.v.length; i += 7) { const m = this.m[d.v[i]]; if (m) [m.tRpm, m.tThr, m.want, m.gT, m.pan, m.front] = d.v.slice(i + 1, i + 7); } }
   fill(L, R) { for (const m of this.m) if (m && (m.gT > .0005 || m.g > .0005)) m.run(L, R, L.length); for (let i = 0; i < L.length; i++) if (!(Math.abs(L[i]) < 8 && Math.abs(R[i]) < 8)) L[i] = R[i] = 0; }
 }
-if (typeof registerProcessor === 'function') registerProcessor('redline-engines', class extends AudioWorkletProcessor {
+if (typeof registerProcessor === 'function') registerProcessor('torquefall-engines', class extends AudioWorkletProcessor {
   constructor() { super(); this.b = new Bank(sampleRate); this.port.onmessage = e => this.b.tell(e.data); }
   process(_, [o]) { this.b.fill(o[0], o[1] || o[0]); return true; }
 });

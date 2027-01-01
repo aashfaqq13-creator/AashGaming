@@ -14,7 +14,7 @@ export async function loadPosters() {
   sheet = new T.CanvasTexture(c); sheet.colorSpace = T.SRGBColorSpace; sheet.anisotropy = Math.max(4, Q.aniso);
   await Promise.all(names.map(async (n, i) => { const x = i % COLS * w, y = Math.floor(i / COLS) * h, im = new Image(); im.src = POSTERS[n];
     try { await Promise.race([im.decode(), new Promise((_, no) => setTimeout(no, 9000))]); const k = Math.max(w / im.width, h / im.height), sw = w / k, sh = h / k; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); }
-    catch { g.fillStyle = '#e8232f'; g.fillRect(x, y, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `italic 900 ${h * .24}px "Arial Black",Arial,sans-serif`; g.fillText('REDLINE ISLAND', x + w / 2, y + h / 2, w * .86); } })); // no picture: the festival's name instead
+    catch { g.fillStyle = '#e8232f'; g.fillRect(x, y, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `italic 900 ${h * .24}px "Arial Black",Arial,sans-serif`; g.fillText('TORQUEFALL', x + w / 2, y + h / 2, w * .86); } })); // no picture: the festival's name instead
   sheet.needsUpdate = true;
 }
 // Printed paper: faint joints between the sheets, rain streaks, and after dark the four lamps below shining up

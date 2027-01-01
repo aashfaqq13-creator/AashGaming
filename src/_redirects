@@ -1,0 +1,5 @@
+# Old addresses that now live somewhere else (read by Cloudflare Pages). One per line: old, new, 301 = moved for good
+/play/redline-island /play/torquefall/ 301
+/play/redline-island/ /play/torquefall/ 301
+/play/redline-island/index.html /play/torquefall/ 301
+/img/redline-island.jpg /img/torquefall.jpg 301

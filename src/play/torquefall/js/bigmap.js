@@ -11,7 +11,7 @@ const PIN = { race: ['#ff2f4e', '⚑'], trap: ['#ffd23f', 'V'], drift: ['#a77bff
 const up = (x, z) => topAt(x, z) + 2;
 function pins() {
   const L = []; for (const r of RACES) L.push({ t: 'race', x: r.px, z: r.pz, name: r.name, sub: r.type, id: r.id, r }); for (const t of TRAPS) L.push({ t: 'trap', x: t.x, z: t.z, name: t.name, sub: 'Speed camera', id: t.id });
-  for (const d of DRIFTS) L.push({ t: 'drift', x: d.a[0], z: d.a[1], name: d.name, sub: 'Drift zone', id: d.id }); for (const j of JUMPS) L.push({ t: 'jump', x: j.x, z: j.z, name: j.name, sub: 'Danger sign jump', id: j.id }); L.push({ t: 'home', x: -250, z: 905, name: 'Redline Festival', sub: 'Your garage', id: 'home' }); for (const q of WASH) L.push({ t: 'wash', x: q.x, z: q.z, name: 'Kirei Car Care', sub: 'Cleaning garage, ' + q.name, id: q.id }); for (const q of HOMES) L.push({ t: 'safe', x: q.x, z: q.z, name: 'Safe house', sub: q.name + '. Drive in to hide from the police, sleep or change cars', id: q.id });
+  for (const d of DRIFTS) L.push({ t: 'drift', x: d.a[0], z: d.a[1], name: d.name, sub: 'Drift zone', id: d.id }); for (const j of JUMPS) L.push({ t: 'jump', x: j.x, z: j.z, name: j.name, sub: 'Danger sign jump', id: j.id }); L.push({ t: 'home', x: -250, z: 905, name: 'Torquefall Festival', sub: 'Your garage', id: 'home' }); for (const q of WASH) L.push({ t: 'wash', x: q.x, z: q.z, name: 'Kirei Car Care', sub: 'Cleaning garage, ' + q.name, id: q.id }); for (const q of HOMES) L.push({ t: 'safe', x: q.x, z: q.z, name: 'Safe house', sub: q.name + '. Drive in to hide from the police, sleep or change cars', id: q.id });
   for (const p of L) p.y = up(p.x, p.z); return L;
 }
 const names = PLACES.map(p => ({ ...p })); let spots = [];
@@ -25,7 +25,7 @@ function mode(on) { three = on; if (on !== view.on) on ? enter(me) : leave(); $(
 const TOUCH = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 const hint = () => !three ? 'Click anywhere to set a route, or pick a marker. Drag to move, scroll to zoom.' : TOUCH ? 'Tap anywhere to set a route, or pick a marker. Drag to move. Use two fingers to zoom, turn and tilt.' : 'Click anywhere to set a route, or pick a marker. Drag to move, scroll to zoom, and hold the right mouse button to turn and tilt.';
 function side() {
-  const s = sel, e = $('bm-side'); if (!s) { e.innerHTML = `<h2>Redline Island</h2><p>${hint()}</p>${spots.length ? '<p class="key"><i style="background:#ffc933"></i>Coins<i style="background:#4a9bff"></i>Boost bottles<i style="background:#27e0ff"></i>Boost pads</p>' : ''}<button class="alt" data-a="close">Back to driving</button>`; return; }
+  const s = sel, e = $('bm-side'); if (!s) { e.innerHTML = `<h2>Torquefall</h2><p>${hint()}</p>${spots.length ? '<p class="key"><i style="background:#ffc933"></i>Coins<i style="background:#4a9bff"></i>Boost bottles<i style="background:#27e0ff"></i>Boost pads</p>' : ''}<button class="alt" data-a="close">Back to driving</button>`; return; }
   const st = save.stars[s.id], rc = save.races[s.id]; e.innerHTML = `<h2>${esc(s.name)}</h2><p>${esc(s.sub || '')}${s.r ? '. ' + esc(s.r.blurb) : ''}${st ? '<br>Best: ' + '★'.repeat(st) : ''}${rc ? '<br>Best finish: ' + rc.pos + (rc.pos === 1 ? 'st' : rc.pos === 2 ? 'nd' : rc.pos === 3 ? 'rd' : 'th') : ''}</p><button data-a="route">Set route</button>${s.t ? '<button class="alt" data-a="travel">Fast travel here</button>' : ''}<button class="alt" data-a="close">Back to driving</button>`;
 }
 

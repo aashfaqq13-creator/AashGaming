@@ -1,4 +1,4 @@
-/* Redline Island: heads-up display and menus */
+/* Torquefall: heads-up display and menus */
 :root{color-scheme:dark;--ink:#f5f6fa;--mut:#aeb4c4;--bg:#0b0d14;--red:#ff2f4e;--hot:#ff7a2f;--yel:#ffd23f;--cy:#38d6ff;--pan:rgba(10,12,20,.72);--cond:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:Barlow,system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);-webkit-user-select:none;user-select:none;touch-action:none}

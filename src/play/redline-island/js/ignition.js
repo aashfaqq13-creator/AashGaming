@@ -4,10 +4,10 @@ import { setEngine, engines, engineShift, engineRoom, starter, fx as snd } from 
 import { env, camera, Q } from './gfx.js';
 
 const CATCH = .64, READY = 1; // seconds into the starter recording: the engine fires, the car can drive off
-const PACE = { hayatez: 1.1, maddox: .92, toro: 1.04, slx: .9, goblin: 1.07, spyder: 1.03, gtx: 1.05, novanta: 1.02, vortice: 1.08, gp8: 1.22, vercetti: .86, uno: .97, xzero: 1.2 }; // small engines spin up quicker than big ones
+const PACE = { hayatez: 1.1, maddox: .92, toro: 1.04, slx: .9, goblin: 1.07, spyder: 1.03, gtx: 1.05, novanta: 1.02, vortice: 1.08, gp8: 1.22, vercetti: .86, uno: .97, xzero: 1.2, centuria: 1.05, aperta: 1.05 }; // small engines spin up quicker than big ones
 export const key = { s: 'off', t: 0, lights: 0 }; // s: off, start or on. lights: 0-1, the lamps go out with the engine
 let stop = null; const pace = c => PACE[c.spec.id] || 1;
-export function turnOn(c, quick = false) { if (key.s === 'on' || key.s === 'start' && !quick) return; stop?.(); stop = null; key.t = 0; if (quick) { key.s = 'on'; c.rpm = Math.max(c.rpm, 950); c.dead = false; } else { key.s = 'start'; stop = starter(pace(c), .85); } }
+export function turnOn(c, quick = false) { if (key.s === 'on' || key.s === 'start' && !quick) return; stop?.(); stop = null; key.t = 0; if (c.spec.ev && !quick) { key.s = 'on'; c.dead = false; snd.evOn(); } else if (quick) { key.s = 'on'; c.rpm = Math.max(c.rpm, 950); c.dead = false; } else { key.s = 'start'; stop = starter(pace(c), .85); } }
 export function turnOff(quiet = false) { if (key.s === 'off') return; stop?.(); stop = null; key.s = 'off'; key.t = 0; if (!quiet) snd.ticks(); }
 // Before the car moves: no engine, no push. auto: the gas pedal starts the car by itself
 export function ignite(dt, c, inp, auto) {

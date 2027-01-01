@@ -7,7 +7,7 @@ const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = 
 const even = n => Array.from({ length: n }, (_, i) => [i * 720 / n, i % 2]);
 const FIRE = {
   v6: even(6), v6f1: [0, 90, 240, 330, 480, 570].map((d, i) => [d, i % 2]), v8flat: even(8), v10: even(10), v12: even(12), w16: even(16),
-  v8cross: [0, 1, 1, 0, 1, 0, 0, 1].map((b, i) => [i * 90, b]), // the uneven left and right beat of a muscle car
+  i6: even(6).map(([d]) => [d, 0]), v8cross: [0, 1, 1, 0, 1, 0, 0, 1].map((b, i) => [i * 90, b]), // the uneven left and right beat of a muscle car
 };
 // pipe, tail: metres of exhaust pipe. head: how unequal the first pipes are (rough) in metres. rasp: gas noise. open: how little silencer there is. note: [Hz, dB, width] tones of the body and airbox
 // bright: extra high notes. air: intake roar, mech: valves and gears at idle, turbo and blower: whistle, pop: crackle when you lift off, lump: how uneven the idle is, drive: grit at full throttle
@@ -25,6 +25,10 @@ export const VOICES = {
   vercetti: { gain: 1.3, f: 'w16', pipe: [1.75, 1.86], tail: .9, head: .22, rasp: .5, open: .55, note: [[88, 6, 1], [270, 4, 1], [1000, 3, 1.1]], air: .55, mech: .5, turbo: 1.3, pop: .6, lump: .12, drive: 1.9 },
   uno: { f: 'v8flat', pipe: [1.25, 1.33], tail: .6, head: .2, rasp: .65, open: .82, note: [[210, 4, 1], [900, 5, 1.1], [2500, 4, 1.2]], air: .5, mech: .5, turbo: 1.1, pop: 1.1, lump: .18, drive: 2.1 },
   xzero: { gain: .9, bright: 1.5, f: 'v6', pipe: [.58, .62], tail: .36, head: .05, rasp: .6, open: 1.05, note: [[600, 3, 1], [1900, 6, 1.1], [4200, 6, 1.1]], air: .7, mech: .5, whine: 1, turbo: .8, pop: .8, lump: .1, drive: 2.3 },
+  centuria: { bright: 1.5, f: 'v12', pipe: [.98, 1.07], tail: .48, head: .11, rasp: .54, open: .9, note: [[390, 4, 1], [1380, 6, 1.1], [3200, 5, 1.1]], air: .85, mech: .6, pop: 1.1, lump: .14, drive: 2 },
+  aperta: { bright: 1.5, f: 'v12', pipe: [.97, 1.06], tail: .46, head: .11, rasp: .56, open: .94, note: [[395, 4, 1], [1420, 6, 1.1], [3300, 5, 1.1]], air: .95, mech: .6, pop: 1.1, lump: .14, drive: 2 },
+  // electric: k: hum for every turn of the motor, low: how much deep growl is mixed in, air: inverter hiss
+  citybus: { ev: 1, k: 11, low: .3, air: .3, gain: 1.75 },
 };
 
 class Peak { // one adjustable tone (a peaking filter)
@@ -36,6 +40,7 @@ const N = 4096, MASK = N - 1, GAS = 520; // GAS: speed of sound in hot exhaust g
 export class Motor {
   constructor(id, sr, red = 8000, lite = false) {
     const v = VOICES[id] || VOICES.gtx; this.v = v; this.sr = sr; this.red = red; this.lite = lite; let s = 7; for (const c of id) s = (s * 31 + c.charCodeAt(0)) >>> 0; this.seed = s | 1;
+    if (v.ev) { Object.assign(this, { rpm: 0, load: 0, thr: 0, tRpm: 0, tThr: 0, on: 0, want: 0, front: 0, g: 0, gT: 0, pan: 0, p1: 0, p2: 0, p3: 0, n1: 0, lp1: 0, lp2: 0 }); return; }
     const F = FIRE[v.f], n = F.length; this.n = n; this.off = new Float32Array(n); this.bank = new Uint8Array(n); this.P = new Float32Array(n); this.last = new Float32Array(n).fill(1); this.size = new Float32Array(n); this.dly = new Float32Array(n);
     F.forEach(([d, b], i) => { this.off[i] = 1 - d / 720; this.bank[i] = b; this.size[i] = (this.rnd() - .5) * 2; this.dly[i] = (.12 + v.head * this.rnd()) / GAS * sr; });
     this.pipe = [new Float32Array(N), new Float32Array(N)]; this.tailB = [new Float32Array(N), new Float32Array(N)]; this.w = 0; this.D = v.pipe.map(L => 2 * L / GAS * sr); this.Dt = [2 * v.tail / GAS * sr, 2 * v.tail * 1.04 / GAS * sr];
@@ -44,10 +49,21 @@ export class Motor {
     this.ph = 0; this.rpm = 0; this.load = 0; this.thr = 0; this.tRpm = 0; this.tThr = 0; this.on = 0; this.want = 0; this.front = 0; this.wob = 0; this.wobT = 0; this.cut = 0; this.bark = 0; this.heat = 0; this.spool = 0; this.bov = 0; this.tph = this.bph = this.gph = 0; this.n1 = this.n2 = this.n3 = this.n4 = 0; this.tick = 0; this.lim = 0; this.crk = 0; this.g = 0; this.gT = 0; this.nz = 0; this.v0 = 0; this.pan = 0; this.pops = 0;
   }
   rnd() { let x = this.seed; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.seed = x; return (x >>> 0) / 4294967296; }
-  shift(up) { if (up) { this.cut = .055; this.bark = 1; } else this.bark = Math.max(this.bark, .5); }
+  shift(up) { if (this.v.ev) return; if (up) { this.cut = .055; this.bark = 1; } else this.bark = Math.max(this.bark, .5); }
+  // An electric motor: a hum that climbs with speed, a growl under power, and a whistle when it slows down and charges
+  hum(L, R, n) {
+    const v = this.v, dt = 1 / this.sr, k1 = 1 - Math.exp(-dt / .03), kt = 1 - Math.exp(-dt / .05), near = .7 + .3 * this.front; let rel = 0;
+    for (let i = 0; i < n; i++) {
+      this.rpm += (this.tRpm - this.rpm) * k1; this.thr += (this.tThr - this.thr) * kt; this.on += (this.want - this.on) * k1; this.g += (this.gT - this.g) * k1; this.load += (this.thr * this.on - this.load) * kt; rel = this.rpm / this.red; const f = Math.max(18, this.rpm / 60 * v.k);
+      this.p1 += f * dt; if (this.p1 >= 1) this.p1 -= 1; this.p2 += f * .1253 * dt; if (this.p2 >= 1) this.p2 -= 1; this.p3 += f * 2.508 * dt; if (this.p3 >= 1) this.p3 -= 1; const W = this.rnd() * 2 - 1, go = Math.min(1, rel * 9), pull = .3 + .7 * this.load, lift = (1 - this.load) * go;
+      let hum = (Math.sin(TAU * this.p1) + .42 * Math.sin(TAU * 2 * this.p1 + .6) + .2 * Math.sin(TAU * 3 * this.p1)) * .05 * pull * go * (1 - .45 * rel); hum += Math.sin(TAU * this.p3) * .014 * (lift + .35 * this.load) * go;
+      const saw = (this.p2 * 2 - 1) + .6 * (((this.p2 * 1.5) % 1) * 2 - 1); this.lp1 += (saw - this.lp1) * (.02 + .1 * this.load * rel); this.lp2 += (this.lp1 - this.lp2) * .09; const low = Math.tanh(this.lp2 * 2.2) * .2 * v.low * (.15 + .85 * this.load) * go; this.n1 += (W - this.n1) * .35; const hiss = (W - this.n1) * .012 * v.air * this.load * go;
+      const x = (hum + low + hiss) * v.gain * 2.1 * near * this.on * this.g; L[i] += x * (this.pan > 0 ? 1 - this.pan * .75 : 1); R[i] += x * (this.pan < 0 ? 1 + this.pan * .75 : 1);
+    }
+  }
   // Add n samples to L and R
   run(L, R, n) {
-    const v = this.v, sr = this.sr, dt = 1 / sr, cyl = this.n, red = this.red, k1 = 1 - Math.exp(-dt / .014), kt = 1 - Math.exp(-dt / .03), kg = 1 - Math.exp(-dt / .03), pw = 8 / cyl; // pw: many small cylinders are as loud as a few big ones
+    if (this.v.ev) return this.hum(L, R, n); const v = this.v, sr = this.sr, dt = 1 / sr, cyl = this.n, red = this.red, k1 = 1 - Math.exp(-dt / .014), kt = 1 - Math.exp(-dt / .03), kg = 1 - Math.exp(-dt / .03), pw = 8 / cyl; // pw: many small cylinders are as loud as a few big ones
     // slow things, once a block
     const T = n * dt, rel = clamp(this.rpm / red, 0, 1.05); this.wobT -= T; if (this.wobT < 0) { this.wobT = .05 + this.rnd() * .1; this.wob = (this.rnd() - .5) * 2; }
     const hard = this.thr > .5 ? 1 : 0; this.heat = hard && rel > .4 ? Math.min(1, this.heat + T * 1.6) : Math.max(0, this.heat - T * (this.thr < .12 ? .55 : .9));

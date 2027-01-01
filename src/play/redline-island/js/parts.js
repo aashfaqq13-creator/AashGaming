@@ -23,6 +23,8 @@ const CUT = {
   vercetti: { f: [1.74, .5], b: [1.88, .56], h: [1.12, 1.94, .5, .83, .69], m: [.9, .8, .94, .3, .55] },
   uno: { f: [1.68, .43], b: [1.92, .47], h: [1.12, 1.86, .5, .88, .62], m: [.8, .75, .97, .18, .47] },
   xzero: { f: [2.06, .33], w: [.62, 2.02, .56], race: 1 },
+  centuria: { f: [1.78, .46], b: [1.96, .56], h: [1.3, 2.05, .5, .8, .62], w: [.865, 1.98, 9], m: [.9, .7, .92, .42, .76] },
+  aperta: { f: [1.78, .46], b: [1.96, .56], h: [1.3, 2.05, .5, .8, .62], w: [.865, 1.98, 9], m: [.9, .7, .92, .42, .76] },
 };
 const NO = 99, table = {}; // the same numbers, packed for the graphics card
 export function cutsOf(id) { return table[id] ||= (() => { const c = CUT[id] || {}, f = c.f || [NO, 0], b = c.b || [NO, 0], h = c.h || [NO, NO, 0, 0, 0], w = c.w || [NO, NO, 0], m = c.m || [NO, 0, 0, 0, 0]; return { value: [new T.Vector4(f[0], f[1], b[0], b[1]), new T.Vector4(h[0], h[1], h[2], 0), new T.Vector4(h[3] - .085, h[4] - .085, w[0], w[1]), new T.Vector4(m[0], m[1], m[2], w[2]), new T.Vector4(m[3], m[4], w[3] ?? NO, w[4] ?? NO)], c }; })(); }

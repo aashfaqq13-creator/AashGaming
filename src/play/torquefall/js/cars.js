@@ -10,7 +10,7 @@ import { newDents, dentShadow, MANY, FEW } from './dents.js';
 import { cutsOf, makeGuts, readyPieces } from './parts.js';
 import { ground, gInfo, land, roadAt } from './world.js';
 import { splatA } from './world.js';
-import { SIZE, HALF, WASH, HOMES, CITY } from './map.js';
+import { HALF, HX, CX, CELL, WASH, HOMES, CITY } from './map.js';
 import { rampHeight, smash } from './props.js';
 import { smashTree } from './flora.js';
 import { collide } from './solid.js';
@@ -142,7 +142,7 @@ export function surfaceAt(x, z, y) { // what the tyres are standing on
   if (rampHeight(x, z) > -1e8) { surf.name = 'road'; surf.grip = 1; surf.drag = 0; surf.rough = 0; return surf; }
   roadAt(x, z, gInfo); const wet = env.wet, ice = env.white; if (gInfo.road && gInfo.edge < .6) { const d = gInfo.road.kind === 'dirt'; surf.name = d ? 'dirt' : 'road'; surf.grip = d ? .74 - wet * .06 - ice * .08 : 1 - wet * .17 - ice * .2; surf.drag = d ? .25 : 0; surf.rough = d ? .5 : 0; return surf; }
   if (Math.abs(z - strip.z) < strip.hw && x > strip.x0 && x < strip.x1 || z > 1698 && z < 1773 && x > -440 && x < 900) { surf.name = 'road'; surf.grip = 1 - wet * .17 - ice * .2; surf.drag = 0; surf.rough = 0; return surf; }
-  const i = clamp(Math.floor((z + HALF) / SIZE * 1024), 0, 1023) * 1024 + clamp(Math.floor((x + HALF) / SIZE * 1024), 0, 1023), s = splatA[i * 4 + 1], p = splatA[i * 4 + 2]; if (p > 130) { surf.name = 'road'; surf.grip = .97 - wet * .15 - ice * .2; surf.drag = 0; surf.rough = 0; } else if (s > 120) { surf.name = 'sand'; surf.grip = .6; surf.drag = 1.4; surf.rough = .5; } else { surf.name = 'grass'; surf.grip = .66 - wet * .1 - ice * .06; surf.drag = .7; surf.rough = .8; } return surf;
+  const i = clamp(Math.floor((z + HALF) / CELL), 0, 1023) * CX + clamp(Math.floor((x + HX) / CELL), 0, CX - 1), s = splatA[i * 4 + 1], p = splatA[i * 4 + 2]; if (p > 130) { surf.name = 'road'; surf.grip = .97 - wet * .15 - ice * .2; surf.drag = 0; surf.rough = 0; } else if (s > 120) { surf.name = 'sand'; surf.grip = .6; surf.drag = 1.4; surf.rough = .5; } else { surf.name = 'grass'; surf.grip = .66 - wet * .1 - ice * .06; surf.drag = .7; surf.rough = .8; } return surf;
 }
 const beneath = { road: null, i: 0, t: 0, lat: 0, y: 0, edge: 1e9, s: 0 };
 // Roads are drawn a few centimetres above the ground the wheels feel. This is how much, so tyres stand on the road and not in it

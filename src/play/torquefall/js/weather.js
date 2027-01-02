@@ -37,9 +37,9 @@ function pickNext() {
 }
 const near = (a, b, up, down) => a + clamp(b - a, -down, up);
 export function updateWeather(dt, racing) {
-  const W = weather; if (W.auto) {
+  const W = weather, warm = Math.abs(player.x) > 2620; if (W.auto) { if (warm && KINDS[W.kind].cold) { W.kind = 'rain'; W.next = 70; } // it never snows on the volcano or in the jungle, unless you ask for it
     if (racing) { if (W.kind === 'cyclone') W.kind = 'rain'; if (W.kind === 'blizzard') W.kind = 'snow'; } // no monsters during a race unless they were asked for
-    else if ((W.next -= dt) <= 0) { W.kind = pickNext(); const [a, b] = KINDS[W.kind].secs; W.next = a + Math.random() * (b - a); W.news = NEWS[W.kind] || null; if (W.kind === 'cyclone') tw.paid = false; } }
+    else if ((W.next -= dt) <= 0) { W.kind = pickNext(); if (warm && KINDS[W.kind].cold) W.kind = 'rain'; const [a, b] = KINDS[W.kind].secs; W.next = a + Math.random() * (b - a); W.news = NEWS[W.kind] || null; if (W.kind === 'cyclone') tw.paid = false; } }
   V.rain = near(V.rain, want('rain'), dt / 11, dt / 14); V.snow = near(V.snow, want('snow'), dt / 11, dt / 12); V.haze = damp(V.haze, want('haze'), .16, dt); V.cover = damp(V.cover, want('cover'), .14, dt); V.dark = damp(V.dark, want('dark'), .16, dt); V.gale = damp(V.gale, want('gale'), .2, dt); V.bolt = want('bolt') * V.dark; if (want('cyc') && !V.cyc) spawn(); V.cyc = near(V.cyc, want('cyc'), dt / 9, dt / 9);
   // snow settles, then melts and leaves the roads wet
   if (V.snow > .05) env.white = Math.min(1, env.white + dt * V.snow / 46); else if (!want('cold')) env.white = Math.max(0, env.white - dt * (1 + env.rain * 2) / 80);

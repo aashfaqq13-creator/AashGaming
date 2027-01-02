@@ -2,6 +2,7 @@
 import { clamp, lerp, smooth, angDiff } from './util.js';
 import { scene, camera, env, U, Q, readyModel } from './gfx.js';
 import { CARS, Vehicle, buildCar, fileOf, setLamps, setSigns, groundAt, kerbAt } from './cars.js';
+import { KMH, MPH } from './map.js';
 import { roadAt, land } from './world.js';
 import { nodeAt, nodeXZ, shortest, makePath, nearestIndex, wander } from './roadnet.js';
 import { collide } from './solid.js';
@@ -15,8 +16,6 @@ import { fx as snd, sirens } from './audio.js';
 import { $, txt, show, toast } from './hud.js';
 
 /* ---------- the rules ---------- */
-// Speed limits by kind of road, km/h and mph. The numbers painted on the roads are the same (marks.js)
-const KMH = { city: 60, pass: 60, road: 80, highway: 100 }, MPH = { city: 40, pass: 40, road: 50, highway: 60 };
 const LAW = { // what they say, stars for the first time, how much worse it makes a chase
   speed: ['Speeding', 1, .06], red: ['You ran a red light', 1, .3], path: ['Driving on the pavement', 1, .3], hit: ['You hit a car', .4, .35], cop: ['You hit a police car', 2, .34], block: ['You broke a road block', 0, .3],
 };
@@ -75,7 +74,7 @@ function stars(why) { const s = clamp(Math.floor(W.heat), 1, 5); if (s > W.stars
 export function struck(e) { const o = e.o; if (!o || !active()) return; const mine = -(car.vx0 * e.nx + car.vz0 * e.nz), theirs = (o.vx || 0) * e.nx + (o.vz || 0) * e.nz; if (o.cop) { const u = o.cop; if (o === u.v) u.hp -= Math.max(0, e.v - 3) * 1.6; if (e.v > 6 && mine > theirs + 3) offence('cop', u); } else if (e.v > 5 && mine > theirs + 1) offence('hit'); } // theirs: how fast they were coming at you
 
 function rules(dt, c) {
-  roadAt(c.x, c.z, RH); const r = RH.road && RH.edge < 1 ? RH.road : null, mph = save.set.units === 'mph', lim = r && r.kind !== 'dirt' ? (mph ? MPH : KMH)[r.kind] || 0 : 0; W.limit = lim; const v = c.speed * (mph ? 2.23694 : 3.6); W.over = lim > 0 && v > lim * 1.25 + (mph ? 7 : 12); fast = W.over ? fast + dt : 0; if (fast > .45 && (!W.stars || W.over && v > lim * 1.8)) offence('speed');
+  roadAt(c.x, c.z, RH); const r = RH.road && RH.edge < 1 ? RH.road : null, mph = save.set.units === 'mph', lim = r && r.kind !== 'dirt' ? (mph ? MPH : KMH)[r.kind] || 0 : 0; W.limit = lim; const v = c.speed * (mph ? 2.23694 : 3.6); W.over = lim > 0 && v > lim * 1.25 + (mph ? 7 : 12); fast = W.over ? fast + dt : 0; if (fast > .45 && (!W.stars || W.over && v > lim * 1.5)) offence('speed');
   // red lights: only the moment you drive into the crossing counts
   let q = null; for (const k of crossings) if (k.live && Math.abs(c.x - k.x) < k.wx + .5 && Math.abs(c.z - k.z) < k.wz + .5) { q = k; break; } if (q && q !== inside && c.speed > 3.5) { const axis = Math.abs(c.vx) > Math.abs(c.vz) ? 0 : 1; if (light(q, axis) === 2 && redFor(q, axis) > .8) offence('red'); } inside = q;
   onPath = kerbAt(c.x, c.z) > .1 && c.speed > 6 ? onPath + dt : 0; if (onPath > .5) offence('path');

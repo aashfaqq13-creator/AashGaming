@@ -3,7 +3,7 @@ import * as T from 'three';
 import { rng, TAU, clamp, lerp } from './util.js';
 import { U, patch, scene, lightUni, LIGHT_GLSL } from './gfx.js';
 import { roads, roadById } from './world.js';
-import { CITY } from './map.js';
+import { CITY, KMH } from './map.js';
 
 const N = 1024, CELLS = {}; // name -> u0, v0, u1, v1
 function atlas() {
@@ -13,7 +13,7 @@ function atlas() {
   arrow('as', 0, 's'); arrow('asl', 160, 'sl'); arrow('asr', 320, 'sr'); arrow('ar', 480, 'r');
   cell('stop', 640, 64, 192, 448, (w, h) => { g.fillStyle = W; g.font = `900 120px ${JP}`; ['止', 'ま', 'れ'].forEach((t, i) => { g.save(); g.translate(w / 2, 78 + i * 146); g.scale(1.35, 1.12); g.fillText(t, 0, 0); g.restore(); }); });
   cell('slow', 832, 64, 192, 448, (w, h) => { g.fillStyle = W; g.save(); g.translate(w / 2, 120); g.scale(1, 2.5); g.font = '900 66px Arial,sans-serif'; g.fillText('SLOW', 0, 0, w - 10); g.restore(); g.font = `900 100px ${JP}`; g.save(); g.translate(w / 2, 330); g.scale(.92, 1.9); g.fillText('徐行', 0, 0, w); g.restore(); });
-  ['60', '80', '100'].forEach((t, i) => cell('n' + ['40', '50', '60'][i], i * 192, 512, 192, 320, (w, h) => { g.fillStyle = Y; g.translate(w / 2, h / 2 + 8); g.scale(1, 2.15); g.font = '900 140px "Arial Narrow",Arial,sans-serif'; g.fillText(t, 0, 0, w - 8); }));
+  ['pass', 'road', 'highway'].forEach((t, i) => cell('n' + t, i * 192, 512, 192, 320, (w, h) => { g.fillStyle = Y; g.translate(w / 2, h / 2 + 8); g.scale(1, 2.15); g.font = '900 140px "Arial Narrow",Arial,sans-serif'; g.fillText(KMH[t], 0, 0, w - 8); }));
   // manhole with a cherry flower pattern, and a drain cover
   cell('man', 640, 512, 256, 256, () => { g.translate(128, 128); g.fillStyle = '#3a3b3c'; g.beginPath(); g.arc(0, 0, 124, 0, TAU); g.fill(); g.strokeStyle = '#17181a'; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 112, 0, TAU); g.stroke(); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; g.fillStyle = '#5a5c5d'; g.beginPath(); g.arc(Math.cos(a) * 99, Math.sin(a) * 99, 7, 0, TAU); g.fill(); } g.fillStyle = '#626466'; for (let k = 0; k < 5; k++) { g.save(); g.rotate(k / 5 * TAU); g.beginPath(); g.moveTo(0, -10); g.bezierCurveTo(52, -34, 34, -84, 9, -76); g.lineTo(0, -64); g.lineTo(-9, -76); g.bezierCurveTo(-34, -84, -52, -34, 0, -10); g.fill(); g.strokeStyle = '#1c1d1f'; g.lineWidth = 3; g.stroke(); g.restore(); } g.fillStyle = '#1c1d1f'; g.beginPath(); g.arc(0, 0, 12, 0, TAU); g.fill(); });
   cell('drain', 640, 768, 256, 160, (w, h) => { g.fillStyle = '#6d6c68'; g.fillRect(0, 0, w, h); g.fillStyle = '#2c2d2e'; g.fillRect(14, 14, w - 28, h - 28); g.fillStyle = '#6b6e70'; for (let i = 0; i < 13; i++) g.fillRect(20 + i * 17, 18, 8, h - 36); g.fillRect(14, h / 2 - 5, w - 28, 10); });
@@ -23,7 +23,7 @@ export function makeMarks(addMesh) {
   const map = atlas(), P = [], UV = [], I = [], NN = [], areas = new Map(), r = rng(515);
   // a flat picture on road R at point i: lat = centre, w across, l along. dir 1 = read when driving towards higher i
   const put = (name, R, i0, lat, w, l, dir = 1) => { const c = CELLS[name], st = l / 2 / R.step, k = Math.max(1, Math.ceil(l / 3)), key = Math.floor(R.x[i0] / 400) + ',' + Math.floor(R.z[i0] / 400); let A = areas.get(key); if (!A) areas.set(key, A = { P: [], UV: [], I: [], NN: [] });
-    const at = (f, v) => { const q = i0 + f, a = clamp(Math.floor(q), 0, R.n - 1), b = R.w_(a + 1), t = q - Math.floor(q), nx = -lerp(R.tz[a], R.tz[b], t), nz = lerp(R.tx[a], R.tx[b], t); return [lerp(R.x[a], R.x[b], t) + nx * v, lerp(R.y[a], R.y[b], t) - lerp(R.bank[a], R.bank[b], t) * v + .02, lerp(R.z[a], R.z[b], t) + nz * v]; };
+    const at = (f, v) => { const q = i0 + f, a = clamp(Math.floor(q), 0, R.n - 1), b = R.w_(a + 1), t = q - Math.floor(q), nx = -lerp(R.tz[a], R.tz[b], t), nz = lerp(R.tx[a], R.tx[b], t); return [lerp(R.x[a], R.x[b], t) + nx * v, lerp(R.y[a], R.y[b], t) - lerp(R.bank[a], R.bank[b], t) * v + Math.max(.02, (R.lift || 0) + .004), lerp(R.z[a], R.z[b], t) + nz * v]; };
     const o = A.P.length / 3; for (let j = 0; j <= k; j++) { const t = j / k, f = lerp(-st, st, t); for (const s of [-1, 1]) { A.P.push(...at(f, lat + s * w / 2)); A.NN.push(0, 1, 0); const u = dir > 0 ? (s + 1) / 2 : (1 - s) / 2, v = dir > 0 ? t : 1 - t; A.UV.push(lerp(c[0], c[2], u), lerp(c[1], c[3], v)); } if (j) A.I.push(o + j * 2 - 2, o + j * 2 - 1, o + j * 2, o + j * 2, o + j * 2 - 1, o + j * 2 + 1); } };
   const cityRoads = roads.filter(R => R.kind === 'city' || R.x.some((x, i) => x > 550 && x < 1170 && R.z[i] > 470 && R.z[i] < 1050));
   const near = (R, x, z) => { let b = -1, bd = 30; for (let i = 0; i < R.n; i++) { const d = Math.hypot(R.x[i] - x, R.z[i] - z); if (d < bd) { bd = d; b = i; } } return bd < 6 ? b : -1; };
@@ -35,7 +35,7 @@ export function makeMarks(addMesh) {
   for (const R of roads) { if (R.kind === 'dirt') continue; const inCity = i => R.x[i] > 545 && R.x[i] < 1175 && R.z[i] > 465 && R.z[i] < 1055, gap = i => R.cross[i] || R.bridge[i];
     for (let i = 6; i < R.n - 6; i++) { if (inCity(i)) { const nearX = X.some((x, a) => Math.abs(R.x[i] - x) < half(a) + 7) && Z.some((z, a) => Math.abs(R.z[i] - z) < half(a) + 7); if (!nearX) { if (r() < .055) put('man', R, i, (r() - .5) * R.hw * 1.3, .72, .72, r() < .5 ? 1 : -1); if (i % 7 === 0) for (const s of [-1, 1]) put('drain', R, i, s * (R.hw - .24), .4, .62); } continue; }
       if (gap(i)) continue; if (R.kind !== 'highway' && r() < .006) put('man', R, i, (r() < .5 ? -1 : 1) * R.hw * .5, .72, .72); }
-    const every = Math.round(520 / R.step); for (let i = Math.round(120 / R.step); i < R.n - 20; i += every) { if (inCity(i) || gap(i)) continue; const n = R.kind === 'highway' ? 'n60' : R.kind === 'pass' ? 'n40' : 'n50'; for (const d of [1, -1]) put(n, R, clamp(i + (d > 0 ? 0 : 5), 0, R.n - 1), -d * R.hw * (R.kind === 'highway' ? .26 : .5), 1.5, 3.4, d); }
+    const every = Math.round(520 / R.step); for (let i = Math.round(120 / R.step); i < R.n - 20; i += every) { if (inCity(i) || gap(i)) continue; const n = R.kind === 'highway' ? 'nhighway' : R.kind === 'pass' ? 'npass' : 'nroad'; for (const d of [1, -1]) put(n, R, clamp(i + (d > 0 ? 0 : 5), 0, R.n - 1), -d * R.hw * (R.kind === 'highway' ? .26 : .5), 1.5, 3.4, d); }
     // slow down: painted before the tight corners
     if (R.kind === 'pass' || R.kind === 'road') for (let i = 30, last = -999; i < R.n - 30; i++) for (const d of [1, -1]) { const a = i + d * Math.round(38 / R.step), b = i + d * Math.round(20 / R.step); if (a < 0 || a >= R.n || i - last < Math.round(150 / R.step)) continue; if (Math.abs(R.k[a]) > .024 && Math.abs(R.k[b]) < .012 && !gap(i) && !inCity(i)) { put('slow', R, i, -d * R.hw * .5, 1.9, 5.2, d); last = i; } } }
   const mat = patch(new T.MeshStandardMaterial({ map, transparent: true, depthWrite: false, roughness: .7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), { key: 'marks', uniforms: { ...lightUni, uNoise: U.uNoise, uWet: U.uWet }, vHead: 'varying vec3 vWp;', vPos: 'vWp=position; transformed.y+=max(0.,length(cameraPosition-position)-60.)*.0036;', fHead: LIGHT_GLSL + 'varying vec3 vWp; uniform sampler2D uNoise; uniform float uWet; float gP;',

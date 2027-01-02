@@ -8,16 +8,16 @@ trailer:
   video: /video/torquefall-trailer.mp4
   image: /img/torquefall-trailer.jpg
   length: "1:09"
-  text: "My own open-world driving game. Race 15 cars and a city bus, run from the police, and drive through storms, snow and tornadoes under a black hole, right in your browser."
+  text: "My own open-world driving game. Race 15 cars and a city bus across four islands, climb a live volcano, explore a jungle, work as a taxi or bus driver, and run from the police, right in your browser."
   facts:
     - { name: Cars, value: "15 and a bus" }
-    - { name: Races, value: "8" }
+    - { name: Races, value: "12" }
     - { name: Price, value: Free }
     - { name: Best on, value: PC with a keyboard }
 
 # Featured games, shown first. "url" opens its own page instead of the in-page player
 featured:
-  - { id: torquefall, url: "play/torquefall/", img: "/img/torquefall.jpg", title: Torquefall, icon: "🏎️", subject: Open-world driving, time: 8 races, color: "#7a1f3d", blurb: "My own open-world driving festival. Race through cherry blossom, neon streets and mountain passes, drift, jump, hit speed cameras and build a garage of 15 cars and a city bus. Rain, snow, tornadoes, police and a black hole included." }
+  - { id: torquefall, url: "play/torquefall/", img: "/img/torquefall.jpg", title: Torquefall, icon: "🏎️", subject: Open-world driving, time: 12 races, color: "#7a1f3d", blurb: "My own open-world driving festival. Race through cherry blossom, neon streets, a jungle and up a live volcano, drive a taxi or a bus, drift, jump and build a garage of 15 cars and a city bus. Rain, snow, tornadoes, police and a black hole included." }
   - { id: master-bandits, url: "play/master-bandits/", img: "/img/master-bandits.jpg", title: Master Bandits Online, icon: "💰", subject: Open-world crime, time: 6 missions, color: "#2a2416", blurb: "My own 3D open-city game. Steal cars, pull off heists, race, hit stunt jumps, fly jets and lose the cops across a whole city, with dinosaurs out in the wilds." }
 
 # Pure action games, just for fun

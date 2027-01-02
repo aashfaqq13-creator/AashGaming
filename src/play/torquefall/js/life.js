@@ -2,7 +2,8 @@
 import * as T from 'three';
 import { clamp, lerp, smooth, damp, rng, angDiff, TAU } from './util.js';
 import { scene, camera, U, Q, env } from './gfx.js';
-import { CITY, RACES } from './map.js';
+import { CITY, RACES, VOLCANO } from './map.js';
+import { streamAt } from './streams.js';
 import { ground, land, roadAt, roadById, nearestOn } from './world.js';
 import { liftAt } from './cars.js';
 import { collide, addCircle } from './solid.js';
@@ -82,6 +83,16 @@ function step(w, dt) {
 function clearOf(w, o, mine) { const s = Math.sin(o.yaw), c = Math.cos(o.yaw), dx = w.x - o.x, dz = w.z - o.z, u = dx * c - dz * s, v = dx * s + dz * c, hw = o.hw + .42, hl = o.hl + .42; if (Math.abs(u) > hw || Math.abs(v) > hl) return; const e = hw - Math.abs(u), n = (Math.sign(u) || 1) * e; w.x += c * n; w.z -= s * n; w.hop = .5; if (mine && w.st !== 'flee' && w.st !== 'shock') { w.cr0 = w.cr; w.st = 'flee'; w.t = .5; w.fx = c * Math.sign(n); w.fz = -s * Math.sign(n); } }
 const near = (x, z, R) => { for (const o of racers) if (Math.abs(o.x - x) < R && Math.abs(o.z - z) < R && Math.hypot(o.vx, o.vz) > 5) return true; return false; }; let racers = [];
 
+/* ---------- guests: passengers of the jobs, led by jobs.js ---------- */
+export const guests = []; const SPARE = 12, rows = [...Array(SPARE)].map((_, i) => P.MAX - 1 - i);
+export function guest(x, z, yaw) { const w = born({ row: rows.pop() ?? P.MAX - 1 }); Object.assign(w, { x, z, y: footY(x, z), yaw, face: null, free: null, A: 'idle', B: 'idle', st: 'guest' }); guests.push(w); return w; }
+export function guestGone(w) { const i = guests.indexOf(w); if (i < 0) return; guests.splice(i, 1); if (!rows.includes(w.row)) rows.push(w.row); }
+// walk to a spot, or stand there and look where face says. Gives back the distance that is left
+export function guestTo(w, x, z, sp, dt) {
+  const dx = x - w.x, dz = z - w.z, d = Math.hypot(dx, dz), go = d > .25 ? Math.min(sp, d * 3) : 0; w.v = damp(w.v, go, 7, dt); if (go) { const s = Math.min(d, w.v * dt); w.x += dx / d * s; w.z += dz / d * s; } const face = go > .3 ? Math.atan2(dx, dz) : w.face; if (face !== null && face !== undefined) w.yaw += angDiff(face, w.yaw) * (1 - Math.exp(-7 * dt)); if (car) clearOf(w, car, 0); w.hop = 0;
+  const y = footY(w.x, w.z); w.y = Math.abs(y - w.y) > 1.5 ? y : damp(w.y, y, 16, dt); const um = Math.max(env.rain, env.snow * .7) > .12 + w.seed * .1; w.open = damp(w.open, um ? 1 : 0, 5, dt); const want = w.open > .15 ? P.GEST.umb : w.want === P.GEST.umb ? 0 : w.want; if (P.ready) { move(w, w.v > 2.15 ? 'run' : w.v > .25 ? w.gait : 'idle'); const c = P.clips[w.A]; w.tA += dt * (c.v > .5 ? clamp(w.v / (c.v * w.s), .4, 1.9) : 1); } w.tB += dt; w.k = Math.max(0, w.k - dt * 4.2); if (w.g !== want) { w.gk -= dt * 5; if (w.gk <= 0) { w.gk = 0; w.g = want; } } else if (w.g) w.gk = Math.min(1, w.gk + dt * 3.6); w.gt += dt; return d;
+}
+
 /* ---------- who is about ---------- */
 const crowded = () => { const h = env.hour, night = h < 5 ? .25 : h < 7 ? lerp(.25, .9, (h - 5) / 2) : h > 22 ? .5 : 1; return night * (1 - .45 * Math.max(env.rain, env.snow * .8)); };
 function spawn(first) { // somewhere near you, but not in front of your eyes
@@ -97,7 +108,7 @@ function watch(w) { // during a street race everybody stops to look
   const q = B_(w.a, w.b), a = w.x - q.x0, b = q.x1 - w.x, c = w.z - q.z0, d = q.z1 - w.z, m = Math.min(a, b, c, d), l = 2 + r() * 1.2; if (m === a) { w.gx = q.x0 + l; w.gz = w.z; w.fa = -Math.PI / 2; } else if (m === b) { w.gx = q.x1 - l; w.gz = w.z; w.fa = Math.PI / 2; } else if (m === c) { w.gz = q.z0 + l; w.gx = w.x; w.fa = Math.PI; } else { w.gz = q.z1 - l; w.gx = w.x; w.fa = 0; } w.fa += (r() - .5) * .5; w.st = 'walk'; w.goal = 'fan'; w.cr = null; }
 let cap = 0, wait = 0, filled = false; const RANGE = 112, inCity = (x, z) => x > X[0] - 150 && x < X[4] + 150 && z > Z[0] - 150 && z < Z[4] + 150;
 function citizens(dt) {
-  const on = save.set.people !== false && inCity(car.x, car.z); cap = on ? Math.min(P.MAX, Math.round(Q.ppl.walk * crowded())) : 0; wait -= dt; watching = 0; onRoad.length = 0; if (save.set.people === false || Math.hypot(car.x - wasX, car.z - wasZ) > 45) clear(); /* switched off, or you travelled: start afresh where you are */ wasX = car.x; wasZ = car.z;
+  const on = save.set.people !== false && inCity(car.x, car.z); cap = on ? Math.min(P.MAX - SPARE, Math.round(Q.ppl.walk * crowded())) : 0; wait -= dt; watching = 0; onRoad.length = 0; if (save.set.people === false || Math.hypot(car.x - wasX, car.z - wasZ) > 45) clear(); /* switched off, or you travelled: start afresh where you are */ wasX = car.x; wasZ = car.z;
   if (!on && !walkers.length) { filled = false; return; } if (on && !filled) { filled = true; for (let i = 0; i < cap * 3 && walkers.length < cap; i++) spawn(true); } else if (walkers.length < cap && wait <= 0) { wait = .12; spawn(false); }
   if (!!raceOn !== wasRace) { wasRace = !!raceOn; if (raceOn) for (const w of walkers) if (w.st !== 'cross' && w.st !== 'flee') watch(w); }
   for (let i = walkers.length - 1; i >= 0; i--) { const w = walkers[i]; step(w, dt); if (raceOn && w.st === 'walk' && !w.goal) watch(w); const d = Math.hypot(w.x - car.x, w.z - car.z); if (d > RANGE + 22 || d > 60 && (w.x - car.x) * carS + (w.z - car.z) * carC < -50 && carV > 6 || walkers.length > cap && d > 45 && !P.inView(w.x, w.y + 1, w.z, 1.5)) { walkers.splice(i, 1); free.push(w); continue; } if (w.st === 'cross' || w.st === 'flee' || w.st === 'shock') if (!onPave(w.x, w.z)) onRoad.push(w); }
@@ -112,7 +123,7 @@ const DAYOFF = [2, 5, 6, 8, 9, 10, 11, 12, 13, 1], one = (x, y, z, yaw, calm, ho
 const HOT = ['clap', 'up', 'wave', 'flag', 'pump', 'film', 'up', 'clap', 'flag'], CALM = ['idle', 'idle', 'talk', 'film', 'idle', 'clap'];
 const pickOf = (L, q = sr) => L[Math.floor(q() * L.length)], add = (id, people, o = {}) => { let x = 0, z = 0; for (const p of people) { x += p.x / people.length; z += p.z / people.length; } let R = 0; for (const p of people) R = Math.max(R, Math.hypot(p.x - x, p.z - z)); if (people.length) sites.push({ id, people, x, z, R, heat: 0, ...o }); };
 function besideRoute(def) { // rows of people along the start, the finish and one good corner of a race
-  const way = def.circuit ? routeVia(def.circuit.concat([def.circuit[0]]), { closed: true, line: false }) : routeVia([def.from, ...def.via, def.to], { line: false, dirt: def.id === 'trail' }), n = def.rivals, s0 = 6 + 8 * (n + 1) + 6, zones = [[0, s0 + 34, 'start']]; if (!way.closed) zones.push([way.len - 92, way.len - 4, 'end']);
+  const way = def.circuit ? routeVia(def.circuit.concat([def.circuit[0]]), { closed: true, line: false }) : routeVia([def.from, ...def.via, def.to], { line: false, dirt: def.dirt }), n = def.rivals, s0 = 6 + 8 * (n + 1) + 6, zones = [[0, s0 + 34, 'start']]; if (!way.closed) zones.push([way.len - 92, way.len - 4, 'end']);
   { let b = -1, bk = 0; for (let i = Math.round(260 / way.step); i < way.n - Math.round(300 / way.step); i++) { const k = Math.abs(way.k[i]); if (k > bk && k < .05) { bk = k; b = i; } } if (b > 0) zones.push([b * way.step - 6, b * way.step + 46, 'bend', Math.sign(way.k[b])]); }
   for (const [a, e, part, only] of zones) for (const sd of [-1, 1]) { if (part === 'bend' && sd === only) continue; const L = [], city = def.id === 'city'; let run = 0;
     for (let s = a; s < e; s += .74) { const i = way.w(Math.round(s / way.step)), f = s / way.step - Math.round(s / way.step), tx = way.tx[i], tz = way.tz[i], hw = way.hw[i], bx = way.x[i] + tx * f * way.step, bz = way.z[i] + tz * f * way.step, py = way.y[i], P0 = o => [bx - tz * sd * (hw + o), bz + tx * sd * (hw + o)];
@@ -128,6 +139,8 @@ export function initLife() {
   for (let g = 0; g < 5; g++) { const L = [], x = -440 + g * 34, y = 6, z = 1842; for (let i = 0; i < 5; i++) for (let k = 0; k < 22; k++) if (sr() < .72) L.push(one(x - 15 + k * 1.4 + sr() * .4, y + .8 + i * .75, z + i * 1.3 + (sr() - .5) * .2, Math.PI + (sr() - .5) * .4, pickOf(CALM), pickOf(HOT), 1)); add('stand' + g, L, { always: true, race: 'drag', stand: true }); }
   { const L = [], x = -250, y = 17, z = 1008; for (let n = 0; n < 900 && L.length < 130; n++) { const a = Math.PI + sr() * Math.PI, d = 7 + sr() * 23, X1 = x + Math.cos(a) * d * 1.1, Z1 = z + Math.sin(a) * d * .5; if (Z1 < 991 || Math.abs(X1 - x) > 26 || L.some(p => Math.hypot(p.x - X1, p.z - Z1) < .62)) continue; L.push(one(X1, y, Z1, (sr() - .5) * .5, 'dance', pickOf(['up', 'clap', 'dance', 'wave', 'film', 'pump']), 1)); } add('stage', L, { always: true, stage: true }); }
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, tx = -250 + 78 * Math.cos(a), tz = 960 + 48 * Math.sin(a); if (Math.sin(a) > .5 && Math.abs(Math.cos(a)) < .7 || Math.sin(a) < -.8) continue; const L = [], n = 3 + Math.floor(sr() * 4); for (let k = 0; k < n; k++) { const s = sr() < .5 ? -1 : 1, X1 = tx + (sr() - .5) * 4.6, Z1 = tz + s * (3.7 + sr() * 1.5); L.push(one(X1, footY(X1, Z1), Z1, (s > 0 ? Math.PI : 0) + (sr() - .5) * 1.7, pickOf(['idle', 'talk', 'idle', 'film']), pickOf(['wave', 'film', 'clap']), 1)); } add('tent' + i, L, { always: true }); }
+  // visitors on the outer islands: at the crater's edge, the hot springs, the harbour, the temple, the village square and the waterfall lookout. Each: place, how many, how wide they spread, which way they look
+  for (const [n, x, z, c, rx, rz, yaw, calm] of [['rim', VOLCANO.x - 166, VOLCANO.z - 30, 9, 2.4, 9, Math.PI / 2, ['film', 'film', 'idle', 'talk']], ['rim2', VOLCANO.x + 20, VOLCANO.z + 166, 7, 9, 2, Math.PI, ['film', 'idle', 'talk']], ['springs', 3548, 906, 9, 9, 6, null, ['talk', 'idle', 'film']], ['harbour', 3910, 1292, 10, 30, 6, null, ['talk', 'idle']], ['street', 3918, 905, 6, 4, 26, null, ['talk', 'idle']], ['temple', -3558, 158, 10, 8, 14, Math.PI, ['film', 'idle', 'talk']], ['square', -3548, 888, 22, 15, 34, null, ['talk', 'idle', 'talk', 'dance']], ['falls', -4090, -126, 5, 3, 1.5, .5, ['film', 'idle']]]) { const L = []; for (let t = 0; t < c * 14 && L.length < c; t++) { const X1 = x + (sr() - .5) * 2 * rx, Z1 = z + (sr() - .5) * 2 * rz; roadAt(X1, Z1, RH); if (RH.road && RH.edge < 2 || L.some(p => Math.hypot(p.x - X1, p.z - Z1) < .7)) continue; let bad = false; collide(X1, Z1, .4, land(X1, Z1) + .5, () => { bad = true; }); const q = streamAt(X1, Z1); if (bad || q && q.d < 1.2) continue; L.push(one(X1, footY(X1, Z1), Z1, yaw === null ? sr() * TAU : yaw + (sr() - .5) * .7, pickOf(calm), pickOf(['wave', 'film', 'up']), 1)); } add(n, L, { always: true }); }
   for (const d of RACES) if (!d.drag) besideRoute(d); buildFences();
 }
 function buildFences() { // crowd barriers: they fly like the road posts if you drive through them
@@ -159,7 +172,7 @@ export const lifeSound = mute => crowdSound(mute ? 0 : cheer, dtS); let dtS = 1 
 let fr = 0;
 export function drawLife(dt) { // after the camera has moved
   dtS = dt; if (!P.ready) return; fr++; P.begin(); if (show) P.poseCrowd(now); const cx = camera.position.x, cz = camera.position.z, lift = Q.ppl.crowd;
-  for (const w of walkers) { const d = Math.hypot(w.x - cx, w.z - cz); if (d > Q.ppl.far) continue; if (d < 42 || (fr + w.row) % (d < 80 ? 2 : 3) === 0 || !w.posed) { w.posed = 1; P.pose(w.row, w.m, w); } const h = w.hop > 0 ? Math.sin((.5 - w.hop) / .5 * Math.PI) * .28 : 0; P.draw(w.m, w.x, w.y + Math.max(0, h), w.z, w.yaw, w.s, w.row, w.row, 0, w.tint, 0, w.open > .15 ? 3 : w.gk > .6 ? w.g === P.GEST.phone || w.g === P.GEST.call ? 1 : w.g === P.GEST.film ? 2 : 0 : 0, w.open, w.col); }
+  for (const L of [walkers, guests]) for (const w of L) { const d = Math.hypot(w.x - cx, w.z - cz); if (d > Math.max(Q.ppl.far, L === guests ? 130 : 0)) continue; if (d < 42 || (fr + w.row) % (d < 80 ? 2 : 3) === 0 || !w.posed) { w.posed = 1; P.pose(w.row, w.m, w); } const h = w.hop > 0 ? Math.sin((.5 - w.hop) / .5 * Math.PI) * .28 : 0; P.draw(w.m, w.x, w.y + Math.max(0, h), w.z, w.yaw, w.s, w.row, w.row, 0, w.tint, 0, w.open > .15 ? 3 : w.gk > .6 ? w.g === P.GEST.phone || w.g === P.GEST.call ? 1 : w.g === P.GEST.film ? 2 : 0 : 0, w.open, w.col); }
   for (const s of sites) if (s.on) for (const p of s.people) { if (p.seed > lift) continue; const st = p.k > .5 ? p.hot : p.calm, y = p.y + (p.run > 0 ? Math.abs(Math.sin(p.run * 9)) * .1 : 0); P.draw(p.m, p.x + p.ox, p.ox || p.oz ? footY(p.x + p.ox, p.z + p.oz) + (y - p.y) : y, p.z + p.oz, p.yaw, p.s, P.rowOf(p.m, p.calm), P.rowOf(p.m, p.run > 0 ? P.STYLE.up : p.hot), p.run > 0 ? 1 : p.k, p.tint, p.lit, st === P.STYLE.film ? 2 : st === P.STYLE.flag ? 4 : 0, 1, p.col); }
   P.end();
 }

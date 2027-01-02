@@ -6,7 +6,8 @@ import { washHouses } from './wash.js';
 import { safeHouses } from './home.js';
 import { denMaterial } from './den.js';
 import { loadPosters, posterMaterial, billboards } from './billboards.js';
-import { land, landSlope, roadAt, roads, roadById, blob, nearestOn, ground, setPads } from './world.js';
+import { land, landSlope, roadAt, roads, roadById, blob, nearestOn, ground, setPads, asBefore } from './world.js';
+import { outerIslands } from './outer.js';
 import { Q, U, patch, scene, camera, renderer, GLOW } from './gfx.js';
 import { tx, segs, strip, addMesh } from './land.js';
 import { trees, KINDS, rocks, treesNear, dropTree } from './flora.js';
@@ -225,8 +226,9 @@ export const ramps = [];
 function ramp(j) { const a = j.dir * Math.PI / 180, fx = Math.sin(a), fz = -Math.cos(a), L = 15, W = 7, H = 3.4, y = Math.max(land(j.x, j.z), land(j.x - fx * L, j.z - fz * L)); Object.assign(j, { fx, fz, L, W, H, y }); ramps.push(j); const nt = []; for (let u = -110; u < 250; u += 12) for (const t of treesNear(j.x + fx * u, j.z + fz * u, u < 0 ? 11 : 14 + u * .04, nt)) dropTree(t); const P = (u, h, v) => [j.x + fx * u - fz * v, y + h, j.z + fz * u + fx * v]; const n = 6, hh = t => H * Math.pow(t, 1.35); for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n; B.paint.pic(P(-L + L * t0, hh(t0) + .02, W / 2), P(-L + L * t0, hh(t0) + .02, -W / 2), P(-L + L * t1, hh(t1) + .02, -W / 2), P(-L + L * t1, hh(t1) + .02, W / 2), [0, 0, 1, 1], i % 2 ? '#ff7a1f' : '#f4f1ea'); for (const s of [-1, 1]) B.paint.pic(P(-L + L * t0, -1, s * W / 2), P(-L + L * t1, -1, s * W / 2), P(-L + L * t1, hh(t1), s * W / 2), P(-L + L * t0, hh(t0), s * W / 2), [0, 0, 1, 1], '#3a3f45'); } B.paint.pic(P(0, -1, -W / 2), P(0, -1, W / 2), P(0, H, W / 2), P(0, H, -W / 2), [0, 0, 1, 1], '#3a3f45'); for (const s of [-1, 1]) { const p = P(-1, 0, s * (W / 2 + 1.6)); B.steel.cyl(p[0], y - 1, p[2], .1, .1, 6, '#888', 6); board('chev', p[0] + fx * -.1, y + 3.4, p[2] + fz * -.1, 1.8, 1.8, Math.atan2(-fx, -fz)); addCircle(p[0], p[2], .15); } }
 export function rampHeight(x, z) { for (const j of ramps) { const dx = x - j.x, dz = z - j.z, u = dx * j.fx + dz * j.fz, v = -dx * j.fz + dz * j.fx; if (u > -j.L && u < .3 && Math.abs(v) < j.W / 2 + .4) return j.y + j.H * Math.pow(clamp((u + j.L) / j.L, 0, 1), 1.35); } return -1e9; }
 export const boards = [];
-function bonusBoards() { // 25 hidden boards to smash
+function bonusBoards() { // 37 hidden boards to smash
   const S = [[1610, 1215], [1420, 1260], [1505, 940], [-1560, 1290], [-1700, 1180], [-1450, 1720], [-760, 1160], [-1010, 1060], [-560, 1120], [250, 1840], [700, 1745], [-300, 1760], [-180, 930], [-300, 1010], [775, 830], [1085, 560], [90, 860], [-900, 590], [420, -610], [-60, -540], [-520, -700], [480, -920], [330, -1250], [-480, -1420], [1480, -880]];
+  S.push([4440, 800], [3612, 868], [3880, 1326], [4217, -300], [4690, -640], [3330, -960], [-3552, 176], [-3548, 872], [-4030, 48], [-4120, -330], [-4630, 560], [-3900, 1326]); const nt = []; for (let i = 25; i < S.length; i++) for (const t of treesNear(...S[i], 5, nt)) dropTree(t); // the last twelve are on the outer islands
   S.forEach(([x, z], i) => { const y = land(x, z); boards.push({ id: 'b' + i, x, z, y, cr: 1000 }); });
 }
 function makeBreakables() {
@@ -247,7 +249,7 @@ export function updateProps(dt, t, px, pz) {
 }
 
 export async function initProps(progress) {
-  const posters = loadPosters(); makeSigns(); makeMats(); makeMarks(addMesh); city({ B, lamp, pools, vending, board, sgn, cityPark, hoshinoTower, addMesh }); await progress(); port(); airfield(); festival(); await progress(); countryside(); roadside(); washHouses({ B, board, pools, addBox }); setPads(true); safeHouses({ B, board, pools, lamp, addBox, tv: (q, spot, u, v, h, w, t) => { const P = (a, b) => { const [x, z] = spot(q, u, v + a); return [x, q.y + h + b, z]; }; B.tv.pic(P(-w / 2, 0), P(w / 2, 0), P(w / 2, t), P(-w / 2, t), SG.screen, '#b9b9b9'); } }); billboards({ B, addCircle }); await posters; makeFlags(); for (const k in B) B[k].flush(); makeLamps(); makeBreakables();
+  const posters = loadPosters(); makeSigns(); makeMats(); makeMarks(addMesh); asBefore(true); city({ B, lamp, pools, vending, board, sgn, cityPark, hoshinoTower, addMesh }); await progress(); port(); airfield(); festival(); await progress(); countryside(); asBefore(false); roadside(); outerIslands({ B, lamp, pools, house, night: nightMats }); washHouses({ B, board, pools, addBox }); setPads(true); safeHouses({ B, board, pools, lamp, addBox, tv: (q, spot, u, v, h, w, t) => { const P = (a, b) => { const [x, z] = spot(q, u, v + a); return [x, q.y + h + b, z]; }; B.tv.pic(P(-w / 2, 0), P(w / 2, 0), P(w / 2, t), P(-w / 2, t), SG.screen, '#b9b9b9'); } }); billboards({ B, addCircle }); await posters; makeFlags(); for (const k in B) B[k].flush(); makeLamps(); makeBreakables();
   for (const s of segs) addSeg(...s); for (const [x, z, r] of rocks) addCircle(x, z, r);
-  for (let i = 0; i < trees.n; i++) { if (trees.gone[i]) continue; const k = KINDS[trees.k[i]]; if (k.solid) addCircle(trees.x[i], trees.z[i], k.solid * trees.s[i], trees.y[i] + 6, { tree: i }); else addCircle(trees.x[i], trees.z[i], .3, trees.y[i] + 1.5, { bush: i }, 1); }
+  for (let i = 0; i < trees.n; i++) { if (trees.gone[i]) continue; const k = KINDS[trees.k[i]]; if (k.id === 'fern') continue; /* you drive straight through ferns */ if (k.solid) addCircle(trees.x[i], trees.z[i], k.solid * trees.s[i], trees.y[i] + 6, { tree: i }); else addCircle(trees.x[i], trees.z[i], .3, trees.y[i] + 1.5, { bush: i }, 1); }
 }
